@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Campaigns — Prometheus CRM</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --header-h: 64px;
+      --clr-orange: #e07b20;
+      --clr-orange-dk: #c96a12;
+      --clr-text: #1e1c1a;
+      --clr-text-sub: #7a7570;
+      --clr-surface: #ffffff;
+      --clr-bg: #f5f3f0;
+      --clr-border: #e0ddd8;
+      --clr-gray: #9a958f;
+      --clr-gray-lt: #5a554f;
+      --radius: 7px;
+      --radius-sm: 5px;
+      --shadow: 0 8px 32px rgba(0,0,0,.12);
+      --transition: .18s ease;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Times New Roman', Times, serif; background: var(--clr-bg); color: var(--clr-text); }
+
+    .page-body { margin-top: var(--header-h); padding: 16px 24px; }
+
+    /* ── Page Header ── */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; margin-bottom: 14px; }
+    .page-header-left { display: flex; align-items: center; gap: 16px; }
+    .page-icon { width: 52px; height: 52px; background: linear-gradient(135deg, rgba(224,123,32,.12), rgba(224,123,32,.06)); border: 1.5px solid rgba(224,123,32,.25); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .page-icon svg { width: 26px; height: 26px; stroke: var(--clr-orange); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .page-title h1 { font-family: 'Times New Roman', Times, serif; font-size: 1.65rem; font-weight: 700; color: var(--clr-text); letter-spacing: .01em; line-height: 1.1; }
+    .page-title p { font-size: .8rem; color: var(--clr-text-sub); margin-top: 3px; letter-spacing: .02em; }
+    .btn-create { display: flex; align-items: center; gap: 8px; background: var(--clr-orange); color: #fff; border: none; padding: 10px 20px; border-radius: var(--radius); font-family: 'Times New Roman', Times, serif; font-size: .85rem; font-weight: 500; cursor: pointer; letter-spacing: .03em; transition: background var(--transition), box-shadow var(--transition), transform var(--transition); box-shadow: 0 2px 10px rgba(224,123,32,.3); }
+    .btn-create:hover { background: var(--clr-orange-dk); box-shadow: 0 4px 16px rgba(224,123,32,.4); transform: translateY(-1px); }
+    .btn-create svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ── KPIs ── */
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-card { background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; transition: box-shadow var(--transition), border-color var(--transition); }
+    .kpi-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.07); border-color: rgba(224,123,32,.2); }
+    .kpi-icon { width: 42px; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .kpi-icon svg { width: 20px; height: 20px; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .kpi-icon.orange { background: rgba(224,123,32,.1); }
+    .kpi-icon.orange svg { stroke: var(--clr-orange); fill: none; }
+    .kpi-icon.green  { background: rgba(39,174,96,.1); }
+    .kpi-icon.green svg  { stroke: #27ae60; fill: none; }
+    .kpi-icon.blue   { background: rgba(41,128,185,.1); }
+    .kpi-icon.blue svg   { stroke: #2980b9; fill: none; }
+    .kpi-icon.purple { background: rgba(142,68,173,.1); }
+    .kpi-icon.purple svg { stroke: #8e44ad; fill: none; }
+    .kpi-value { font-family: 'Times New Roman', Times, serif; font-size: 1.7rem; font-weight: 700; color: var(--clr-text); line-height: 1; }
+    .kpi-label { font-size: .72rem; color: var(--clr-text-sub); letter-spacing: .05em; text-transform: uppercase; margin-top: 4px; font-weight: 500; }
+
+    /* ── Search ── */
+    .search-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .search-wrap { position: relative; flex: 0 0 320px; }
+    .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; stroke: var(--clr-gray); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .search-input { width: 100%; padding: 9px 12px 9px 36px; border: 1px solid var(--clr-border); border-radius: var(--radius); background: var(--clr-surface); font-family: 'Times New Roman', Times, serif; font-size: .84rem; color: var(--clr-text); outline: none; transition: border-color var(--transition), box-shadow var(--transition); }
+    .search-input::placeholder { color: var(--clr-gray); }
+    .search-input:focus { border-color: var(--clr-orange); box-shadow: 0 0 0 3px rgba(224,123,32,.1); }
+    .search-results-hint { font-size: .78rem; color: var(--clr-text-sub); }
+
+    /* ── Table ── */
+    .table-card { background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 10px; overflow: visible; box-shadow: 0 2px 12px rgba(0,0,0,.04); }
+    .table-scroll-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    thead tr { background: #faf9f7; border-bottom: 1.5px solid var(--clr-border); }
+    thead th { padding: 9px 12px; text-align: center; font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--clr-text-sub); white-space: nowrap; }
+    .th-inner { display: inline-flex; align-items: center; gap: 6px; }
+    .th-icon-btn { width: 22px; height: 22px; border: none; background: none; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; color: var(--clr-gray); padding: 0; }
+    .th-icon-btn:hover { background: rgba(224,123,32,.1); color: var(--clr-orange); }
+    .th-icon-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .th-icon-btn.active-sort { color: var(--clr-orange); }
+    tbody tr { border-bottom: 1px solid var(--clr-border); transition: background var(--transition); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #faf9f7; }
+    tbody td { padding: 9px 12px; font-size: .87rem; color: var(--clr-text); white-space: nowrap; text-align: center; vertical-align: middle; }
+    thead th:first-child, tbody td:first-child { position: sticky; left: 0; z-index: 3; background: var(--clr-surface); }
+    thead th:first-child { background: #faf9f7; z-index: 4; }
+    tbody tr:hover td:first-child { background: #faf9f7; }
+
+    .campaign-name-text { font-weight: 500; }
+    .type-chips { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; }
+    .type-chip { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: .68rem; font-weight: 600; background: rgba(224,123,32,.1); color: var(--clr-orange-dk); }
+    .budget-val { font-weight: 600; color: var(--clr-text); }
+
+    .action-btns { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .action-btn { width: 32px; height: 32px; border: 1px solid var(--clr-border); background: var(--clr-surface); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background var(--transition), border-color var(--transition); }
+    .action-btn svg { width: 14px; height: 14px; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .action-btn.edit svg   { stroke: var(--clr-gray-lt); }
+    .action-btn.edit:hover { background: rgba(224,123,32,.08); border-color: rgba(224,123,32,.3); }
+    .action-btn.edit:hover svg { stroke: var(--clr-orange); }
+    .action-btn.view svg   { stroke: var(--clr-gray-lt); }
+    .action-btn.view:hover { background: rgba(41,128,185,.08); border-color: rgba(41,128,185,.3); }
+    .action-btn.view:hover svg { stroke: #2980b9; }
+    .action-btn.delete svg   { stroke: var(--clr-gray-lt); }
+    .action-btn.delete:hover { background: rgba(192,57,43,.07); border-color: rgba(192,57,43,.3); }
+    .action-btn.delete:hover svg { stroke: #c0392b; }
+
+    .no-results-row td { text-align: center; padding: 40px 18px; color: var(--clr-text-sub); font-size: .85rem; }
+    .no-results-icon { display: flex; align-items: center; justify-content: center; gap: 8px; flex-direction: column; }
+    .no-results-icon svg { width: 36px; height: 36px; stroke: var(--clr-border); fill: none; stroke-width: 1.4; }
+
+    /* ── Filter Dropdown ── */
+    .filter-dropdown { position: fixed; width: 240px; background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 8px; box-shadow: var(--shadow); z-index: 9999; overflow: hidden; display: none; }
+    .filter-dropdown.open { display: block; }
+    .filter-dd-head { padding: 10px 14px 8px; border-bottom: 1px solid var(--clr-border); background: #faf9f7; }
+    .filter-dd-head p { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-text-sub); margin-bottom: 8px; }
+    .filter-search { width: 100%; padding: 7px 10px; border: 1px solid var(--clr-border); border-radius: var(--radius-sm); font-family: 'Times New Roman', Times, serif; font-size: .8rem; color: var(--clr-text); outline: none; }
+    .filter-search:focus { border-color: var(--clr-orange); }
+    .filter-list { max-height: 180px; overflow-y: auto; padding: 6px 0; scrollbar-width: thin; scrollbar-color: var(--clr-border) transparent; }
+    .filter-item { display: flex; align-items: center; gap: 9px; padding: 7px 14px; cursor: pointer; transition: background .12s; }
+    .filter-item:hover { background: #f7f3ee; }
+    .filter-item input[type="checkbox"] { accent-color: var(--clr-orange); width: 14px; height: 14px; cursor: pointer; flex-shrink: 0; }
+    .filter-actions { display: flex; gap: 8px; padding: 8px 14px 10px; border-top: 1px solid var(--clr-border); }
+    .filter-btn { flex: 1; padding: 7px 0; font-family: 'Times New Roman', Times, serif; font-size: .76rem; font-weight: 500; border-radius: var(--radius-sm); cursor: pointer; letter-spacing: .03em; border: none; transition: background .15s; }
+    .filter-btn.select-all { background: var(--clr-orange); color: #fff; }
+    .filter-btn.select-all:hover { background: var(--clr-orange-dk); }
+    .filter-btn.clear-all { background: #e8e5e0; color: var(--clr-gray-lt); }
+    .filter-btn.clear-all:hover { background: #d8d4ce; }
+
+    /* ── Pagination ── */
+    .pagination-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px; flex-wrap: wrap; gap: 10px; }
+    .pg-info { font-size: .78rem; color: var(--clr-text-sub); }
+    .pg-controls { display: flex; align-items: center; gap: 4px; }
+    .pg-btn { min-width: 32px; height: 32px; padding: 0 6px; border: 1px solid var(--clr-border); background: var(--clr-surface); border-radius: var(--radius-sm); font-family: 'Times New Roman', Times, serif; font-size: .85rem; color: var(--clr-gray-lt); cursor: pointer; transition: all var(--transition); display: flex; align-items: center; justify-content: center; }
+    .pg-btn:hover:not(:disabled) { background: #f0ede8; border-color: #ccc; color: var(--clr-text); }
+    .pg-btn:disabled { opacity: .35; cursor: default; }
+    .pg-btn.active { background: var(--clr-orange); border-color: var(--clr-orange); color: #fff; font-weight: 600; }
+    .pg-numbers { display: flex; align-items: center; gap: 4px; }
+
+    /* ── Toast ── */
+    .toast-container { position: fixed; top: calc(var(--header-h) + 16px); right: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 99999; pointer-events: none; }
+    .toast { display: flex; align-items: flex-start; gap: 12px; background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 9px; padding: 14px 18px; box-shadow: 0 8px 32px rgba(0,0,0,.13); min-width: 280px; max-width: 360px; pointer-events: all; animation: toastIn .3s cubic-bezier(.4,0,.2,1); position: relative; overflow: hidden; }
+    .toast::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+    .toast.success::before { background: #27ae60; }
+    .toast.error::before { background: #c0392b; }
+    .toast-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .toast.success .toast-icon { background: rgba(39,174,96,.1); }
+    .toast.error .toast-icon { background: rgba(192,57,43,.1); }
+    .toast-icon svg { width: 14px; height: 14px; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .toast.success .toast-icon svg { stroke: #27ae60; }
+    .toast.error .toast-icon svg { stroke: #c0392b; }
+    .toast-body { flex: 1; }
+    .toast-title { font-size: .83rem; font-weight: 600; color: var(--clr-text); line-height: 1.2; }
+    .toast-msg { font-size: .77rem; color: var(--clr-text-sub); margin-top: 3px; line-height: 1.4; }
+    .toast-dismiss { border: none; background: none; cursor: pointer; color: var(--clr-gray); padding: 0; line-height: 1; font-size: 1rem; transition: color .15s; }
+    .toast-dismiss:hover { color: var(--clr-text); }
+    .toast-out { animation: toastOut .3s cubic-bezier(.4,0,.2,1) forwards; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(32px) scale(.96); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(32px) scale(.96); } }
+
+    /* ── Modal ── */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(30,28,26,.35); backdrop-filter: blur(3px); z-index: 500; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .22s, visibility .22s; }
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+    .modal { background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 12px; width: 580px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.18); transform: translateY(-16px) scale(.97); transition: transform .22s cubic-bezier(.4,0,.2,1); }
+    .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+    .modal.wide { width: 720px; }
+    .modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--clr-border); background: #faf9f7; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 2; }
+    .modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .modal-icon { width: 38px; height: 38px; background: rgba(224,123,32,.1); border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+    .modal-icon svg { width: 18px; height: 18px; stroke: var(--clr-orange); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .modal-title { font-family: 'Times New Roman', Times, serif; font-size: 1.1rem; font-weight: 700; color: var(--clr-text); }
+    .modal-sub { font-size: .75rem; color: var(--clr-text-sub); margin-top: 2px; }
+    .modal-close-btn { width: 28px; height: 28px; border: none; background: none; cursor: pointer; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; transition: background var(--transition); color: var(--clr-gray); }
+    .modal-close-btn:hover { background: rgba(0,0,0,.06); color: var(--clr-text); }
+    .modal-close-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+    .modal-body { padding: 22px 24px; }
+    .modal-footer { padding: 16px 24px 20px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid var(--clr-border); background: #faf9f7; position: sticky; bottom: 0; z-index: 2; }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 18px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .form-label { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--clr-text-sub); margin-bottom: 7px; }
+    .form-input, .form-textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--clr-border); border-radius: var(--radius); background: var(--clr-bg); font-family: 'Times New Roman', Times, serif; font-size: .88rem; color: var(--clr-text); outline: none; transition: border-color var(--transition), box-shadow var(--transition), background var(--transition); }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .form-input:focus, .form-textarea:focus { border-color: var(--clr-orange); box-shadow: 0 0 0 3px rgba(224,123,32,.1); background: var(--clr-surface); }
+    .form-input.error { border-color: #c0392b; }
+    .btn-cancel { padding: 9px 20px; border: 1px solid var(--clr-border); border-radius: var(--radius); background: var(--clr-surface); font-family: 'Times New Roman', Times, serif; font-size: .84rem; color: var(--clr-gray-lt); cursor: pointer; transition: background var(--transition); }
+    .btn-cancel:hover { background: #f0ede8; border-color: #ccc; }
+    .btn-save { padding: 9px 22px; border: none; border-radius: var(--radius); background: var(--clr-orange); color: #fff; font-family: 'Times New Roman', Times, serif; font-size: .84rem; font-weight: 500; cursor: pointer; transition: background var(--transition), box-shadow var(--transition); box-shadow: 0 2px 8px rgba(224,123,32,.3); }
+    .btn-save:hover { background: var(--clr-orange-dk); box-shadow: 0 3px 12px rgba(224,123,32,.4); }
+    .section-heading { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--clr-text-sub); margin-bottom: 14px; }
+    .section-divider { border: none; border-top: 1px solid var(--clr-border); margin: 20px 0 18px; }
+
+    /* ── Campaign type checkboxes ── */
+    .campaign-types-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 18px; }
+    .ctype-item { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--clr-border); border-radius: var(--radius); cursor: pointer; transition: border-color .15s, background .15s; }
+    .ctype-item:hover { border-color: rgba(224,123,32,.3); background: rgba(224,123,32,.03); }
+    .ctype-item input[type="checkbox"] { accent-color: var(--clr-orange); width: 14px; height: 14px; flex-shrink: 0; cursor: pointer; }
+    .ctype-item.checked { border-color: var(--clr-orange); background: rgba(224,123,32,.05); }
+    .ctype-label { font-size: .83rem; color: var(--clr-text); pointer-events: none; }
+    .ctype-details { display: none; border: 1px solid var(--clr-border); border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; background: #faf9f7; }
+    .ctype-details.visible { display: block; }
+    .ctype-details-title { font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-orange); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+    .ctype-details-title svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+
+    /* ── Budget bar ── */
+    .budget-total-bar { display: flex; align-items: center; justify-content: space-between; background: rgba(224,123,32,.07); border: 1px solid rgba(224,123,32,.2); border-radius: 8px; padding: 12px 16px; margin-top: 4px; }
+    .budget-total-label { font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--clr-orange-dk); }
+    .budget-total-value { font-size: 1.1rem; font-weight: 700; color: var(--clr-orange-dk); }
+    .btn-add-budget { display: flex; align-items: center; gap: 5px; padding: 5px 12px; border: 1px dashed var(--clr-orange); border-radius: 5px; background: none; color: var(--clr-orange); font-size: .75rem; font-weight: 600; cursor: pointer; transition: background .15s; }
+    .btn-add-budget:hover { background: rgba(224,123,32,.08); }
+    .btn-add-budget svg { width: 11px; height: 11px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; }
+
+    /* ── Multi-item builder ── */
+    .btn-add-item { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border: 1.5px dashed var(--clr-orange); border-radius: var(--radius); background: none; color: var(--clr-orange); font-family: 'Times New Roman', Times, serif; font-size: .8rem; font-weight: 600; cursor: pointer; transition: background .15s; margin-top: 6px; }
+    .btn-add-item:hover { background: rgba(224,123,32,.08); }
+    .btn-add-item svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; }
+    .multi-item-card { border: 1px solid rgba(224,123,32,.25); border-radius: 9px; padding: 14px 16px; margin-bottom: 12px; background: rgba(224,123,32,.02); position: relative; }
+    .multi-item-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .multi-item-card-label { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-orange-dk); }
+    .btn-remove-item { width: 26px; height: 26px; border: 1px solid rgba(192,57,43,.3); background: rgba(192,57,43,.06); border-radius: 5px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #c0392b; transition: background .15s; }
+    .btn-remove-item:hover { background: rgba(192,57,43,.15); }
+    .btn-remove-item svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+    .sub-section-label { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-text-sub); margin: 10px 0 8px; border-top: 1px dashed var(--clr-border); padding-top: 10px; }
+    .channel-item { border: 1px solid var(--clr-border); border-radius: 7px; padding: 12px 14px; margin-bottom: 8px; background: var(--clr-surface); position: relative; }
+    .channel-item-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .channel-item-label { font-size: .7rem; font-weight: 600; color: var(--clr-text-sub); text-transform: uppercase; letter-spacing: .08em; }
+    .location-item { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: end; margin-bottom: 8px; }
+    .location-item .form-label { font-size: .72rem; }
+    .btn-remove-small { width: 24px; height: 38px; border: 1px solid rgba(192,57,43,.25); background: none; border-radius: 5px; cursor: pointer; display: flex; align-items: center; justify-content: center; color: #c0392b; flex-shrink: 0; }
+    .btn-remove-small svg { width: 12px; height: 12px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; }
+    .btn-add-sub { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border: 1px dashed var(--clr-border); border-radius: 5px; background: none; color: var(--clr-text-sub); font-family: 'Times New Roman', Times, serif; font-size: .76rem; cursor: pointer; transition: all .15s; }
+    .btn-add-sub:hover { border-color: var(--clr-orange); color: var(--clr-orange); background: rgba(224,123,32,.04); }
+    .btn-add-sub svg { width: 10px; height: 10px; stroke: currentColor; fill: none; stroke-width: 2.5; stroke-linecap: round; }
+
+    /* ── Image upload ── */
+    .img-upload-zone { border: 2px dashed var(--clr-border); border-radius: var(--radius); padding: 18px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+    .img-upload-zone:hover { border-color: var(--clr-orange); background: rgba(224,123,32,.03); }
+    .img-upload-zone svg { width: 24px; height: 24px; stroke: var(--clr-gray); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 6px; }
+    .img-upload-zone p { font-size: .78rem; color: var(--clr-text-sub); }
+    .img-upload-zone input[type="file"] { display: none; }
+    .img-preview-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .img-thumb { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; border: 1px solid var(--clr-border); }
+
+    /* ── View modal ── */
+    .view-hero { display: flex; align-items: center; gap: 16px; padding: 20px 24px; background: linear-gradient(135deg, rgba(224,123,32,.08), rgba(224,123,32,.02)); border-bottom: 1px solid var(--clr-border); margin: -22px -24px 20px; }
+    .view-hero-icon { width: 52px; height: 52px; border-radius: 12px; background: rgba(224,123,32,.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .view-hero-icon svg { width: 24px; height: 24px; stroke: var(--clr-orange); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .view-hero-name { font-family: 'Times New Roman', Times, serif; font-size: 1.2rem; font-weight: 700; color: var(--clr-text); line-height: 1.2; }
+    .view-hero-meta { font-size: .75rem; color: var(--clr-text-sub); margin-top: 3px; }
+    .view-hero-budget { margin-left: auto; text-align: right; }
+    .view-hero-budget-val { font-size: 1.35rem; font-weight: 700; color: var(--clr-orange-dk); }
+    .view-hero-budget-lbl { font-size: .68rem; color: var(--clr-text-sub); text-transform: uppercase; letter-spacing: .08em; }
+    .view-stat-row { display: flex; gap: 12px; margin-bottom: 14px; }
+    .view-stat { flex: 1; background: #fff; border: 1px solid var(--clr-border); border-radius: 8px; padding: 12px 14px; text-align: center; }
+    .view-stat-val { font-size: 1.1rem; font-weight: 700; color: var(--clr-text); }
+    .view-stat-lbl { font-size: .67rem; color: var(--clr-text-sub); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+    .view-sub-card { background: #faf9f7; border: 1px solid var(--clr-border); border-radius: 9px; padding: 14px 16px; margin-bottom: 10px; }
+    .view-sub-card-title { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-orange); margin-bottom: 10px; }
+    .view-kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+    .view-kv-label { font-size: .67rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-text-sub); margin-bottom: 2px; }
+    .view-kv-val { font-size: .88rem; color: var(--clr-text); font-weight: 500; }
+    .view-kv-val.accent { color: var(--clr-orange-dk); font-weight: 700; }
+    .view-kv-val.date-val { font-weight: 600; color: var(--clr-orange-dk); }
+    .view-img-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .view-img-thumb { width: 80px; height: 80px; object-fit: cover; border-radius: 7px; border: 1.5px solid var(--clr-border); cursor: zoom-in; transition: transform .15s, border-color .15s; }
+    .view-img-thumb:hover { transform: scale(1.06); border-color: var(--clr-orange); }
+    .view-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .view-chip { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; background: rgba(224,123,32,.1); color: var(--clr-orange-dk); }
+
+    /* ── Lightbox ── */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 99999; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+    .lightbox img { max-width: 90vw; max-height: 88vh; border-radius: 8px; }
+    .lightbox-close { position: fixed; top: 18px; right: 24px; width: 36px; height: 36px; background: rgba(255,255,255,.15); border: none; border-radius: 50%; color: #fff; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .lightbox-close:hover { background: rgba(255,255,255,.3); }
+
+    /* ── Date filter tree (mirrors leads-sources) ── */
+    .date-tree-year { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; cursor: pointer; font-size: .83rem; font-weight: 600; color: var(--clr-text); transition: background .12s; user-select: none; }
+    .date-tree-year:hover { background: #f7f3ee; }
+    .date-tree-chevron { transition: transform .18s; font-size: .7rem; color: var(--clr-gray); }
+    .date-tree-chevron.open { transform: rotate(90deg); }
+    .date-tree-months { display: none; padding: 0 0 4px 18px; }
+    .date-tree-months.open { display: block; }
+    .budget-dd-input { width: 100%; padding: 8px 10px; border: 1px solid var(--clr-border); border-radius: var(--radius-sm); font-family: 'Times New Roman', Times, serif; font-size: .83rem; color: var(--clr-text); background: var(--clr-bg); outline: none; transition: border-color var(--transition); }
+    .budget-dd-input:focus { border-color: var(--clr-orange); box-shadow: 0 0 0 3px rgba(224,123,32,.08); }
+    .budget-dd-input::placeholder { color: var(--clr-gray); }
+
+    /* ── View modal logo vs images separation ── */
+    .view-img-section-label { font-size: .67rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-text-sub); margin: 10px 0 6px; }
+    .view-img-logo-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .view-img-logo-thumb { width: 80px; height: 80px; object-fit: contain; border-radius: 7px; border: 1.5px solid rgba(224,123,32,.3); background: #fff; cursor: zoom-in; transition: transform .15s, border-color .15s; padding: 4px; }
+    .view-img-logo-thumb:hover { transform: scale(1.06); border-color: var(--clr-orange); }
+
+
+    .swal2-popup { font-family: 'Times New Roman', Times, serif !important; background: #ffffff !important; color: #1e1c1a !important; border: 1px solid #e0ddd8 !important; border-radius: 10px !important; }
+    .swal2-title { color: #1e1c1a !important; font-family: 'Times New Roman', Times, serif !important; font-size: 1.5rem !important; }
+    .swal2-html-container { color: #7a7570 !important; font-family: 'Times New Roman', Times, serif !important; }
+    .swal2-confirm { background: #e07b20 !important; font-family: 'Times New Roman', Times, serif !important; border-radius: 6px !important; }
+    .swal2-cancel { background: #e0ddd8 !important; color: #1e1c1a !important; font-family: 'Times New Roman', Times, serif !important; border-radius: 6px !important; }
+    .swal2-icon.swal2-question { border-color: #e07b20 !important; color: #e07b20 !important; }
+
+    @media (max-width: 900px) { .page-body { padding: 10px 16px; } .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) {
+      .page-body { padding: 8px 10px; }
+      .page-header { flex-wrap: wrap; gap: 10px; }
+      .btn-create .btn-label { display: none; }
+      .btn-create { padding: 10px 14px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-value { font-size: 1.35rem; }
+      .search-wrap { flex: 1 1 0; min-width: 0; }
+      .page-title h1 { font-size: 1.3rem; }
+      .modal { width: calc(100vw - 16px) !important; }
+      .form-row { grid-template-columns: 1fr; }
+      .link-toggle-wrap { flex-direction: column; }
+      .view-hero { flex-wrap: wrap; gap: 12px; }
+      .view-hero-budget { margin-left: 0; text-align: left; }
+      .view-stat-row { flex-wrap: wrap; }
+      .view-stat { flex: 1 1 calc(50% - 6px); min-width: 0; }
+      .view-kv-grid { grid-template-columns: 1fr; }
+      .toast-container { right: 10px; left: 10px; }
+      .toast { min-width: 0; max-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<main class="page-body">
+
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-icon">
+        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <div class="page-title">
+        <h1>Campaigns</h1>
+        <p>Manage all marketing campaigns and track their performance</p>
+      </div>
+    </div>
+    <button class="btn-create" id="btnCreate">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span class="btn-label">Create a Campaign</span>
+    </button>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon orange">
+        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-label">Total Campaigns</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon green">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiActive">0</div>
+        <div class="kpi-label">Active Now</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon blue">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiTypes">0</div>
+        <div class="kpi-label">Campaign Types Used</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon purple">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiBudget">0</div>
+        <div class="kpi-label">Total Budget</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon" style="background:rgba(39,174,96,.1)">
+        <svg viewBox="0 0 24 24" style="stroke:#27ae60;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiLeads">0</div>
+        <div class="kpi-label">Total Leads</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-row">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search campaigns…">
+    </div>
+    <span class="search-results-hint" id="searchHint"></span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-scroll-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <div class="th-inner">
+              Name
+              <button class="th-icon-btn" id="sortNameBtn">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterNameBtn">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Types
+              <button class="th-icon-btn" id="filterTypeBtn">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Start Date
+              <button class="th-icon-btn" id="sortStartBtn">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterStartBtn" title="Filter by Start Date">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              End Date
+              <button class="th-icon-btn" id="sortEndBtn">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterEndBtn" title="Filter by End Date">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Budget
+              <button class="th-icon-btn" id="sortBudgetBtn">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterBudgetBtn" title="Filter by Budget Range">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Leads
+              <button class="th-icon-btn" id="sortLeadsBtn" title="Sort by Leads">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterLeadsBtn" title="Filter by Leads Range">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Status
+              <button class="th-icon-btn" id="filterStatusBtn" title="Filter by Status">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th style="width:120px">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-bar" id="paginationBar">
+    <span class="pg-info" id="pgInfo"></span>
+    <div class="pg-controls">
+      <button class="pg-btn" id="pgFirst" title="First page" onclick="goPage(1)">«</button>
+      <button class="pg-btn" id="pgPrev"  title="Previous"   onclick="goPage(currentPage-1)">‹</button>
+      <div class="pg-numbers" id="pgNumbers"></div>
+      <button class="pg-btn" id="pgNext"  title="Next"       onclick="goPage(currentPage+1)">›</button>
+      <button class="pg-btn" id="pgLast"  title="Last page"  onclick="goPage(totalPages)">»</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- Filter: Name -->
+<div class="filter-dropdown" id="filterNameDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head">
+    <p>Filter by Name</p>
+    <input type="text" class="filter-search" id="filterNameSearch" placeholder="Search…">
+  </div>
+  <div class="filter-list" id="filterNameList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterNameSelectAll">Select All</button>
+    <button class="filter-btn clear-all" id="filterNameClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- Filter: Type -->
+<div class="filter-dropdown" id="filterTypeDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Type</p></div>
+  <div class="filter-list" id="filterTypeList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterTypeSelectAll">Select All</button>
+    <button class="filter-btn clear-all" id="filterTypeClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- Filter: Start Date -->
+<div class="filter-dropdown" id="filterStartDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Start Date</p></div>
+  <div class="filter-list" id="filterStartList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterStartSelectAll">Select All</button>
+    <button class="filter-btn clear-all" id="filterStartClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- Filter: End Date -->
+<div class="filter-dropdown" id="filterEndDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by End Date</p></div>
+  <div class="filter-list" id="filterEndList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterEndSelectAll">Select All</button>
+    <button class="filter-btn clear-all" id="filterEndClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- Filter: Budget -->
+<div class="filter-dropdown" id="filterBudgetDropdown" onclick="event.stopPropagation()" style="width:220px">
+  <div class="filter-dd-head"><p>Filter by Budget Range</p></div>
+  <div style="padding:10px 14px 4px">
+    <div style="margin-bottom:10px">
+      <label style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);display:block;margin-bottom:5px">Min Budget</label>
+      <input type="number" id="budgetMin" class="budget-dd-input" placeholder="e.g. 0" min="0" oninput="currentPage=1;renderTable()">
+    </div>
+    <div style="margin-bottom:10px">
+      <label style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);display:block;margin-bottom:5px">Max Budget</label>
+      <input type="number" id="budgetMax" class="budget-dd-input" placeholder="e.g. 50,000" min="0" oninput="currentPage=1;renderTable()">
+    </div>
+  </div>
+  <div class="filter-actions">
+    <button class="filter-btn clear-all" id="filterBudgetClear" style="flex:1">Clear</button>
+  </div>
+</div>
+
+<!-- Filter: Leads -->
+<div class="filter-dropdown" id="filterLeadsDropdown" onclick="event.stopPropagation()" style="width:220px">
+  <div class="filter-dd-head"><p>Filter by Leads Range</p></div>
+  <div style="padding:10px 14px 4px">
+    <div style="margin-bottom:10px">
+      <label style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);display:block;margin-bottom:5px">Min Leads</label>
+      <input type="number" id="leadsMin" class="budget-dd-input" placeholder="e.g. 0" min="0" oninput="currentPage=1;renderTable()">
+    </div>
+    <div style="margin-bottom:10px">
+      <label style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);display:block;margin-bottom:5px">Max Leads</label>
+      <input type="number" id="leadsMax" class="budget-dd-input" placeholder="e.g. 500" min="0" oninput="currentPage=1;renderTable()">
+    </div>
+  </div>
+  <div class="filter-actions">
+    <button class="filter-btn clear-all" id="filterLeadsClear" style="flex:1">Clear</button>
+  </div>
+</div>
+
+<!-- Filter: Status -->
+<div class="filter-dropdown" id="filterStatusDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Status</p></div>
+  <div class="filter-list" id="filterStatusList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterStatusSelectAll">Select All</button>
+    <button class="filter-btn clear-all" id="filterStatusClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- Modal: Create -->
+<div class="modal-backdrop" id="createModal">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div>
+          <div class="modal-title">Create Campaign</div>
+          <div class="modal-sub">Add a new marketing campaign with its channels and budget</div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="createModalClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Campaign Name *</label>
+        <input type="text" class="form-input" id="c_name" placeholder="e.g. Summer 2025 Brand Awareness">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Description</label>
+        <textarea class="form-textarea" id="c_description" placeholder="Brief overview of the campaign goals and target audience…" rows="3"></textarea>
+      </div>
+      <div class="form-row">
+        <div><label class="form-label">Start Date</label><input type="date" class="form-input" id="c_startDate"></div>
+        <div><label class="form-label">End Date</label><input type="date" class="form-input" id="c_endDate"></div>
+      </div>
+
+      <hr class="section-divider">
+      <p class="section-heading">Campaign Types (select one or more)</p>
+      <div class="campaign-types-grid">
+        <label class="ctype-item" id="ct_events_wrap"><input type="checkbox" id="ct_events" onchange="toggleCampaignType('events')"> <span class="ctype-label">🎪 Events</span></label>
+        <label class="ctype-item" id="ct_tv_wrap"><input type="checkbox" id="ct_tv" onchange="toggleCampaignType('tv')"> <span class="ctype-label">📺 TV Ads</span></label>
+        <label class="ctype-item" id="ct_street_wrap"><input type="checkbox" id="ct_street" onchange="toggleCampaignType('street')"> <span class="ctype-label">🏙️ Street Ads</span></label>
+        <label class="ctype-item" id="ct_social_wrap"><input type="checkbox" id="ct_social" onchange="toggleCampaignType('social')"> <span class="ctype-label">📱 Social Media</span></label>
+      </div>
+
+      <!-- Events -->
+      <div class="ctype-details" id="details_events">
+        <div class="ctype-details-title"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Events — You can add one or more events for this campaign</div>
+        <div id="cr_events_list"></div>
+        <button type="button" class="btn-add-item" onclick="addCrEvent()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Another Event
+        </button>
+      </div>
+
+      <!-- TV Ads -->
+      <div class="ctype-details" id="details_tv">
+        <div class="ctype-details-title"><svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>TV Ads — You can add one or more TV ads, each with its own channels and media</div>
+        <div id="cr_tv_list"></div>
+        <button type="button" class="btn-add-item" onclick="addCrTvAd()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Another TV Ad
+        </button>
+      </div>
+
+      <!-- Street Ads -->
+      <div class="ctype-details" id="details_street">
+        <div class="ctype-details-title"><svg viewBox="0 0 24 24"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>Street Ads </div>
+        <div id="cr_street_list"></div>
+        <button type="button" class="btn-add-item" onclick="addCrStreetAd()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Another Street Ad
+        </button>
+      </div>
+
+      <!-- Social Media -->
+      <div class="ctype-details" id="details_social">
+        <div class="ctype-details-title"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>Social Media Ads </div>
+        <div id="cr_social_list"></div>
+        <button type="button" class="btn-add-item" onclick="addCrSocialAd()">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Another Social Media Ad
+        </button>
+      </div>
+
+      <!-- Total Budget bar -->
+      <div id="totalBudgetBar" style="display:none">
+        <div class="budget-total-bar">
+          <span class="budget-total-label">Total Campaign Budget</span>
+          <div style="display:flex;align-items:center;gap:12px">
+            <span class="budget-total-value" id="totalBudgetVal">0</span>
+            <button class="btn-add-budget" type="button" onclick="addExtraBudget()">
+              <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              Add Budget
+            </button>
+          </div>
+        </div>
+        <div id="extraBudgetWrap" style="display:none;margin-top:10px">
+          <div class="form-row" style="margin-bottom:12px">
+            <div><label class="form-label">Extra Budget Amount (EGP)</label><input type="number" class="form-input" id="extra_budget" placeholder="e.g. 5,000" min="0" oninput="recalcTotal()"></div>
+            <div><label class="form-label">Category</label>
+              <select class="form-input" id="extra_budget_category" style="cursor:pointer">
+                <option value="">— Select category —</option>
+                <option value="Emergency Allocation">Emergency Allocation</option>
+                <option value="Opportunity Boost">Opportunity Boost</option>
+                <option value="Scope Expansion">Scope Expansion</option>
+                <option value="Contingency Reserve">Contingency Reserve</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row" style="margin-bottom:0">
+            <div><label class="form-label">Approved By</label><input type="text" class="form-input" id="extra_budget_approver" placeholder="e.g. Marketing Director"></div>
+            <div><label class="form-label">Approval Date</label><input type="date" class="form-input" id="extra_budget_date"></div>
+          </div>
+          <div class="form-group" style="margin-top:12px;margin-bottom:0"><label class="form-label">Reason / Note</label><input type="text" class="form-input" id="extra_note" placeholder="e.g. Additional outdoor placements for peak season"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="createCancel">Cancel</button>
+      <button class="btn-save" id="createSave">Save Campaign</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Edit -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <div>
+          <div class="modal-title">Edit Campaign</div>
+          <div class="modal-sub" id="editModalSub">Update campaign details</div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="editModalClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="editModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="editCancel">Cancel</button>
+      <button class="btn-save" id="editSave">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: View -->
+<div class="modal-backdrop" id="viewModal">
+  <div class="modal wide">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <div>
+          <div class="modal-title" id="viewTitle">Campaign Details</div>
+          <div class="modal-sub" id="viewSub"></div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="viewModalClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="viewModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="viewClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox" style="display:none" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<script>
+/* ═══════════════════════════════════
+   DATA
+═══════════════════════════════════ */
+const LS_KEY    = 'prometheus_campaigns';
+const LS_KEY_ID = 'prometheus_campaigns_nextId';
+
+const _defaults = [
+  {
+    id: 1, name: 'Summer Campaign 2025',
+    description: 'A multi-channel summer campaign targeting young professionals in Cairo to drive property inquiries during peak season.',
+    startDate: '2025-06-01', endDate: '2025-08-31',
+    campaignTypes: ['events','social'],
+    leads: 0,
+    events: { name: 'Cairo Property Expo', place: 'Cairo Exhibition Centre', date: '2025-07-15', budget: 15000, leads: 52, logo: [], images: [] },
+    social: { platforms: ['Facebook','Instagram'], start: '2025-06-01', end: '2025-08-31', budget: 8000, leads: 35, audience: '25-40, Cairo', images: [] },
+    extraBudget: 0, extraNote: ''
+  },
+  {
+    id: 2, name: 'TV Winter Promo',
+    description: 'Winter TV and street advertising campaign to boost brand visibility and capture leads during the high-demand Q4 season.',
+    startDate: '2024-12-01', endDate: '2025-01-31',
+    campaignTypes: ['tv','street'],
+    leads: 0,
+    tv: { start: '2024-12-01', end: '2025-01-31', budget: 25000, leads: 89, channel: 'CBC, MBC', images: [] },
+    street: { start: '2024-12-01', end: '2024-12-31', budget: 10000, leads: 53, location: 'Downtown Cairo', images: [] },
+    extraBudget: 5000, extraNote: 'Emergency Q4 push'
+  },
+];
+
+const DATA_VERSION = 'v4';
+const LS_KEY_IMGS = 'prometheus_campaigns_images';
+
+/* Strip base64 image arrays out of a campaign object and store them separately.
+   This prevents localStorage quota errors when campaigns contain many images.
+   Returns a lean copy of the campaign (no base64 blobs inside). */
+function stripAndStoreImages(c) {
+  const lean = JSON.parse(JSON.stringify(c)); // deep clone
+  const imgStore = {};
+
+  function strip(obj, path) {
+    if (!obj) return;
+    ['logo','images'].forEach(field => {
+      if (Array.isArray(obj[field]) && obj[field].length) {
+        imgStore[path + '.' + field] = obj[field];
+        obj[field] = [];
+      }
+    });
+  }
+
+  // Strip base64 media from TV channels (stored in prometheus_tv_ads instead)
+  function stripTvChannels(tvObj, path) {
+    if (!tvObj) return;
+    strip(tvObj, path);
+    (tvObj.channels||[]).forEach((ch, ci) => {
+      const chPath = path + '.channels.' + ci;
+      if (Array.isArray(ch.media) && ch.media.length) {
+        imgStore[chPath + '.media'] = ch.media;
+        ch.media = [];
+      }
+    });
+  }
+
+  strip(lean.events, 'events');
+  (lean.eventsMulti||[]).forEach((ev,i) => strip(ev, 'eventsMulti.'+i));
+  stripTvChannels(lean.tv, 'tv');
+  (lean.tvMulti||[]).forEach((tv,i) => stripTvChannels(tv, 'tvMulti.'+i));
+  strip(lean.street, 'street');
+  (lean.streetMulti||[]).forEach((st,i) => strip(st, 'streetMulti.'+i));
+  strip(lean.social, 'social');
+  (lean.socialMulti||[]).forEach((sm,i) => strip(sm, 'socialMulti.'+i));
+
+  return { lean, imgStore };
+}
+
+/* Rehydrate images back into a campaign object from the image store */
+function rehydrateImages(c, imgStore) {
+  function rehydrate(obj, path) {
+    if (!obj) return;
+    ['logo','images'].forEach(field => {
+      const key = path + '.' + field;
+      if (imgStore[key]) obj[field] = imgStore[key];
+    });
+  }
+
+  function rehydrateTvChannels(tvObj, path) {
+    if (!tvObj) return;
+    rehydrate(tvObj, path);
+    (tvObj.channels||[]).forEach((ch, ci) => {
+      const key = path + '.channels.' + ci + '.media';
+      if (imgStore[key]) ch.media = imgStore[key];
+    });
+  }
+
+  rehydrate(c.events, 'events');
+  (c.eventsMulti||[]).forEach((ev,i) => rehydrate(ev, 'eventsMulti.'+i));
+  rehydrateTvChannels(c.tv, 'tv');
+  (c.tvMulti||[]).forEach((tv,i) => rehydrateTvChannels(tv, 'tvMulti.'+i));
+  rehydrate(c.street, 'street');
+  (c.streetMulti||[]).forEach((st,i) => rehydrate(st, 'streetMulti.'+i));
+  rehydrate(c.social, 'social');
+  (c.socialMulti||[]).forEach((sm,i) => rehydrate(sm, 'socialMulti.'+i));
+}
+
+function loadCampaigns() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) {
+      const list = JSON.parse(raw);
+      // Rehydrate images from separate store
+      try {
+        const allImgs = JSON.parse(localStorage.getItem(LS_KEY_IMGS) || '{}');
+        list.forEach(c => {
+          const imgStore = allImgs[String(c.id)] || {};
+          rehydrateImages(c, imgStore);
+        });
+      } catch(e) {}
+      return list;
+    }
+    // First ever load: seed with defaults and stamp version
+    localStorage.setItem(LS_KEY, JSON.stringify(_defaults));
+    localStorage.setItem(LS_KEY + '_ver', DATA_VERSION);
+    return JSON.parse(JSON.stringify(_defaults));
+  } catch(e) { return JSON.parse(JSON.stringify(_defaults)); }
+}
+
+function saveCampaigns() {
+  try {
+    // Split images out of campaign objects before saving
+    const leanList = [];
+    const allImgs = {};
+    campaigns.forEach(c => {
+      const { lean, imgStore } = stripAndStoreImages(c);
+      leanList.push(lean);
+      if (Object.keys(imgStore).length) allImgs[String(c.id)] = imgStore;
+    });
+    localStorage.setItem(LS_KEY, JSON.stringify(leanList));
+    localStorage.setItem(LS_KEY_IMGS, JSON.stringify(allImgs));
+    localStorage.setItem(LS_KEY_ID, String(nextId));
+    localStorage.setItem(LS_KEY + '_ver', DATA_VERSION);
+    /* Also touch prometheus_social_media so the social-media page's storage listener fires */
+    const smRaw = localStorage.getItem('prometheus_social_media');
+    if (smRaw) localStorage.setItem('prometheus_social_media', smRaw);
+  } catch(e) {
+    console.error('saveCampaigns failed:', e);
+    // Last-resort: try saving without images at all
+    try {
+      const noImgs = campaigns.map(c => stripAndStoreImages(c).lean);
+      localStorage.setItem(LS_KEY, JSON.stringify(noImgs));
+      localStorage.setItem(LS_KEY_ID, String(nextId));
+    } catch(e2) { console.error('saveCampaigns fallback also failed:', e2); }
+  }
+}
+
+/* Push updated campaign.social data → matching ad in prometheus_social_media.
+   Only syncs the data fields (budget, leads, platforms, dates, audience).
+   Never overwrites ad.name — the social page owns the ad name independently. */
+function syncSocialAdFromCampaign(c) {
+  if (!c.social) return;
+  try {
+    const smRaw = localStorage.getItem('prometheus_social_media');
+    if (!smRaw) return;
+    const ads = JSON.parse(smRaw);
+    const idx = ads.findIndex(a => a.campaignId == c.id);
+    if (idx < 0) return; // no linked ad yet; syncFromCampaigns on social-media page will create it
+    const ad = ads[idx];
+    // Do NOT touch ad.name — social page owns it
+    ad.platforms   = c.social.platforms || [];
+    ad.start       = c.social.start || '';
+    ad.end         = c.social.end || '';
+    ad.budget      = Number(c.social.budget || 0);
+    ad.leads       = Number(c.social.leads || 0);
+    ad.audience    = c.social.audience || '';
+    ad.campaignName = c.name;
+    localStorage.setItem('prometheus_social_media', JSON.stringify(ads));
+  } catch(e) {}
+}
+
+/* Read linked TV ad for a campaign from prometheus_tv_ads LS */
+function getLinkedTvAdFromLS(campaignId) {
+  try {
+    const raw = localStorage.getItem('prometheus_tv_ads');
+    if (!raw) return null;
+    const ads = JSON.parse(raw);
+    return ads.find(a => a.campaignId == campaignId) || null;
+  } catch(e) { return null; }
+}
+
+let campaigns = loadCampaigns();
+
+
+
+
+let nextId    = (() => { try { return parseInt(localStorage.getItem(LS_KEY_ID)||'3'); } catch(e){ return 3; } })();
+
+let sortField = null;
+let sortAscMap = {};
+let searchQuery = '';
+let editingIndex = null;
+const PAGE_SIZE = 10;
+let currentPage = 1;
+let totalPages = 1;
+let activeNameFilters = new Set();
+let activeTypeFilters = new Set();
+let activeStartFilters = new Set(); // stores "YYYY-MM" month strings
+let activeEndFilters = new Set();   // stores "YYYY-MM" month strings
+let activeStatusFilters = new Set();
+let filterNameOpen = false;
+let filterTypeOpen = false;
+let filterStartOpen = false;
+let filterEndOpen = false;
+let filterBudgetOpen = false;
+let filterLeadsOpen = false;
+let filterStatusOpen = false;
+const _storedImages = {};
+
+/* ═══════════════════════════════════
+   HELPERS
+═══════════════════════════════════ */
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtBudget(n) { return n ? Number(n).toLocaleString('en-US') : '—'; }
+function calcBudget(c) {
+  let t = 0;
+  // Sum non-events type budgets from campaign object (tv, street, social)
+  (c.campaignTypes||[]).forEach(ct => {
+    if (ct === 'events') return; // events budget always comes from LS below
+    if (c[ct]?.budget) t += Number(c[ct].budget);
+  });
+  t += Number(c.extraBudget || 0);
+  // Events budget: always read from prometheus_events LS (single source of truth)
+  const linkedEvs = getLinkedEventsFromLS(c.id);
+  if (linkedEvs.length) {
+    linkedEvs.forEach(ev => { t += Number(ev.budget || 0); });
+  } else if ((c.campaignTypes||[]).includes('events') && c.events?.budget) {
+    // No LS entry yet — fall back to embedded c.events.budget
+    t += Number(c.events.budget);
+  }
+  return t;
+}
+function calcLeads(c) {
+  // Sum leads from each non-events type
+  let total = (c.campaignTypes||[]).reduce((s, t) => {
+    if (t === 'events') return s; // events leads come from LS events
+    return s + Number(c[t]?.leads || 0);
+  }, 0);
+  // Add top-level c.leads (legacy / manually set)
+  total += Number(c.leads || 0);
+  // Add leads from linked events in LS
+  const linkedEvs = getLinkedEventsFromLS(c.id);
+  total += linkedEvs.reduce((s, ev) => s + Number(ev.leads || 0), 0);
+  // If no linked LS events but campaign has embedded events with leads, use that
+  if (!linkedEvs.length && (c.campaignTypes||[]).includes('events') && c.events?.leads) {
+    total += Number(c.events.leads || 0);
+  }
+  return total;
+}
+function getTypeLabel(c) {
+  return (c.campaignTypes||[]).map(t => ({events:'Events',tv:'TV Ads',street:'Street Ads',social:'Social Media'}[t]||t)).join(', ');
+}
+function getLinkedEventsFromLS(campaignId) {
+  try {
+    const raw = localStorage.getItem('prometheus_events');
+    if (!raw) return [];
+    // Use == (loose) to handle number/string id mismatches across LS boundaries
+    return JSON.parse(raw).filter(e => e.campaignId == campaignId);
+  } catch(e) { return []; }
+}
+function fmtDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${mNames[parseInt(m)-1]} ${parseInt(day)}, ${y}`;
+}
+function getStatus(c) {
+  const today = new Date().toISOString().slice(0,10);
+  if (!c.endDate) return 'upcoming';
+  if (c.endDate < today) return 'ended';
+  if (c.startDate && c.startDate > today) return 'upcoming';
+  return 'active';
+}
+
+/* ═══════════════════════════════════
+   RENDER TABLE
+═══════════════════════════════════ */
+function getDisplayList() {
+  let list = campaigns.map((c, i) => ({ c, origIndex: i }));
+  if (activeNameFilters.size) list = list.filter(d => activeNameFilters.has(d.c.name));
+  if (activeTypeFilters.size) list = list.filter(d => (d.c.campaignTypes||[]).some(t => activeTypeFilters.has(t)));
+  if (activeStartFilters.size) list = list.filter(d => activeStartFilters.has((d.c.startDate||'').slice(0,7)));
+  if (activeEndFilters.size) list = list.filter(d => activeEndFilters.has((d.c.endDate||'').slice(0,7)));
+  if (activeStatusFilters.size) list = list.filter(d => activeStatusFilters.has(getStatus(d.c)));
+  const bMin = Number(document.getElementById('budgetMin')?.value || 0);
+  const bMax = Number(document.getElementById('budgetMax')?.value || 0);
+  if (bMin > 0) list = list.filter(d => calcBudget(d.c) >= bMin);
+  if (bMax > 0) list = list.filter(d => calcBudget(d.c) <= bMax);
+  const lMin = Number(document.getElementById('leadsMin')?.value || 0);
+  const lMax = Number(document.getElementById('leadsMax')?.value || 0);
+  if (lMin > 0) list = list.filter(d => calcLeads(d.c) >= lMin);
+  if (lMax > 0) list = list.filter(d => calcLeads(d.c) <= lMax);
+  if (searchQuery.trim()) {
+    const q = searchQuery.trim().toLowerCase();
+    list = list.filter(d => d.c.name.toLowerCase().includes(q));
+  }
+  if (sortField && sortAscMap[sortField] != null) {
+    const asc = sortAscMap[sortField];
+    list.sort((a, b) => {
+      if (sortField === 'budget')  { return asc ? calcBudget(a.c)-calcBudget(b.c) : calcBudget(b.c)-calcBudget(a.c); }
+      if (sortField === 'leads')   { return asc ? calcLeads(a.c)-calcLeads(b.c) : calcLeads(b.c)-calcLeads(a.c); }
+      const va = String(a.c[sortField]||''), vb = String(b.c[sortField]||'');
+      return asc ? va.localeCompare(vb) : vb.localeCompare(va);
+    });
+  }
+  return list;
+}
+
+let _skipNextReload = false; // set true right before saveCampaigns+renderTable to avoid stale reload
+
+/* ═══════════════════════════════════
+   PAGINATION
+═══════════════════════════════════ */
+function goPage(p) {
+  if (p < 1 || p > totalPages) return;
+  currentPage = p;
+  renderTable();
+}
+function renderPagination(total) {
+  totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const bar = document.getElementById('paginationBar');
+  bar.style.display = totalPages <= 1 ? 'none' : 'flex';
+  const start = (currentPage - 1) * PAGE_SIZE + 1;
+  const end = Math.min(currentPage * PAGE_SIZE, total);
+  document.getElementById('pgInfo').textContent = 'Showing ' + start + '–' + end + ' of ' + total + ' campaigns';
+  document.getElementById('pgFirst').disabled = currentPage === 1;
+  document.getElementById('pgPrev').disabled  = currentPage === 1;
+  document.getElementById('pgNext').disabled  = currentPage === totalPages;
+  document.getElementById('pgLast').disabled  = currentPage === totalPages;
+  const nums = document.getElementById('pgNumbers');
+  nums.innerHTML = '';
+  let s = Math.max(1, currentPage - 2), e = Math.min(totalPages, s + 4);
+  s = Math.max(1, e - 4);
+  if (s > 1) { addPgNum(nums, 1); if (s > 2) nums.insertAdjacentHTML('beforeend', '<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); }
+  for (let i = s; i <= e; i++) addPgNum(nums, i);
+  if (e < totalPages) { if (e < totalPages - 1) nums.insertAdjacentHTML('beforeend', '<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); addPgNum(nums, totalPages); }
+}
+function addPgNum(container, n) {
+  const b = document.createElement('button');
+  b.className = 'pg-btn' + (n === currentPage ? ' active' : '');
+  b.textContent = n;
+  b.onclick = () => goPage(n);
+  container.appendChild(b);
+}
+
+function renderTable() {
+  /* Reload from LS so updates from other pages are reflected — but skip if we just saved */
+  if (!_skipNextReload) {
+    const fresh = loadCampaigns();
+    if (JSON.stringify(fresh) !== JSON.stringify(campaigns)) campaigns = fresh;
+  }
+  _skipNextReload = false;
+  const tbody = document.getElementById('tableBody');
+  const list  = getDisplayList();
+
+  // KPIs — total leads from actual lead records for accuracy
+  document.getElementById('kpiTotal').textContent   = campaigns.length;
+  const today = new Date().toISOString().slice(0,10);
+  document.getElementById('kpiActive').textContent  = campaigns.filter(c => getStatus(c) === 'active').length;
+  const typeSet = new Set(); campaigns.forEach(c => (c.campaignTypes||[]).forEach(t => typeSet.add(t)));
+  document.getElementById('kpiTypes').textContent   = typeSet.size;
+  document.getElementById('kpiBudget').textContent  = campaigns.reduce((s,c) => s+calcBudget(c), 0).toLocaleString('en-US');
+  // Total leads: sum from prometheus_leads (all campaign-sourced leads) + any non-lead-tracked campaign leads
+  const campaignLeadsFromRecords = (() => {
+    try {
+      const all = JSON.parse(localStorage.getItem('prometheus_leads') || '[]');
+      return all.filter(l => ['event','callcenter','walkin','vip'].includes(l.source)).length
+           + all.filter(l => l.source === 'broker').length;
+    } catch(e) { return 0; }
+  })();
+  const campaignLeadsFromData = campaigns.reduce((s,c) => s+calcLeads(c), 0);
+  document.getElementById('kpiLeads').textContent = Math.max(campaignLeadsFromRecords, campaignLeadsFromData).toLocaleString('en-US');
+
+  document.getElementById('searchHint').textContent = searchQuery.trim() || activeNameFilters.size
+    ? `${list.length} result${list.length !== 1 ? 's' : ''} found`
+    : `${campaigns.length} campaign${campaigns.length !== 1 ? 's' : ''}`;
+
+  renderPagination(list.length);
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr class="no-results-row"><td colspan="8"><div class="no-results-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>No campaigns found</span></div></td></tr>`;
+    return;
+  }
+
+  const pageData = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const statusLabels = { active: 'Active', ended: 'Ended', upcoming: 'Upcoming' };
+  const statusColors = { active: '#27ae60', ended: '#7a7570', upcoming: '#2980b9' };
+
+  tbody.innerHTML = pageData.map(({ c, origIndex }) => {
+    const status = getStatus(c);
+    const _typeLabels = {events:'Events', tv:'TV Ads', street:'Street Ads', social:'Social'};
+    const _ownTypes = (c.campaignTypes||[]);
+    const _hasLinkedEvs = getLinkedEventsFromLS(c.id).length > 0;
+    const _hasLinkedTv  = !_ownTypes.includes('tv') && !!getLinkedTvAdFromLS(c.id);
+    let _allChipTypes = (_hasLinkedEvs && !_ownTypes.includes('events')) ? ['events', ..._ownTypes] : [..._ownTypes];
+    if (_hasLinkedTv) _allChipTypes.push('tv');
+    const chips = _allChipTypes.map(t => `<span class="type-chip">${_typeLabels[t]||t}</span>`).join('');
+    const leadsVal = calcLeads(c).toLocaleString('en-US');
+    return `<tr>
+      <td><span class="campaign-name-text">${escHtml(c.name)}</span></td>
+      <td><div class="type-chips">${chips}</div></td>
+      <td style="font-size:.84rem">${escHtml(fmtDate(c.startDate))}</td>
+      <td style="font-size:.84rem">${escHtml(fmtDate(c.endDate))}</td>
+      <td><span class="budget-val">${calcBudget(c).toLocaleString('en-US')}</span></td>
+      <td><span style="font-weight:600;color:#27ae60">${leadsVal}</span></td>
+      <td><span style="display:inline-block;padding:3px 10px;border-radius:20px;font-size:.72rem;font-weight:600;background:${statusColors[status]}1a;color:${statusColors[status]}">${statusLabels[status]}</span></td>
+      <td>
+        <div class="action-btns">
+          <button class="action-btn view"   title="View"   onclick="openView(${origIndex})"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="action-btn edit"   title="Edit"   onclick="openEdit(${origIndex})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="action-btn delete" title="Delete" onclick="deleteCampaign(${origIndex})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════
+   SEARCH & SORT
+═══════════════════════════════════ */
+document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; currentPage = 1; renderTable(); });
+
+const SORT_BTNS = { sortNameBtn:'name', sortStartBtn:'startDate', sortEndBtn:'endDate', sortBudgetBtn:'budget', sortLeadsBtn:'leads' };
+function applySortBtn(field, btnId) {
+  const prev = sortAscMap[field];
+  if (prev == null) sortAscMap[field] = true;
+  else if (prev === true) sortAscMap[field] = false;
+  else { delete sortAscMap[field]; }
+  sortField = sortAscMap[field] != null ? field : null;
+  Object.keys(SORT_BTNS).forEach(id => {
+    const b = document.getElementById(id);
+    if (!b) return;
+    b.classList.remove('active-sort');
+    b.querySelector('svg').innerHTML = '<path d="M3 6h18M7 12h10M11 18h2"/>';
+  });
+  if (sortField) {
+    const b = document.getElementById(btnId);
+    if (b) { b.classList.add('active-sort'); b.querySelector('svg').innerHTML = sortAscMap[field] ? '<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 4 20 7 17 10" style="stroke-width:1.8"/>' : '<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 14 20 17 17 20" style="stroke-width:1.8"/>'; }
+  }
+  currentPage = 1;
+  renderTable();
+}
+Object.entries(SORT_BTNS).forEach(([btnId, field]) => document.getElementById(btnId)?.addEventListener('click', () => applySortBtn(field, btnId)));
+
+/* ═══════════════════════════════════
+   FILTERS
+═══════════════════════════════════ */
+function closeAllFilters() {
+  filterNameOpen = false; filterTypeOpen = false; filterStartOpen = false;
+  filterEndOpen = false; filterBudgetOpen = false; filterLeadsOpen = false; filterStatusOpen = false;
+  ['filterNameDropdown','filterTypeDropdown','filterStartDropdown','filterEndDropdown','filterBudgetDropdown','filterLeadsDropdown','filterStatusDropdown'].forEach(id => { const el=document.getElementById(id); if(el) el.classList.remove('open'); });
+}
+function positionDropdown(ddId, btnId) {
+  const dd = document.getElementById(ddId), btn = document.getElementById(btnId);
+  dd.classList.add('open');
+  const r = btn.getBoundingClientRect();
+  dd.style.top = r.bottom + 4 + 'px';
+  dd.style.left = Math.min(r.left, window.innerWidth - (parseInt(dd.style.width)||248)) + 'px';
+}
+
+/* Name filter */
+function renderNameFilterList(q = '') {
+  const ql = q.toLowerCase();
+  document.getElementById('filterNameList').innerHTML = campaigns
+    .map(c => c.name).filter(n => n.toLowerCase().includes(ql))
+    .map(name => `<label class="filter-item"><input type="checkbox" value="${escHtml(name)}" ${activeNameFilters.has(name)?'checked':''} onchange="toggleNameFilter('${escHtml(name)}',this.checked)"><span style="font-size:.83rem;color:var(--clr-text)">${escHtml(name)}</span></label>`).join('');
+}
+function toggleNameFilter(name, checked) { if (checked) activeNameFilters.add(name); else activeNameFilters.delete(name); currentPage = 1; renderTable(); }
+document.getElementById('filterNameBtn').addEventListener('click', e => { e.stopPropagation(); const c=filterNameOpen; closeAllFilters(); if(c) return; filterNameOpen=true; positionDropdown('filterNameDropdown','filterNameBtn'); renderNameFilterList(); document.getElementById('filterNameSearch').focus(); });
+document.getElementById('filterNameSearch').addEventListener('input', e => renderNameFilterList(e.target.value));
+document.getElementById('filterNameSelectAll').addEventListener('click', e => { e.stopPropagation(); campaigns.forEach(c=>activeNameFilters.add(c.name)); renderNameFilterList(); renderTable(); });
+document.getElementById('filterNameClearAll').addEventListener('click', e => { e.stopPropagation(); activeNameFilters.clear(); renderNameFilterList(); currentPage = 1; renderTable(); });
+
+/* Type filter */
+const TYPE_OPTIONS = [{val:'events',label:'🎪 Events'},{val:'tv',label:'📺 TV Ads'},{val:'street',label:'🏙️ Street Ads'},{val:'social',label:'📱 Social Media'}];
+function renderTypeFilterList() {
+  document.getElementById('filterTypeList').innerHTML = TYPE_OPTIONS.map(({val,label}) =>
+    `<label class="filter-item"><input type="checkbox" value="${val}" ${activeTypeFilters.has(val)?'checked':''} onchange="toggleTypeFilter('${val}',this.checked)"><span style="font-size:.83rem;color:var(--clr-text)">${label}</span></label>`).join('');
+}
+function toggleTypeFilter(val, checked) { if (checked) activeTypeFilters.add(val); else activeTypeFilters.delete(val); currentPage = 1; renderTable(); }
+document.getElementById('filterTypeBtn').addEventListener('click', e => { e.stopPropagation(); const c=filterTypeOpen; closeAllFilters(); if(c) return; filterTypeOpen=true; positionDropdown('filterTypeDropdown','filterTypeBtn'); renderTypeFilterList(); });
+document.getElementById('filterTypeSelectAll').addEventListener('click', e => { e.stopPropagation(); TYPE_OPTIONS.forEach(o=>activeTypeFilters.add(o.val)); renderTypeFilterList(); currentPage = 1; renderTable(); });
+document.getElementById('filterTypeClearAll').addEventListener('click', e => { e.stopPropagation(); activeTypeFilters.clear(); renderTypeFilterList(); currentPage = 1; renderTable(); });
+
+/* ═══════════ DATE FILTER TREE (year+month, mirrors leads-sources) ═══════════ */
+const _dateTreeOpen = { start: new Set(), end: new Set() };
+const activeDateFilters = { start: activeStartFilters, end: activeEndFilters };
+
+function buildDateTree(field) {
+  const key = field === 'start' ? 'startDate' : 'endDate';
+  const map = {};
+  campaigns.forEach(c => {
+    const d = c[key] || '';
+    if (!d) return;
+    const year = d.slice(0,4);
+    const month = d.slice(0,7);
+    if (!map[year]) map[year] = new Set();
+    map[year].add(month);
+  });
+  return map;
+}
+
+function renderDateFilter(field) {
+  const containerId = 'filter' + (field==='start'?'Start':'End') + 'List';
+  const container = document.getElementById(containerId);
+  const tree = buildDateTree(field);
+  const activeSet = activeDateFilters[field];
+  const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const openSet = _dateTreeOpen[field];
+
+  container.innerHTML = '';
+  Object.keys(tree).sort().reverse().forEach(year => {
+    const months = [...tree[year]].sort();
+    const allChecked = months.every(m => activeSet.has(m));
+    const someChecked = months.some(m => activeSet.has(m));
+    const isOpen = openSet.has(year);
+
+    const wrapper = document.createElement('div');
+    const yearRow = document.createElement('div');
+    yearRow.className = 'date-tree-year';
+
+    const lbl = document.createElement('label');
+    lbl.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;flex:1';
+    lbl.onclick = e => e.stopPropagation();
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.style.accentColor = 'var(--clr-orange)';
+    cb.checked = allChecked;
+    cb.indeterminate = !allChecked && someChecked;
+    cb.onchange = () => {
+      months.forEach(m => { if (cb.checked) activeSet.add(m); else activeSet.delete(m); });
+      renderDateFilter(field); currentPage = 1; renderTable();
+    };
+
+    const yearSpan = document.createElement('span');
+    yearSpan.textContent = year;
+    lbl.appendChild(cb); lbl.appendChild(yearSpan);
+
+    const chevron = document.createElement('span');
+    chevron.className = 'date-tree-chevron' + (isOpen ? ' open' : '');
+    chevron.innerHTML = '&#9658;';
+
+    yearRow.appendChild(lbl); yearRow.appendChild(chevron);
+    yearRow.onclick = () => {
+      if (openSet.has(year)) openSet.delete(year); else openSet.add(year);
+      monthsDiv.classList.toggle('open', openSet.has(year));
+      chevron.classList.toggle('open', openSet.has(year));
+    };
+
+    const monthsDiv = document.createElement('div');
+    monthsDiv.className = 'date-tree-months' + (isOpen ? ' open' : '');
+
+    months.forEach(ym => {
+      const mIdx = parseInt(ym.slice(5)) - 1;
+      const mName = monthNames[mIdx] || ym;
+      const mLabel = document.createElement('label');
+      mLabel.className = 'filter-item';
+      const mCb = document.createElement('input');
+      mCb.type = 'checkbox';
+      mCb.style.accentColor = 'var(--clr-orange)';
+      mCb.checked = activeSet.has(ym);
+      mCb.onchange = () => {
+        if (mCb.checked) activeSet.add(ym); else activeSet.delete(ym);
+        cb.checked = months.every(m => activeSet.has(m));
+        cb.indeterminate = !cb.checked && months.some(m => activeSet.has(m));
+        currentPage = 1; renderTable();
+      };
+      const mSpan = document.createElement('span');
+      mSpan.style.cssText = 'font-size:.83rem;color:var(--clr-text)';
+      mSpan.textContent = mName;
+      mLabel.appendChild(mCb); mLabel.appendChild(mSpan);
+      monthsDiv.appendChild(mLabel);
+    });
+
+    wrapper.appendChild(yearRow); wrapper.appendChild(monthsDiv);
+    container.appendChild(wrapper);
+  });
+
+  if (!Object.keys(tree).length) container.innerHTML = '<div style="padding:10px 14px;font-size:.82rem;color:var(--clr-text-sub)">No dates available</div>';
+}
+
+function openDateFilter(field, btnId) {
+  const ddId = 'filter' + (field==='start' ? 'Start' : 'End') + 'Dropdown';
+  const currently = field==='start' ? filterStartOpen : filterEndOpen;
+  closeAllFilters();
+  if (currently) return;
+  if (field==='start') filterStartOpen=true; else filterEndOpen=true;
+  const dd = document.getElementById(ddId);
+  dd.classList.add('open');
+  const r = document.getElementById(btnId).getBoundingClientRect();
+  dd.style.top = r.bottom + 4 + 'px';
+  dd.style.left = Math.min(r.left, window.innerWidth - 248) + 'px';
+  renderDateFilter(field);
+}
+
+document.getElementById('filterStartBtn').addEventListener('click', e => { e.stopPropagation(); openDateFilter('start','filterStartBtn'); });
+document.getElementById('filterEndBtn').addEventListener('click', e => { e.stopPropagation(); openDateFilter('end','filterEndBtn'); });
+
+document.getElementById('filterStartSelectAll').addEventListener('click', e => { e.stopPropagation(); const tree=buildDateTree('start'); Object.values(tree).forEach(s=>s.forEach(m=>activeStartFilters.add(m))); renderDateFilter('start'); currentPage = 1; renderTable(); });
+document.getElementById('filterStartClearAll').addEventListener('click', e => { e.stopPropagation(); activeStartFilters.clear(); renderDateFilter('start'); currentPage = 1; renderTable(); });
+document.getElementById('filterEndSelectAll').addEventListener('click', e => { e.stopPropagation(); const tree=buildDateTree('end'); Object.values(tree).forEach(s=>s.forEach(m=>activeEndFilters.add(m))); renderDateFilter('end'); currentPage = 1; renderTable(); });
+document.getElementById('filterEndClearAll').addEventListener('click', e => { e.stopPropagation(); activeEndFilters.clear(); renderDateFilter('end'); currentPage = 1; renderTable(); });
+
+/* Budget filter */
+function openBudgetFilter() {
+  const currently = filterBudgetOpen;
+  closeAllFilters();
+  if (currently) return;
+  filterBudgetOpen = true;
+  const dd = document.getElementById('filterBudgetDropdown');
+  dd.classList.add('open');
+  const r = document.getElementById('filterBudgetBtn').getBoundingClientRect();
+  dd.style.top = r.bottom + 4 + 'px';
+  dd.style.left = Math.min(r.left, window.innerWidth - 228) + 'px';
+  const budgets = campaigns.map(c => calcBudget(c)).filter(b => b > 0);
+  if (budgets.length) {
+    document.getElementById('budgetMin').placeholder = Math.min(...budgets).toLocaleString('en-US');
+    document.getElementById('budgetMax').placeholder = Math.max(...budgets).toLocaleString('en-US');
+  }
+}
+document.getElementById('filterBudgetBtn').addEventListener('click', e => { e.stopPropagation(); openBudgetFilter(); });
+document.getElementById('filterBudgetClear').addEventListener('click', e => { e.stopPropagation(); document.getElementById('budgetMin').value=''; document.getElementById('budgetMax').value=''; renderTable(); });
+
+/* Leads filter */
+function openLeadsFilter() {
+  const currently = filterLeadsOpen;
+  closeAllFilters();
+  if (currently) return;
+  filterLeadsOpen = true;
+  const dd = document.getElementById('filterLeadsDropdown');
+  dd.classList.add('open');
+  const r = document.getElementById('filterLeadsBtn').getBoundingClientRect();
+  dd.style.top = r.bottom + 4 + 'px';
+  dd.style.left = Math.min(r.left, window.innerWidth - 228) + 'px';
+  const leads = campaigns.map(c => calcLeads(c)).filter(l => l > 0);
+  if (leads.length) {
+    document.getElementById('leadsMin').placeholder = Math.min(...leads).toLocaleString('en-US');
+    document.getElementById('leadsMax').placeholder = Math.max(...leads).toLocaleString('en-US');
+  }
+}
+document.getElementById('filterLeadsBtn').addEventListener('click', e => { e.stopPropagation(); openLeadsFilter(); });
+document.getElementById('filterLeadsClear').addEventListener('click', e => { e.stopPropagation(); document.getElementById('leadsMin').value=''; document.getElementById('leadsMax').value=''; renderTable(); });
+
+/* Status filter */
+const STATUS_OPTIONS = [{val:'active',label:'Active'},{val:'upcoming',label:'Upcoming'},{val:'ended',label:'Ended'}];
+function renderStatusFilterList() {
+  document.getElementById('filterStatusList').innerHTML = STATUS_OPTIONS.map(({val,label}) =>
+    `<label class="filter-item"><input type="checkbox" value="${val}" ${activeStatusFilters.has(val)?'checked':''} onchange="toggleStatusFilter('${val}',this.checked)"><span style="font-size:.83rem;color:var(--clr-text)">${label}</span></label>`).join('');
+}
+function toggleStatusFilter(val, checked) { if(checked) activeStatusFilters.add(val); else activeStatusFilters.delete(val); currentPage = 1; renderTable(); }
+document.getElementById('filterStatusBtn').addEventListener('click', e => { e.stopPropagation(); const c=filterStatusOpen; closeAllFilters(); if(c) return; filterStatusOpen=true; positionDropdown('filterStatusDropdown','filterStatusBtn'); renderStatusFilterList(); });
+document.getElementById('filterStatusSelectAll').addEventListener('click', e => { e.stopPropagation(); STATUS_OPTIONS.forEach(o=>activeStatusFilters.add(o.val)); renderStatusFilterList(); currentPage = 1; renderTable(); });
+document.getElementById('filterStatusClearAll').addEventListener('click', e => { e.stopPropagation(); activeStatusFilters.clear(); renderStatusFilterList(); currentPage = 1; renderTable(); });
+
+document.addEventListener('click', e => {
+  const ids=['filterNameBtn','filterNameDropdown','filterTypeBtn','filterTypeDropdown','filterStartBtn','filterStartDropdown','filterEndBtn','filterEndDropdown','filterBudgetBtn','filterBudgetDropdown','filterLeadsBtn','filterLeadsDropdown','filterStatusBtn','filterStatusDropdown'];
+  if(!ids.some(id=>document.getElementById(id)?.contains(e.target))) closeAllFilters();
+});
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+function showToast(type, title, msg) {
+  const c=document.getElementById('toastContainer'), t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<div class="toast-icon">${type==='success'?'<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>':'<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'}</div><div class="toast-body"><div class="toast-title">${escHtml(title)}</div><div class="toast-msg">${escHtml(msg)}</div></div><button class="toast-dismiss" onclick="dismissToast(this.parentElement)">✕</button>`;
+  c.appendChild(t); setTimeout(()=>dismissToast(t),4500);
+}
+function dismissToast(el) { if(!el||el.classList.contains('toast-out')) return; el.classList.add('toast-out'); setTimeout(()=>el.remove(),320); }
+
+/* ═══════════════════════════════════
+   CREATE MODAL — MULTI-ITEM BUILDERS
+═══════════════════════════════════ */
+
+/* ── counters for unique ids ── */
+let _crEvCtr=0, _crTvCtr=0, _crStCtr=0, _crSmCtr=0;
+
+/* ── EVENT builder ── */
+function addCrEvent(prefill) {
+  const n=++_crEvCtr, id='crev'+n;
+  const el=document.createElement('div');
+  el.className='multi-item-card'; el.id=id; el.dataset.cardnum=n;
+  el.innerHTML=`
+    <div class="multi-item-card-header">
+      <span class="multi-item-card-label">🎪 Event #${n}</span>
+      <button type="button" class="btn-remove-item" onclick="removeCrItem('${id}','cr_events_list')" title="Remove this event"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group"><label class="form-label">Event Name *</label><input type="text" class="form-input cr-ev-name" placeholder="e.g. Spring Product Launch" value="${escHtml(prefill?.name||'')}"></div>
+    <div class="form-group"><label class="form-label">Venue / Place</label><input type="text" class="form-input cr-ev-place" placeholder="e.g. Cairo International Convention Centre" value="${escHtml(prefill?.place||'')}"></div>
+    <div class="form-row">
+      <div><label class="form-label">Event Date</label><input type="date" class="form-input cr-ev-date" value="${prefill?.date||''}"></div>
+      <div><label class="form-label">Budget (EGP)</label><input type="number" class="form-input cr-ev-budget" placeholder="0" min="0" oninput="recalcTotal()" value="${prefill?.budget||''}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Description / Notes</label><textarea class="form-textarea cr-ev-desc" rows="2" placeholder="Any notes about this event…">${escHtml(prefill?.description||'')}</textarea></div>
+    <div class="form-row" style="margin-bottom:0">
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Event Logo <span style="font-weight:400;color:var(--clr-text-sub)">(1 image)</span></label>
+        <div class="img-upload-zone" onclick="document.getElementById('crev_logo_${n}').click()">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          <p>Upload event logo</p>
+          <input type="file" id="crev_logo_${n}" accept="image/*" style="display:none" onchange="previewImg(this,'crev_logo_prev_${n}')">
+        </div>
+        <div class="img-preview-list" id="crev_logo_prev_${n}"></div>
+      </div>
+      <div class="form-group" style="margin-bottom:0">
+        <label class="form-label">Event Images <span style="font-weight:400;color:var(--clr-text-sub)">(multiple)</span></label>
+        <div class="img-upload-zone" onclick="document.getElementById('crev_imgs_${n}').click()">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <p>Upload event photos / banners</p>
+          <input type="file" id="crev_imgs_${n}" accept="image/*" multiple style="display:none" onchange="previewImg(this,'crev_imgs_prev_${n}')">
+        </div>
+        <div class="img-preview-list" id="crev_imgs_prev_${n}"></div>
+      </div>
+    </div>`;
+  document.getElementById('cr_events_list').appendChild(el);
+  recalcTotal();
+}
+
+/* ── TV AD builder ── */
+function addCrTvAd(prefill) {
+  const n=++_crTvCtr, id='crtv'+n;
+  const el=document.createElement('div');
+  el.className='multi-item-card'; el.id=id;
+  el.innerHTML=`
+    <div class="multi-item-card-header">
+      <span class="multi-item-card-label">📺 TV Ad #${n}</span>
+      <button type="button" class="btn-remove-item" onclick="removeCrItem('${id}','cr_tv_list')" title="Remove this TV ad"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group"><label class="form-label">TV Ad Name *</label><input type="text" class="form-input cr-tv-name" placeholder="e.g. Summer TV Spot 30sec" value="${escHtml(prefill?.name||'')}"></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea cr-tv-desc" rows="2" placeholder="Describe the ad concept or target message…">${escHtml(prefill?.description||'')}</textarea></div>
+    <div class="form-row">
+      <div><label class="form-label">Start Date</label><input type="date" class="form-input cr-tv-start" value="${prefill?.start||''}"></div>
+      <div><label class="form-label">End Date</label><input type="date" class="form-input cr-tv-end" value="${prefill?.end||''}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Total Budget for this TV Ad </label><input type="number" class="form-input cr-tv-budget" placeholder="e.g. 25,000" min="0" oninput="recalcTotal()" value="${prefill?.budget||''}"></div>
+    <div class="sub-section-label">📡 TV Channels .</div>
+    <div class="cr-tv-channels-list" id="crtvch_${n}"></div>
+    <button type="button" class="btn-add-sub" onclick="addCrTvChannel(${n})">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Channel
+    </button>`;
+  document.getElementById('cr_tv_list').appendChild(el);
+  addCrTvChannel(n); // start with one channel
+  recalcTotal();
+}
+
+function addCrTvChannel(tvN, prefill) {
+  const list=document.getElementById('crtvch_'+tvN); if(!list) return;
+  const chN=list.children.length+1, chId=`crtvch_${tvN}_${chN}`;
+  const div=document.createElement('div');
+  div.className='channel-item'; div.id=chId;
+  div.innerHTML=`
+    <div class="channel-item-header">
+      <span class="channel-item-label">Channel #${chN}</span>
+      <button type="button" class="btn-remove-small" onclick="this.closest('.channel-item').remove()" title="Remove channel"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group"><label class="form-label">Channel / Network Name</label><input type="text" class="form-input cr-tvc-name" placeholder="e.g. CBC, MBC, ON E" value="${escHtml(prefill?.channelName||'')}"></div>
+    <div class="form-group">
+      <label class="form-label">Media for this Channel <span style="font-weight:400;color:var(--clr-text-sub)">(images or video)</span></label>
+      <div class="img-upload-zone" onclick="this.querySelector('input').click()">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <p>Click to upload images / video files</p>
+        <input type="file" accept="image/*,video/*" multiple class="cr-tvc-media-input" data-previd="${chId}_prev" style="display:none" onchange="handleCrTvMediaUpload(this,'${chId}_prev')">
+      </div>
+      <div class="img-preview-list" id="${chId}_prev"></div>
+    </div>`;
+  list.appendChild(div);
+}
+
+function handleCrTvMediaUpload(input, prevId) {
+  const container=document.getElementById(prevId);
+  if(!container) return;
+  if(!_storedImages[prevId]) _storedImages[prevId]=[];
+  const promises = Array.from(input.files).map(file => new Promise(resolve => {
+    if(file.type.startsWith('image/')) {
+      const reader=new FileReader();
+      reader.onload=ev => {
+        const img=document.createElement('img'); img.className='img-thumb'; img.src=ev.target.result;
+        container.appendChild(img); _storedImages[prevId].push({type:'image',data:ev.target.result,name:file.name});
+        resolve();
+      };
+      reader.onerror=()=>resolve();
+      reader.readAsDataURL(file);
+    } else if(file.type.startsWith('video/')) {
+      const span=document.createElement('span');
+      span.style.cssText='display:inline-flex;align-items:center;gap:4px;padding:4px 8px;background:rgba(224,123,32,.1);border:1px solid rgba(224,123,32,.3);border-radius:5px;font-size:.74rem;color:var(--clr-orange-dk)';
+      span.textContent='🎬 '+file.name;
+      container.appendChild(span);
+      _storedImages[prevId].push({type:'video',name:file.name});
+      resolve();
+    } else { resolve(); }
+  }));
+  _pendingImageReads[prevId] = (_pendingImageReads[prevId]
+    ? _pendingImageReads[prevId].then(() => Promise.all(promises))
+    : Promise.all(promises));
+}
+
+/* ── STREET AD builder ── */
+function addCrStreetAd(prefill) {
+  const n=++_crStCtr, id='crst'+n;
+  const el=document.createElement('div');
+  el.className='multi-item-card'; el.id=id; el.dataset.cardnum=n;
+  el.innerHTML=`
+    <div class="multi-item-card-header">
+      <span class="multi-item-card-label">🏙️ Street Ad #${n}</span>
+      <button type="button" class="btn-remove-item" onclick="removeCrItem('${id}','cr_street_list')" title="Remove this street ad"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group"><label class="form-label">Ad Name *</label><input type="text" class="form-input cr-st-name" placeholder="e.g. Downtown Billboards" value="${escHtml(prefill?.name||'')}"></div>
+    <div class="form-row">
+      <div><label class="form-label">Ad Type</label>
+        <select class="form-input cr-st-kind" style="cursor:pointer">
+          <option value="" ${!prefill?.kind?'selected':''}>— Select type —</option>
+          <option value="Billboard" ${prefill?.kind==='Billboard'?'selected':''}>Billboard</option>
+          <option value="Banner" ${prefill?.kind==='Banner'?'selected':''}>Banner</option>
+          <option value="LED Screen" ${prefill?.kind==='LED Screen'?'selected':''}>LED Screen</option>
+          <option value="Bus Shelter" ${prefill?.kind==='Bus Shelter'?'selected':''}>Bus Shelter</option>
+          <option value="Transit / Bus Wrap" ${prefill?.kind==='Transit / Bus Wrap'?'selected':''}>Transit / Bus Wrap</option>
+          <option value="Wall Mural" ${prefill?.kind==='Wall Mural'?'selected':''}>Wall Mural</option>
+          <option value="Lamp Post" ${prefill?.kind==='Lamp Post'?'selected':''}>Lamp Post</option>
+          <option value="Bridge Banner" ${prefill?.kind==='Bridge Banner'?'selected':''}>Bridge Banner</option>
+          <option value="Other" ${prefill?.kind==='Other'?'selected':''}>Other</option>
+        </select>
+      </div>
+      <div><label class="form-label">Total Number of Street Ads</label><input type="number" class="form-input cr-st-count" min="1" placeholder="e.g. 10" value="${prefill?.count||''}"></div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">Start Date</label><input type="date" class="form-input cr-st-start" value="${prefill?.start||''}"></div>
+      <div><label class="form-label">End Date</label><input type="date" class="form-input cr-st-end" value="${prefill?.end||''}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Budget for this Ad</label><input type="number" class="form-input cr-st-budget" min="0" placeholder="e.g. 25,000" oninput="recalcTotal()" value="${prefill?.budget||''}"></div>
+    <div class="sub-section-label">📍 Locations .</div>
+    <div class="cr-st-locations-list" id="crstloc_${n}"></div>
+    <button type="button" class="btn-add-sub" onclick="addCrStLocation(${n})">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Add Location
+    </button>
+    <div class="form-group" style="margin-top:12px">
+      <label class="form-label">Ad Design Images</label>
+      <div class="img-upload-zone" onclick="document.getElementById('crst_imgs_${n}').click()">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <p>Upload the design images for this street ad</p>
+        <input type="file" id="crst_imgs_${n}" accept="image/*" multiple style="display:none" onchange="previewImg(this,'crst_imgs_prev_${n}')">
+      </div>
+      <div class="img-preview-list" id="crst_imgs_prev_${n}"></div>
+    </div>`;
+  document.getElementById('cr_street_list').appendChild(el);
+  addCrStLocation(n); // start with one location
+  recalcTotal();
+}
+
+function addCrStLocation(stN, prefill) {
+  const list=document.getElementById('crstloc_'+stN); if(!list) return;
+  const div=document.createElement('div');
+  div.className='location-item';
+  div.innerHTML=`
+    <div>
+      <label class="form-label">Location / Area Name</label>
+      <input type="text" class="form-input cr-stloc-name" placeholder="e.g. Tahrir Square, Maadi" value="${escHtml(prefill?.name||'')}">
+    </div>
+    <div>
+      <label class="form-label"> Ads Num here </label>
+      <input type="number" class="form-input cr-stloc-count" placeholder="1" min="1" style="width:80px" value="${prefill?.count||''}">
+    </div>
+    <button type="button" class="btn-remove-small" onclick="this.closest('.location-item').remove()" title="Remove location"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>`;
+  list.appendChild(div);
+}
+
+/* ── SOCIAL MEDIA AD builder ── */
+function addCrSocialAd(prefill) {
+  const n=++_crSmCtr, id='crsm'+n;
+  const el=document.createElement('div');
+  el.className='multi-item-card'; el.id=id; el.dataset.cardnum=n;
+  el.innerHTML=`
+    <div class="multi-item-card-header">
+      <span class="multi-item-card-label">📱 Social Media Ad #${n}</span>
+      <button type="button" class="btn-remove-item" onclick="removeCrItem('${id}','cr_social_list')" title="Remove this social media ad"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="form-group"><label class="form-label">Ad Name *</label><input type="text" class="form-input cr-sm-name" placeholder="e.g. Summer Instagram Awareness Push" value="${escHtml(prefill?.adName||'')}"></div>
+    <div class="form-group">
+      <label class="form-label">Platforms <span style="font-weight:400;color:var(--clr-text-sub)">(select all that apply)</span></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+        ${['Facebook','Instagram','X/Twitter','LinkedIn','TikTok'].map(p=>`<label style="display:flex;align-items:center;gap:5px;font-size:.82rem;cursor:pointer"><input type="checkbox" class="cr-sm-plat" value="${p}" style="accent-color:var(--clr-orange)" ${(prefill?.platforms||[]).includes(p)?'checked':''}> ${p}</label>`).join('')}
+      </div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">Start Date</label><input type="date" class="form-input cr-sm-start" value="${prefill?.start||''}"></div>
+      <div><label class="form-label">End Date</label><input type="date" class="form-input cr-sm-end" value="${prefill?.end||''}"></div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">Budget (EGP)</label><input type="number" class="form-input cr-sm-budget" min="0" oninput="recalcTotal()" value="${prefill?.budget||''}"></div>
+      <div><label class="form-label">Target Audience</label><input type="text" class="form-input cr-sm-audience" placeholder=" 25–40 , Cairo" value="${escHtml(prefill?.audience||'')}"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Creative Images / Videos</label>
+      <div class="img-upload-zone" onclick="document.getElementById('crsm_imgs_${n}').click()">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <p>Upload creative images for this ad</p>
+        <input type="file" id="crsm_imgs_${n}" accept="image/*" multiple style="display:none" onchange="previewImg(this,'crsm_imgs_prev_${n}')">
+      </div>
+      <div class="img-preview-list" id="crsm_imgs_prev_${n}"></div>
+    </div>`;
+  document.getElementById('cr_social_list').appendChild(el);
+  recalcTotal();
+}
+
+function removeCrItem(itemId, listId) {
+  document.getElementById(itemId)?.remove();
+  recalcTotal();
+}
+
+function toggleCampaignType(ct) {
+  const cb=document.getElementById('ct_'+ct), wrap=document.getElementById('ct_'+ct+'_wrap'), panel=document.getElementById('details_'+ct);
+  wrap.classList.toggle('checked',cb.checked);
+  panel.classList.toggle('visible',cb.checked);
+  // Auto-add first item when enabling a type
+  if(cb.checked) {
+    if(ct==='events' && document.getElementById('cr_events_list').children.length===0) addCrEvent();
+    if(ct==='tv' && document.getElementById('cr_tv_list').children.length===0) addCrTvAd();
+    if(ct==='street' && document.getElementById('cr_street_list').children.length===0) addCrStreetAd();
+    if(ct==='social' && document.getElementById('cr_social_list').children.length===0) addCrSocialAd();
+  }
+  recalcTotal();
+  const count=['events','tv','street','social'].filter(t=>document.getElementById('ct_'+t).checked).length;
+  document.getElementById('totalBudgetBar').style.display = count>=1 ? '' : 'none';
+}
+
+function recalcTotal() {
+  let total=0;
+  // Sum all cr-ev-budget, cr-tv-budget, cr-st-budget, cr-sm-budget inputs
+  document.querySelectorAll('.cr-ev-budget,.cr-tv-budget,.cr-st-budget,.cr-sm-budget').forEach(el=>{ total+=Number(el.value||0); });
+  total+=Number(document.getElementById('extra_budget')?.value||0);
+  document.getElementById('totalBudgetVal').textContent=total.toLocaleString('en-US');
+}
+function addExtraBudget() { const w=document.getElementById('extraBudgetWrap'); w.style.display=w.style.display==='none'?'':'none'; }
+
+function resetCreateForm() {
+  ['c_name','c_description','c_startDate','c_endDate','extra_budget','extra_note','extra_budget_approver','extra_budget_date'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  const catEl=document.getElementById('extra_budget_category'); if(catEl) catEl.value='';
+  ['events','tv','street','social'].forEach(ct => { document.getElementById('ct_'+ct).checked=false; document.getElementById('ct_'+ct+'_wrap').classList.remove('checked'); document.getElementById('details_'+ct).classList.remove('visible'); });
+  ['cr_events_list','cr_tv_list','cr_street_list','cr_social_list'].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=''; });
+  _crEvCtr=0; _crTvCtr=0; _crStCtr=0; _crSmCtr=0;
+  // Clear stored images and pending reads for a fresh form
+  Object.keys(_storedImages).forEach(k => { delete _storedImages[k]; });
+  Object.keys(_pendingImageReads).forEach(k => { delete _pendingImageReads[k]; });
+  document.getElementById('totalBudgetBar').style.display='none';
+  document.getElementById('extraBudgetWrap').style.display='none';
+  document.getElementById('totalBudgetVal').textContent='0';
+}
+function openCreate() { resetCreateForm(); document.getElementById('createModal').classList.add('open'); }
+function closeCreate() { document.getElementById('createModal').classList.remove('open'); }
+document.getElementById('btnCreate').addEventListener('click', openCreate);
+document.getElementById('createModalClose').addEventListener('click', closeCreate);
+document.getElementById('createCancel').addEventListener('click', closeCreate);
+document.getElementById('createModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeCreate(); });
+
+/* ── collect multi-item data from create form ── */
+function collectCrEvents(campName) {
+  return Array.from(document.getElementById('cr_events_list').querySelectorAll('.multi-item-card')).map((card,i) => {
+    const n=card.dataset.cardnum||(i+1);
+    return {
+      name: card.querySelector('.cr-ev-name')?.value.trim() || campName+' Event',
+      place: card.querySelector('.cr-ev-place')?.value || '',
+      date: card.querySelector('.cr-ev-date')?.value || '',
+      budget: Number(card.querySelector('.cr-ev-budget')?.value||0),
+      description: card.querySelector('.cr-ev-desc')?.value || '',
+      logo: _storedImages['crev_logo_prev_'+n] || [],
+      images: _storedImages['crev_imgs_prev_'+n] || []
+    };
+  });
+}
+function collectCrTvAds() {
+  return Array.from(document.getElementById('cr_tv_list').querySelectorAll('.multi-item-card')).map(card => {
+    const channels = Array.from(card.querySelectorAll('.channel-item')).map(ch => ({
+      channelName: ch.querySelector('.cr-tvc-name')?.value.trim() || '',
+      media: (() => { const prevId=ch.querySelector('.cr-tvc-media-input')?.dataset?.previd; return _storedImages[prevId]||[]; })()
+    }));
+    return {
+      name: card.querySelector('.cr-tv-name')?.value.trim() || 'TV Ad',
+      description: card.querySelector('.cr-tv-desc')?.value.trim() || '',
+      start: card.querySelector('.cr-tv-start')?.value || '',
+      end: card.querySelector('.cr-tv-end')?.value || '',
+      budget: Number(card.querySelector('.cr-tv-budget')?.value||0),
+      channels: channels,
+      // Legacy single-channel compat: join all channel names
+      channel: channels.map(c=>c.channelName).filter(Boolean).join(', '),
+      images: []
+    };
+  });
+}
+function collectCrStreetAds() {
+  return Array.from(document.getElementById('cr_street_list').querySelectorAll('.multi-item-card')).map((card,i) => {
+    const n=card.dataset.cardnum||(i+1);
+    const locations = Array.from(card.querySelectorAll('.location-item')).map(loc => ({
+      name: loc.querySelector('.cr-stloc-name')?.value.trim() || '',
+      count: Number(loc.querySelector('.cr-stloc-count')?.value||1)
+    }));
+    return {
+      name: card.querySelector('.cr-st-name')?.value.trim() || 'Street Ad',
+      kind: card.querySelector('.cr-st-kind')?.value.trim() || '',
+      count: Number(card.querySelector('.cr-st-count')?.value||0),
+      start: card.querySelector('.cr-st-start')?.value || '',
+      end: card.querySelector('.cr-st-end')?.value || '',
+      budget: Number(card.querySelector('.cr-st-budget')?.value||0),
+      locations: locations,
+      // Legacy compat
+      location: locations.map(l=>l.name).filter(Boolean).join(', '),
+      images: _storedImages['crst_imgs_prev_'+n]||[]
+    };
+  });
+}
+function collectCrSocialAds() {
+  return Array.from(document.getElementById('cr_social_list').querySelectorAll('.multi-item-card')).map((card,i) => {
+    const n=card.dataset.cardnum||(i+1);
+    const plats=Array.from(card.querySelectorAll('.cr-sm-plat:checked')).map(c=>c.value);
+    return {
+      adName: card.querySelector('.cr-sm-name')?.value.trim() || 'Social Media Ad',
+      platforms: plats,
+      start: card.querySelector('.cr-sm-start')?.value || '',
+      end: card.querySelector('.cr-sm-end')?.value || '',
+      budget: Number(card.querySelector('.cr-sm-budget')?.value||0),
+      audience: card.querySelector('.cr-sm-audience')?.value || '',
+      images: _storedImages['crsm_imgs_prev_'+n]||[]
+    };
+  });
+}
+
+document.getElementById('createSave').addEventListener('click', async () => {
+  const name=document.getElementById('c_name').value.trim();
+  if(!name) { highlight('c_name'); return; }
+  const ctypes=['events','tv','street','social'].filter(t=>document.getElementById('ct_'+t).checked);
+  if(!ctypes.length) { showToast('error','Campaign Type Required','Select at least one campaign type.'); return; }
+
+  // Disable save button while waiting for image reads to complete
+  const saveBtn = document.getElementById('createSave');
+  saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+  try { await waitForAllImages(); } catch(e) {}
+  saveBtn.disabled = false; saveBtn.textContent = 'Save Campaign';
+
+  const c={id:nextId++,name,description:document.getElementById('c_description').value.trim(),startDate:document.getElementById('c_startDate').value,endDate:document.getElementById('c_endDate').value,campaignTypes:ctypes,leads:0};
+
+  if(ctypes.includes('events')) {
+    const evs=collectCrEvents(name);
+    if(evs.length) {
+      c.events=evs[0]; // keep legacy single-event compat
+      c.eventsMulti=evs; // new multi-event array
+    }
+  }
+  if(ctypes.includes('tv')) {
+    const tvAds=collectCrTvAds();
+    if(tvAds.length) {
+      c.tv=tvAds[0]; // legacy compat
+      c.tvMulti=tvAds;
+    }
+  }
+  if(ctypes.includes('street')) {
+    const stAds=collectCrStreetAds();
+    if(stAds.length) {
+      c.street=stAds[0]; // legacy compat
+      c.streetMulti=stAds;
+    }
+  }
+  if(ctypes.includes('social')) {
+    const smAds=collectCrSocialAds();
+    if(smAds.length) {
+      c.social=smAds[0]; // legacy compat
+      c.socialMulti=smAds;
+    }
+  }
+
+  c.extraBudget=Number(document.getElementById('extra_budget').value||0);
+  c.extraNote=document.getElementById('extra_note').value;
+  c.extraBudgetCategory=document.getElementById('extra_budget_category')?.value||'';
+  c.extraBudgetApprover=document.getElementById('extra_budget_approver')?.value||'';
+  c.extraBudgetDate=document.getElementById('extra_budget_date')?.value||'';
+  campaigns.push(c);
+  _skipNextReload = true;
+  saveCampaigns(); closeCreate(); renderTable(); renderNameFilterList();
+
+  // Push all events to prometheus_events LS
+  if(ctypes.includes('events') && c.eventsMulti?.length) {
+    try {
+      const evRaw=localStorage.getItem('prometheus_events');
+      const evList=evRaw?JSON.parse(evRaw):[];
+      let evId=(parseInt(localStorage.getItem('prometheus_events_nextId')||'100'))||100;
+      c.eventsMulti.forEach(ev => {
+        if(ev.place||ev.date||ev.name) {
+          evList.push({id:evId++,name:ev.name||name+' Event',place:ev.place||'',date:ev.date||'',budget:ev.budget||0,leads:0,description:ev.description||('Event from campaign: '+name),logo:ev.logo||[],images:ev.images||[],campaignId:c.id,campaignName:name});
+        }
+      });
+      localStorage.setItem('prometheus_events',JSON.stringify(evList));
+      localStorage.setItem('prometheus_events_nextId',String(evId));
+    } catch(ex){}
+  }
+  // Push all social ads to prometheus_social_media LS
+  if(ctypes.includes('social') && c.socialMulti?.length) {
+    try {
+      const smRaw=localStorage.getItem('prometheus_social_media');
+      const smList=smRaw?JSON.parse(smRaw):[];
+      let smId=(parseInt(localStorage.getItem('prometheus_social_media_nextId')||'10'))||10;
+      c.socialMulti.forEach(ad => {
+        smList.push({id:smId++,name:ad.adName||(name+' — Social Media'),description:c.description||'',platforms:ad.platforms||[],start:ad.start||'',end:ad.end||'',budget:ad.budget||0,leads:0,audience:ad.audience||'',images:ad.images||[],campaignId:c.id,campaignName:name,syncedFromCampaign:true,createdAt:Date.now()});
+      });
+      localStorage.setItem('prometheus_social_media',JSON.stringify(smList));
+      localStorage.setItem('prometheus_social_media_nextId',String(smId));
+    } catch(ex){}
+  }
+  // Push all TV ads to prometheus_tv_ads LS
+  if(ctypes.includes('tv') && c.tvMulti?.length) {
+    try {
+      const tvRaw=localStorage.getItem('prometheus_tv_ads');
+      const tvList=tvRaw?JSON.parse(tvRaw):[];
+      let tvId=(parseInt(localStorage.getItem('prometheus_tv_ads_nextId')||'10'))||10;
+      const tvVer=localStorage.getItem('prometheus_tv_ads_ver');
+      c.tvMulti.forEach(tvAd => {
+        const channels=(tvAd.channels||[]);
+        const allImages=channels.flatMap(ch=>(ch.media||[]).filter(m=>m.type==='image').map(m=>m.data));
+        tvList.push({id:tvId++,name:tvAd.name||name,description:tvAd.description||c.description||'',channel:tvAd.channel||channels.map(ch=>ch.channelName).filter(Boolean).join(', '),channels:channels,start:tvAd.start||'',end:tvAd.end||'',budget:tvAd.budget||0,leads:0,images:allImages,campaignId:c.id,campaignName:name,syncedFromCampaign:true,createdAt:Date.now()});
+      });
+      localStorage.setItem('prometheus_tv_ads',JSON.stringify(tvList));
+      localStorage.setItem('prometheus_tv_ads_nextId',String(tvId));
+      localStorage.setItem('prometheus_tv_ads_ver','v1');
+    } catch(ex){}
+  }
+  showToast('success','Campaign Created',`"${name}" has been added successfully.`);
+});
+
+/* ═══════════════════════════════════
+   EDIT MODAL
+═══════════════════════════════════ */
+function openEdit(index) {
+  editingIndex=index;
+  window._pendingNewTypes = [];
+  const c=campaigns[index];
+  document.getElementById('editModalSub').textContent=`Editing: ${c.name}`;
+  let html=`<div class="section-heading">Campaign Details</div>
+    <div class="form-group"><label class="form-label">Campaign Name</label><input type="text" class="form-input" id="ed_name" value="${escHtml(c.name)}"></div>
+    <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="ed_description" rows="3">${escHtml(c.description||'')}</textarea></div>
+    <div class="form-row">
+      <div><label class="form-label">Start Date</label><input type="date" class="form-input" id="ed_startDate" value="${c.startDate||''}"></div>
+      <div><label class="form-label">End Date</label><input type="date" class="form-input" id="ed_endDate" value="${c.endDate||''}"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Number of Leads Achieved</label><input type="number" class="form-input" id="ed_leads" value="${c.leads||0}" min="0"></div>`;
+  // Only show embedded c.events if there is NO matching LS event for this campaign.
+  // If LS events exist, they are the same event (synced on create) and will be shown below as Linked Events.
+  const _editLinkedEvs = getLinkedEventsFromLS(c.id);
+  if(c.events && _editLinkedEvs.length === 0) html+=`<hr class="section-divider"><div class="section-heading">🎪 Events</div><div class="form-group"><label class="form-label">Event Name</label><input type="text" class="form-input" id="ed_ev_name" value="${escHtml(c.events.name||'')}"></div><div class="form-row"><div><label class="form-label">Venue / Place</label><input type="text" class="form-input" id="ed_ev_place" value="${escHtml(c.events.place||'')}"></div><div><label class="form-label">Event Date</label><input type="date" class="form-input" id="ed_ev_date" value="${c.events.date||''}"></div></div><div class="form-group"><label class="form-label">Budget</label><input type="number" class="form-input" id="ed_ev_budget" value="${c.events.budget||0}" min="0"></div>`;
+  if(c.tv) {
+    const tvAdLS = getLinkedTvAdFromLS(c.id);
+    const tvSrc = tvAdLS || c.tv;
+    html+=`<hr class="section-divider"><div class="section-heading">📺 TV Ads</div>`;
+    if(tvAdLS) html+=`<div class="form-group"><div style="font-size:.78rem;color:var(--clr-text-sub);background:rgba(224,123,32,.06);border:1px solid rgba(224,123,32,.18);border-radius:6px;padding:8px 12px;margin-bottom:10px">Ad Name: <strong>${escHtml(tvAdLS.name)}</strong> (managed on the TV Ads page)</div></div>`;
+    html+=`<div class="form-group"><label class="form-label">Channel(s)</label><input type="text" class="form-input" id="ed_tv_channel" value="${escHtml(tvSrc.channel||'')}"></div><div class="form-row"><div><label class="form-label">Start</label><input type="date" class="form-input" id="ed_tv_start" value="${tvSrc.start||''}"></div><div><label class="form-label">End</label><input type="date" class="form-input" id="ed_tv_end" value="${tvSrc.end||''}"></div></div><div class="form-row"><div><label class="form-label">Budget</label><input type="number" class="form-input" id="ed_tv_budget" value="${tvSrc.budget||0}" min="0"></div><div><label class="form-label">Leads Achieved</label><input type="number" class="form-input" id="ed_tv_leads" value="${tvSrc.leads||0}" min="0"></div></div>`;
+  } else {
+    // No c.tv but maybe there's a TV ad in LS linked from TV Ads page
+    const tvAdLS = getLinkedTvAdFromLS(c.id);
+    if (tvAdLS) {
+      html+=`<hr class="section-divider"><div class="section-heading">📺 TV Ads</div>`;
+      html+=`<div class="form-group"><div style="font-size:.78rem;color:var(--clr-text-sub);background:rgba(224,123,32,.06);border:1px solid rgba(224,123,32,.18);border-radius:6px;padding:8px 12px;margin-bottom:10px">Ad Name: <strong>${escHtml(tvAdLS.name)}</strong> (linked from TV Ads page)</div></div>`;
+      html+=`<div class="form-group"><label class="form-label">Channel(s)</label><input type="text" class="form-input" id="ed_tv_channel" value="${escHtml(tvAdLS.channel||'')}"></div><div class="form-row"><div><label class="form-label">Start</label><input type="date" class="form-input" id="ed_tv_start" value="${tvAdLS.start||''}"></div><div><label class="form-label">End</label><input type="date" class="form-input" id="ed_tv_end" value="${tvAdLS.end||''}"></div></div><div class="form-row"><div><label class="form-label">Budget</label><input type="number" class="form-input" id="ed_tv_budget" value="${tvAdLS.budget||0}" min="0"></div><div><label class="form-label">Leads Achieved</label><input type="number" class="form-input" id="ed_tv_leads" value="${tvAdLS.leads||0}" min="0"></div></div>`;
+    }
+  }
+  if(c.street) html+=`<hr class="section-divider"><div class="section-heading">🏙️ Street Ads</div><div class="form-group"><label class="form-label">Location</label><input type="text" class="form-input" id="ed_st_location" value="${escHtml(c.street.location||'')}"></div><div class="form-row"><div><label class="form-label">Start</label><input type="date" class="form-input" id="ed_st_start" value="${c.street.start||''}"></div><div><label class="form-label">End</label><input type="date" class="form-input" id="ed_st_end" value="${c.street.end||''}"></div></div><div class="form-row"><div><label class="form-label">Budget</label><input type="number" class="form-input" id="ed_st_budget" value="${c.street.budget||0}" min="0"></div><div><label class="form-label">Leads Achieved</label><input type="number" class="form-input" id="ed_st_leads" value="${c.street.leads||0}" min="0"></div></div>`;
+  if(c.social) {
+    const plats=c.social.platforms||[];
+    html+=`<hr class="section-divider"><div class="section-heading">📱 Social Media</div><div class="form-group"><label class="form-label">Social Media Ad Name</label><input type="text" class="form-input" id="ed_sm_adname" value="${escHtml(c.social.adName||'')}"></div><div class="form-group"><label class="form-label">Platforms</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px">${['Facebook','Instagram','X/Twitter','LinkedIn','TikTok'].map(p=>`<label style="display:flex;align-items:center;gap:5px;font-size:.82rem;cursor:pointer"><input type="checkbox" class="ed_sm_plat" value="${p}" style="accent-color:var(--clr-orange)" ${plats.includes(p)?'checked':''}> ${p}</label>`).join('')}</div></div><div class="form-row"><div><label class="form-label">Start</label><input type="date" class="form-input" id="ed_sm_start" value="${c.social.start||''}"></div><div><label class="form-label">End</label><input type="date" class="form-input" id="ed_sm_end" value="${c.social.end||''}"></div></div><div class="form-row"><div><label class="form-label">Budget</label><input type="number" class="form-input" id="ed_sm_budget" value="${c.social.budget||0}" min="0"></div><div><label class="form-label">Target Audience</label><input type="text" class="form-input" id="ed_sm_audience" value="${escHtml(c.social.audience||'')}"></div></div><div class="form-group"><label class="form-label">Leads Achieved</label><input type="number" class="form-input" id="ed_sm_leads" value="${c.social.leads||0}" min="0"></div>`;
+  }
+  if(c.extraBudget||c.extraNote) html+=`<hr class="section-divider"><div class="section-heading">Extra Budget</div><div class="form-row"><div><label class="form-label">Amount</label><input type="number" class="form-input" id="ed_extra_budget" value="${c.extraBudget||0}" min="0"></div><div><label class="form-label">Note</label><input type="text" class="form-input" id="ed_extra_note" value="${escHtml(c.extraNote||'')}"></div></div>`;
+
+  // Linked events from LS — always up-to-date, shown before Add New Type
+  if (_editLinkedEvs.length) {
+    html += `<hr class="section-divider">`;
+    _editLinkedEvs.forEach((ev, i) => {
+      html += `
+      <div class="section-heading">🎪 Event${_editLinkedEvs.length > 1 ? ' #'+(i+1) : ''}</div>
+      <div style="border:1px solid rgba(224,123,32,.2);border-radius:10px;padding:16px 18px;margin-bottom:14px;background:rgba(224,123,32,.02)">
+        <div class="form-group"><label class="form-label">Event Name</label><input type="text" class="form-input ed-lev-name" data-evid="${ev.id}" value="${escHtml(ev.name||'')}"></div>
+        <div class="form-group"><label class="form-label">Venue / Place</label><input type="text" class="form-input ed-lev-place" data-evid="${ev.id}" value="${escHtml(ev.place||'')}"></div>
+        <div class="form-row">
+          <div><label class="form-label">Event Date</label><input type="date" class="form-input ed-lev-date" data-evid="${ev.id}" value="${ev.date||''}"></div>
+          <div><label class="form-label">Budget</label><input type="number" class="form-input ed-lev-budget" data-evid="${ev.id}" value="${ev.budget||0}" min="0"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Leads Achieved</label><input type="number" class="form-input ed-lev-leads" data-evid="${ev.id}" value="${ev.leads||0}" min="0"></div>
+        <div class="form-group"><label class="form-label">Description / Notes</label><textarea class="form-textarea ed-lev-desc" data-evid="${ev.id}" rows="2">${escHtml(ev.description||'')}</textarea></div>
+        ${(ev.logo||[]).length?`<div class="form-group"><label class="form-label">🏷️ Event Logo</label><div class="img-preview-list">${(ev.logo||[]).map(src=>`<img src="${src}" class="img-thumb" onclick="openLightbox('${src}')" title="Click to enlarge" style="cursor:pointer">`).join('')}</div></div>`:''}
+        ${(ev.images||[]).length?`<div class="form-group"><label class="form-label">🖼️ Event Images</label><div class="img-preview-list">${(ev.images||[]).map(src=>`<img src="${src}" class="img-thumb" onclick="openLightbox('${src}')" title="Click to enlarge" style="cursor:pointer">`).join('')}</div></div>`:''}
+      </div>`;
+    });
+  }
+
+  // Add New Type section — always last, hide Events if already have events (embedded or linked)
+  const _hasAnyEvents = _editLinkedEvs.length > 0 || !!c.events;
+  const _hasAnyTv = !!c.tv || !!getLinkedTvAdFromLS(c.id);
+  const allTypes = ['events','tv','street','social'];
+  const missingTypes = allTypes.filter(t => {
+    if (t === 'events' && _hasAnyEvents) return false;
+    if (t === 'tv' && _hasAnyTv) return false;
+    return !(c.campaignTypes||[]).includes(t);
+  });
+  if (missingTypes.length > 0) {
+    html += `<hr class="section-divider"><div class="section-heading">➕ Add New Campaign Type</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+    ${missingTypes.map(t => {
+      const labels = {events:'🎪 Events',tv:'📺 TV Ads',street:'🏙️ Street Ads',social:'📱 Social Media'};
+      return `<button type="button" class="btn-add-type" onclick="addTypeToEdit('${t}',this)" style="padding:8px 16px;border:1.5px dashed var(--clr-orange);border-radius:var(--radius);background:none;color:var(--clr-orange);font-family:'Times New Roman',serif;font-size:.82rem;font-weight:600;cursor:pointer;transition:background .15s" onmouseover="this.style.background='rgba(224,123,32,.07)'" onmouseout="this.style.background='none'">${labels[t]}</button>`;
+    }).join('')}
+    </div>
+    <div id="ed_newTypePanels"></div>`;
+  }
+  document.getElementById('editModalBody').innerHTML=html;
+  document.getElementById('editModal').classList.add('open');
+}
+function closeEdit() { document.getElementById('editModal').classList.remove('open'); editingIndex=null; }
+document.getElementById('editModalClose').addEventListener('click', closeEdit);
+document.getElementById('editCancel').addEventListener('click', closeEdit);
+document.getElementById('editModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeEdit(); });
+
+/* Add a new campaign type panel dynamically in edit modal */
+function addTypeToEdit(ct, btn) {
+  btn.style.display = 'none'; // hide the button
+  const container = document.getElementById('ed_newTypePanels');
+  if (!container) return;
+  const labels = {events:'🎪 Events',tv:'📺 TV Ads',street:'🏙️ Street Ads',social:'📱 Social Media'};
+  let panelHtml = `<div id="ed_new_${ct}_panel" style="border:1px solid rgba(224,123,32,.25);border-radius:9px;padding:14px 16px;margin-bottom:12px;background:rgba(224,123,32,.03)">
+    <div class="section-heading">${labels[ct]}</div>`;
+  if (ct==='events') panelHtml += `<div class="form-group"><label class="form-label">Event Name</label><input type="text" class="form-input" id="ed_new_ev_name" placeholder="e.g. Cairo Property Expo 2025"></div><div class="form-row"><div><label class="form-label">Venue / Place</label><input type="text" class="form-input" id="ed_new_ev_place" placeholder="e.g. Cairo Exhibition Centre"></div><div><label class="form-label">Event Date</label><input type="date" class="form-input" id="ed_new_ev_date"></div></div><div class="form-group"><label class="form-label">Budget</label><input type="number" class="form-input" id="ed_new_ev_budget" value="0" min="0"></div>`;
+  if (ct==='tv')     panelHtml += `<div class="form-group"><label class="form-label">Channel(s)</label><input type="text" class="form-input" id="ed_new_tv_channel" placeholder="e.g. CBC, MBC"></div><div class="form-row"><div><label class="form-label">Start</label><input type="date" class="form-input" id="ed_new_tv_start"></div><div><label class="form-label">End</label><input type="date" class="form-input" id="ed_new_tv_end"></div></div><div class="form-group"><label class="form-label">Budget</label><input type="number" class="form-input" id="ed_new_tv_budget" value="0" min="0"></div>`;
+  if (ct==='street') panelHtml += `<div class="form-group"><label class="form-label">Location / Area</label><input type="text" class="form-input" id="ed_new_st_location" placeholder="e.g. Downtown Cairo"></div><div class="form-row"><div><label class="form-label">Start</label><input type="date" class="form-input" id="ed_new_st_start"></div><div><label class="form-label">End</label><input type="date" class="form-input" id="ed_new_st_end"></div></div><div class="form-group"><label class="form-label">Budget</label><input type="number" class="form-input" id="ed_new_st_budget" value="0" min="0"></div>`;
+  if (ct==='social') panelHtml += `<div class="form-group"><label class="form-label">Social Media Ad Name</label><input type="text" class="form-input" id="ed_new_sm_adname" placeholder="e.g. Summer Instagram Push"></div><div class="form-group"><label class="form-label">Platforms</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px">${['Facebook','Instagram','X/Twitter','LinkedIn','TikTok'].map(p=>`<label style="display:flex;align-items:center;gap:5px;font-size:.82rem;cursor:pointer"><input type="checkbox" class="ed_new_sm_plat" value="${p}" style="accent-color:var(--clr-orange)"> ${p}</label>`).join('')}</div></div><div class="form-row"><div><label class="form-label">Start</label><input type="date" class="form-input" id="ed_new_sm_start"></div><div><label class="form-label">End</label><input type="date" class="form-input" id="ed_new_sm_end"></div></div><div class="form-row"><div><label class="form-label">Budget</label><input type="number" class="form-input" id="ed_new_sm_budget" value="0" min="0"></div><div><label class="form-label">Target Audience</label><input type="text" class="form-input" id="ed_new_sm_audience" placeholder="e.g. 25-40, Cairo"></div></div>`;
+  panelHtml += `</div>`;
+  container.insertAdjacentHTML('beforeend', panelHtml);
+  // Mark that this type is pending addition
+  if (!window._pendingNewTypes) window._pendingNewTypes = [];
+  window._pendingNewTypes.push(ct);
+}
+
+document.getElementById('editSave').addEventListener('click', async () => {
+  if(editingIndex===null) return;
+  const name=document.getElementById('ed_name').value.trim();
+  if(!name) { highlight('ed_name'); return; }
+
+  // Wait for any pending image reads before collecting data
+  const saveBtn = document.getElementById('editSave');
+  saveBtn.disabled = true; saveBtn.textContent = 'Saving…';
+  try { await waitForAllImages(); } catch(e) {}
+  saveBtn.disabled = false; saveBtn.textContent = 'Save Changes';
+
+  const oldName=campaigns[editingIndex].name;
+  const c=campaigns[editingIndex];
+  c.name=name;
+  const descEl=document.getElementById('ed_description'); if(descEl) c.description=descEl.value.trim();
+  const leadsEl=document.getElementById('ed_leads'); if(leadsEl) c.leads=Number(leadsEl.value||0);
+  const sd=document.getElementById('ed_startDate'); if(sd) c.startDate=sd.value;
+  const ed2=document.getElementById('ed_endDate'); if(ed2) c.endDate=ed2.value;
+  if(c.events) { const en=document.getElementById('ed_ev_name'); if(en) c.events.name=en.value; const ep=document.getElementById('ed_ev_place'); if(ep) c.events.place=ep.value; const edt=document.getElementById('ed_ev_date'); if(edt) c.events.date=edt.value; const eb=document.getElementById('ed_ev_budget'); if(eb) c.events.budget=Number(eb.value||0); }
+  if(c.tv)     { const tc=document.getElementById('ed_tv_channel'); if(tc) c.tv.channel=tc.value; const ts=document.getElementById('ed_tv_start'); if(ts) c.tv.start=ts.value; const te=document.getElementById('ed_tv_end'); if(te) c.tv.end=te.value; const tb=document.getElementById('ed_tv_budget'); if(tb) c.tv.budget=Number(tb.value||0); const tl=document.getElementById('ed_tv_leads'); if(tl) c.tv.leads=Number(tl.value||0); }
+  if(c.street) { const sl=document.getElementById('ed_st_location'); if(sl) c.street.location=sl.value; const ss=document.getElementById('ed_st_start'); if(ss) c.street.start=ss.value; const se=document.getElementById('ed_st_end'); if(se) c.street.end=se.value; const sb=document.getElementById('ed_st_budget'); if(sb) c.street.budget=Number(sb.value||0); const stl=document.getElementById('ed_st_leads'); if(stl) c.street.leads=Number(stl.value||0); }
+  if(c.social) { const smn=document.getElementById('ed_sm_adname'); if(smn) c.social.adName=smn.value.trim()||c.name+' — Social Media'; c.social.platforms=Array.from(document.querySelectorAll('.ed_sm_plat:checked')).map(ch=>ch.value); const sms=document.getElementById('ed_sm_start'); if(sms) c.social.start=sms.value; const sme=document.getElementById('ed_sm_end'); if(sme) c.social.end=sme.value; const smb=document.getElementById('ed_sm_budget'); if(smb) c.social.budget=Number(smb.value||0); const sma=document.getElementById('ed_sm_audience'); if(sma) c.social.audience=sma.value; const sml=document.getElementById('ed_sm_leads'); if(sml) c.social.leads=Number(sml.value||0); }
+  const xb=document.getElementById('ed_extra_budget'); if(xb) c.extraBudget=Number(xb.value||0);
+  const xn=document.getElementById('ed_extra_note'); if(xn) c.extraNote=xn.value;
+  // Handle newly added types
+  (window._pendingNewTypes||[]).forEach(ct => {
+    if (!c.campaignTypes.includes(ct)) c.campaignTypes.push(ct);
+    if (ct==='events' && !c.events) {
+      const n=document.getElementById('ed_new_ev_name'), p=document.getElementById('ed_new_ev_place'), d=document.getElementById('ed_new_ev_date'), b=document.getElementById('ed_new_ev_budget');
+      c.events={name:n?n.value:'',place:p?p.value:'',date:d?d.value:'',budget:b?Number(b.value||0):0,logo:[],images:[]};
+      // Also create this event in events LS
+      try {
+        const evRaw=localStorage.getItem('prometheus_events');
+        const evList=evRaw?JSON.parse(evRaw):[];
+        const evId=(parseInt(localStorage.getItem('prometheus_events_nextId')||'100'))||100;
+        evList.push({id:evId,name:c.events.name||c.name+' Event',place:c.events.place,date:c.events.date,budget:c.events.budget,leads:0,description:'Event from campaign: '+c.name,logo:[],images:[],campaignId:c.id,campaignName:c.name});
+        localStorage.setItem('prometheus_events',JSON.stringify(evList));
+        localStorage.setItem('prometheus_events_nextId',String(evId+1));
+      } catch(ex){}
+    }
+    if (ct==='tv' && !c.tv) { const tc=document.getElementById('ed_new_tv_channel'),ts=document.getElementById('ed_new_tv_start'),te=document.getElementById('ed_new_tv_end'),tb=document.getElementById('ed_new_tv_budget'); c.tv={channel:tc?tc.value:'',start:ts?ts.value:'',end:te?te.value:'',budget:tb?Number(tb.value||0):0,images:[]}; }
+    if (ct==='street' && !c.street) { const sl=document.getElementById('ed_new_st_location'),ss=document.getElementById('ed_new_st_start'),se=document.getElementById('ed_new_st_end'),sb=document.getElementById('ed_new_st_budget'); c.street={location:sl?sl.value:'',start:ss?ss.value:'',end:se?se.value:'',budget:sb?Number(sb.value||0):0,images:[]}; }
+    if (ct==='social' && !c.social) { const plats=Array.from(document.querySelectorAll('.ed_new_sm_plat:checked')).map(ch=>ch.value); const sms=document.getElementById('ed_new_sm_start'),sme=document.getElementById('ed_new_sm_end'),smb=document.getElementById('ed_new_sm_budget'),sma=document.getElementById('ed_new_sm_audience'),smn=document.getElementById('ed_new_sm_adname'); c.social={adName:smn?smn.value.trim()||c.name+' — Social Media':c.name+' — Social Media',platforms:plats,start:sms?sms.value:'',end:sme?sme.value:'',budget:smb?Number(smb.value||0):0,audience:sma?sma.value:'',images:[]}; }
+  });
+  window._pendingNewTypes = [];
+  // Save edits to linked events — write back to prometheus_events LS and sync Events table
+  const levNames   = document.querySelectorAll('.ed-lev-name');
+  if (levNames.length) {
+    try {
+      const evRaw = localStorage.getItem('prometheus_events');
+      const evList = evRaw ? JSON.parse(evRaw) : [];
+      levNames.forEach(nameEl => {
+        const evId = Number(nameEl.dataset.evid);
+        const idx  = evList.findIndex(e => e.id == evId);
+        if (idx < 0) return;
+        evList[idx].name        = nameEl.value.trim() || evList[idx].name;
+        evList[idx].place       = document.querySelector(`.ed-lev-place[data-evid="${nameEl.dataset.evid}"]`)?.value || evList[idx].place;
+        evList[idx].date        = document.querySelector(`.ed-lev-date[data-evid="${nameEl.dataset.evid}"]`)?.value  || evList[idx].date;
+        evList[idx].budget      = Number(document.querySelector(`.ed-lev-budget[data-evid="${nameEl.dataset.evid}"]`)?.value || evList[idx].budget);
+        evList[idx].leads       = Number(document.querySelector(`.ed-lev-leads[data-evid="${nameEl.dataset.evid}"]`)?.value  || 0);
+        evList[idx].description = document.querySelector(`.ed-lev-desc[data-evid="${nameEl.dataset.evid}"]`)?.value  || '';
+      });
+      localStorage.setItem('prometheus_events', JSON.stringify(evList));
+    } catch(ex) {}
+  }
+  if(activeNameFilters.has(oldName)) { activeNameFilters.delete(oldName); activeNameFilters.add(name); }
+  _skipNextReload = true;
+  saveCampaigns();
+  /* Push TV changes back to prometheus_tv_ads LS so the TV Ads page is in sync */
+  const tvCh = document.getElementById('ed_tv_channel'), tvSt = document.getElementById('ed_tv_start'), tvEn = document.getElementById('ed_tv_end'), tvBu = document.getElementById('ed_tv_budget'), tvLe = document.getElementById('ed_tv_leads');
+  if (tvCh || tvSt) {
+    try {
+      const tvRaw = localStorage.getItem('prometheus_tv_ads');
+      if (tvRaw) {
+        const tvAds = JSON.parse(tvRaw);
+        const tvIdx = tvAds.findIndex(a => a.campaignId == c.id);
+        if (tvIdx >= 0) {
+          if (tvCh) tvAds[tvIdx].channel = tvCh.value;
+          if (tvSt) tvAds[tvIdx].start   = tvSt.value;
+          if (tvEn) tvAds[tvIdx].end     = tvEn.value;
+          if (tvBu) tvAds[tvIdx].budget  = Number(tvBu.value||0);
+          if (tvLe) tvAds[tvIdx].leads   = Number(tvLe.value||0);
+          tvAds[tvIdx].campaignName = c.name;
+          localStorage.setItem('prometheus_tv_ads', JSON.stringify(tvAds));
+        }
+      }
+    } catch(ex) {}
+  }
+  /* Push social changes to prometheus_social_media so the Social Media page is always in sync */
+  syncSocialAdFromCampaign(c);
+  _skipNextReload = true;
+  closeEdit(); renderTable(); renderNameFilterList();
+  showToast('success','Campaign Updated',`"${name}" has been updated.`);
+});
+
+/* ═══════════════════════════════════
+   VIEW MODAL
+═══════════════════════════════════ */
+function openView(index) {
+  const c=campaigns[index];
+  const totalBudget=calcBudget(c);
+  document.getElementById('viewTitle').textContent=c.name;
+  document.getElementById('viewSub').textContent=getTypeLabel(c);
+
+  let html=`<div class="view-hero">
+    <div class="view-hero-icon"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+    <div><div style="font-family:'Times New Roman',serif;font-size:1.2rem;font-weight:700;color:var(--clr-text)">${escHtml(c.name)}</div>
+    <div style="font-size:.75rem;color:var(--clr-text-sub);margin-top:3px">${escHtml(getTypeLabel(c))}</div></div>
+    ${totalBudget?`<div class="view-hero-budget"><div class="view-hero-budget-val">${fmtBudget(totalBudget)}</div><div class="view-hero-budget-lbl">Total Budget</div></div>`:''}
+  </div>`;
+
+  if(c.description) html+=`<div style="background:#faf9f7;border:1px solid var(--clr-border);border-radius:9px;padding:12px 16px;margin-bottom:14px"><div style="font-size:.67rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--clr-orange);margin-bottom:6px">📋 Description</div><div style="font-size:.87rem;color:var(--clr-text);line-height:1.6">${escHtml(c.description)}</div></div>`;
+
+  html+=`<div class="view-stat-row">
+    <div class="view-stat"><div class="view-stat-val">${fmtDate(c.startDate)}</div><div class="view-stat-lbl">Start Date</div></div>
+    <div class="view-stat"><div class="view-stat-val">${fmtDate(c.endDate)}</div><div class="view-stat-lbl">End Date</div></div>
+    <div class="view-stat"><div class="view-stat-val">${(c.campaignTypes||[]).length}</div><div class="view-stat-lbl">Campaign Types</div></div>
+    <div class="view-stat"><div class="view-stat-val" style="color:#27ae60">${calcLeads(c).toLocaleString('en-US')}</div><div class="view-stat-lbl">Leads Achieved</div></div>
+  </div>`;
+
+
+
+  (c.campaignTypes||[]).forEach(ct => {
+    const d=c[ct];
+    // For events type: always render the sub-card — even if c.events is undefined
+    // For tv type: also check LS for a linked TV ad
+    if(ct !== 'events' && ct !== 'tv' && !d) return;
+    if(ct === 'tv' && !d && !getLinkedTvAdFromLS(c.id)) return;
+    const labels={events:'🎪 Events',tv:'📺 TV Ads',street:'🏙️ Street Ads',social:'📱 Social Media'};
+    html+=`<div class="view-sub-card"><div class="view-sub-card-title">${labels[ct]||ct}</div><div class="view-kv-grid">`;
+    if(ct==='events') {
+      // LS is single source of truth; fall back to embedded c.events only if no LS entry
+      const _vLinkedEvs = getLinkedEventsFromLS(c.id);
+      const _vEvSource = _vLinkedEvs.length ? _vLinkedEvs : (d && (d.place||d.date||d.name) ? [d] : []);
+      if (_vEvSource.length) {
+        _vEvSource.forEach(ev => {
+          html += `<div style="grid-column:1/-1;background:#fff;border:1px solid var(--clr-border);border-radius:7px;padding:10px 14px;margin-bottom:8px;display:grid;grid-template-columns:repeat(2,1fr);gap:8px">
+            <div><div class="view-kv-label">Event Name</div><div class="view-kv-val" style="font-weight:600">${escHtml(ev.name||'—')}</div></div>
+            <div><div class="view-kv-label">Venue</div><div class="view-kv-val">${escHtml(ev.place||'—')}</div></div>
+            <div><div class="view-kv-label">Date</div><div class="view-kv-val date-val">${fmtDate(ev.date)}</div></div>
+            <div><div class="view-kv-label">Budget</div><div class="view-kv-val accent">${fmtBudget(ev.budget)}</div></div>
+            <div><div class="view-kv-label">Leads</div><div class="view-kv-val" style="color:#27ae60;font-weight:600">${Number(ev.leads||0).toLocaleString('en-US')}</div></div>
+            ${ev.description?`<div style="grid-column:1/-1"><div class="view-kv-label">Description</div><div class="view-kv-val" style="white-space:normal;line-height:1.5">${escHtml(ev.description)}</div></div>`:''}
+            ${(ev.logo||[]).length?`<div style="grid-column:1/-1"><div class="view-img-section-label">🏷️ Logo</div><div class="view-img-logo-grid">${(ev.logo||[]).map(src=>`<img src="${src}" class="view-img-logo-thumb" onclick="openLightbox('${src}')" title="Click to enlarge">`).join('')}</div></div>`:''}
+            ${(ev.images||[]).length?`<div style="grid-column:1/-1"><div class="view-img-section-label">🖼️ Images</div><div class="view-img-grid">${(ev.images||[]).map(src=>`<img src="${src}" class="view-img-thumb" onclick="openLightbox('${src}')" title="Click to enlarge">`).join('')}</div></div>`:''}
+          </div>`;
+        });
+      } else {
+        html += `<div style="grid-column:1/-1;font-size:.83rem;color:var(--clr-text-sub)">No events linked yet. Create an event and link it to this campaign.</div>`;
+      }
+    }
+    if(ct==='tv') {
+      const tvAd = getLinkedTvAdFromLS(c.id);
+      const tvSrc = tvAd || d;
+      html+=`<div><div class="view-kv-label">Ad Name</div><div class="view-kv-val" style="font-weight:600">${escHtml(tvAd ? tvAd.name : c.name)}</div></div>`;
+      html+=`<div><div class="view-kv-label">Channel(s)</div><div class="view-kv-val">${escHtml(tvSrc.channel||'—')}</div></div><div><div class="view-kv-label">Budget</div><div class="view-kv-val accent">${fmtBudget(tvSrc.budget)}</div></div><div><div class="view-kv-label">Start</div><div class="view-kv-val date-val">${fmtDate(tvSrc.start)}</div></div><div><div class="view-kv-label">End</div><div class="view-kv-val date-val">${fmtDate(tvSrc.end)}</div></div><div><div class="view-kv-label">Leads</div><div class="view-kv-val" style="color:#27ae60;font-weight:700">${Number(tvSrc.leads||0).toLocaleString('en-US')}</div></div>`;
+      if(tvSrc.description) html+=`<div style="grid-column:1/-1"><div class="view-kv-label">Description</div><div class="view-kv-val" style="white-space:normal;line-height:1.5">${escHtml(tvSrc.description)}</div></div>`;
+      // Show per-channel media (new format)
+      const chansWithMedia = (tvSrc.channels||[]).filter(ch => (ch.media||[]).length > 0);
+      if(chansWithMedia.length) {
+        html+=`<div style="grid-column:1/-1;margin-top:8px">`;
+        chansWithMedia.forEach((ch,i) => {
+          const imgs=(ch.media||[]).filter(m=>m.type==='image'&&m.data);
+          const vids=(ch.media||[]).filter(m=>m.type==='video');
+          if(!imgs.length && !vids.length) return;
+          html+=`<div style="border:1px solid var(--clr-border);border-radius:7px;padding:10px 14px;margin-bottom:8px;background:var(--clr-surface)">
+            <div style="font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);margin-bottom:8px">Channel ${i+1}${ch.channelName?' — '+escHtml(ch.channelName):''}</div>
+            ${imgs.length?`<div class="view-img-grid">${imgs.map(m=>`<img src="${m.data}" class="view-img-thumb" onclick="openLightbox('${m.data}')" title="Click to enlarge">`).join('')}</div>`:''}
+            ${vids.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${vids.map(v=>`<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;background:rgba(224,123,32,.1);border:1px solid rgba(224,123,32,.3);border-radius:5px;font-size:.74rem;color:var(--clr-orange-dk)">🎬 ${escHtml(v.name)}</span>`).join('')}</div>`:''}
+          </div>`;
+        });
+        html+=`</div>`;
+      } else {
+        // Legacy flat images fallback
+        const flatImgs=(tvSrc.images||[]);
+        if(flatImgs.length) html+=`<div style="grid-column:1/-1"><div class="view-img-section-label">🖼️ Images</div><div class="view-img-grid">${flatImgs.map(src=>`<img src="${src}" class="view-img-thumb" onclick="openLightbox('${src}')" title="Click to enlarge">`).join('')}</div></div>`;
+      }
+    }
+    if(ct==='street') html+=`<div><div class="view-kv-label">Location</div><div class="view-kv-val">${escHtml(d.location||'—')}</div></div><div><div class="view-kv-label">Budget</div><div class="view-kv-val accent">${fmtBudget(d.budget)}</div></div><div><div class="view-kv-label">Start</div><div class="view-kv-val date-val">${fmtDate(d.start)}</div></div><div><div class="view-kv-label">End</div><div class="view-kv-val date-val">${fmtDate(d.end)}</div></div><div><div class="view-kv-label">Leads</div><div class="view-kv-val" style="color:#27ae60;font-weight:700">${Number(d.leads||0).toLocaleString('en-US')}</div></div>`;
+    if(ct==='social') html+=`${d.adName?`<div style="grid-column:1/-1"><div class="view-kv-label">Social Media Ad Name</div><div class="view-kv-val" style="font-weight:600">${escHtml(d.adName)}</div></div>`:''}<div style="grid-column:1/-1"><div class="view-kv-label">Platforms</div><div class="view-chips">${(d.platforms||[]).map(p=>`<span class="view-chip">${escHtml(p)}</span>`).join('')||'—'}</div></div><div><div class="view-kv-label">Target Audience</div><div class="view-kv-val">${escHtml(d.audience||'—')}</div></div><div><div class="view-kv-label">Budget</div><div class="view-kv-val accent">${fmtBudget(d.budget)}</div></div><div><div class="view-kv-label">Start</div><div class="view-kv-val date-val">${fmtDate(d.start)}</div></div><div><div class="view-kv-label">End</div><div class="view-kv-val date-val">${fmtDate(d.end)}</div></div><div><div class="view-kv-label">Leads</div><div class="view-kv-val" style="color:#27ae60;font-weight:700">${Number(d.leads||0).toLocaleString('en-US')}</div></div>`;
+    // For 'events' and 'tv', images are already rendered inside their respective loops above — skip to avoid duplication
+    if(ct !== 'events' && ct !== 'tv') {
+      const logo=(d?.logo||[]);
+      const imgs=(d?.images||[]);
+      let imgHtml='';
+      if(logo.length) imgHtml+=`</div><div class="view-img-section-label">🏷️ Logo</div><div class="view-img-logo-grid">${logo.map(src=>`<img src="${src}" class="view-img-logo-thumb" onclick="openLightbox('${src}')" title="Click to enlarge">`).join('')}</div><div class="view-kv-grid">`;
+      if(imgs.length) imgHtml+=`</div><div class="view-img-section-label">🖼️ Images</div><div class="view-img-grid">${imgs.map(src=>`<img src="${src}" class="view-img-thumb" onclick="openLightbox('${src}')" title="Click to enlarge">`).join('')}</div><div class="view-kv-grid">`;
+      if(imgHtml) html+=imgHtml;
+    }
+    html+=`</div></div>`;
+  });
+
+  // Show events linked from events page — each as its own sub-card matching TV/Street/Social structure
+  const allLinkedEvs = getLinkedEventsFromLS(c.id);
+  const hasEventsType = (c.campaignTypes||[]).includes('events');
+  // For non-events-type campaigns, show all linked events
+  // For events-type campaigns, they were already shown inside the events sub-card above
+  if (!hasEventsType && allLinkedEvs.length) {
+    allLinkedEvs.forEach(ev => {
+      html += `<div class="view-sub-card">
+        <div class="view-sub-card-title">🎪 Event</div>
+        <div class="view-kv-grid">
+          <div><div class="view-kv-label">Event Name</div><div class="view-kv-val" style="font-weight:600">${escHtml(ev.name)}</div></div>
+          <div><div class="view-kv-label">Venue</div><div class="view-kv-val">${escHtml(ev.place||'—')}</div></div>
+          <div><div class="view-kv-label">Date</div><div class="view-kv-val date-val">${fmtDate(ev.date)}</div></div>
+          <div><div class="view-kv-label">Budget</div><div class="view-kv-val accent">${fmtBudget(ev.budget)}</div></div>
+          <div><div class="view-kv-label">Leads</div><div class="view-kv-val" style="color:#27ae60;font-weight:600">${Number(ev.leads||0).toLocaleString('en-US')}</div></div>
+          ${ev.description?`<div style="grid-column:1/-1"><div class="view-kv-label">Description</div><div class="view-kv-val" style="white-space:normal;line-height:1.5">${escHtml(ev.description)}</div></div>`:''}
+          ${(ev.logo||[]).length?`<div style="grid-column:1/-1"><div class="view-img-section-label">🏷️ Logo</div><div class="view-img-logo-grid">${(ev.logo||[]).map(src=>`<img src="${src}" class="view-img-logo-thumb" onclick="openLightbox('${src}')" title="Click to enlarge">`).join('')}</div></div>`:''}
+          ${(ev.images||[]).length?`<div style="grid-column:1/-1"><div class="view-img-section-label">🖼️ Images</div><div class="view-img-grid">${(ev.images||[]).map(src=>`<img src="${src}" class="view-img-thumb" onclick="openLightbox('${src}')" title="Click to enlarge">`).join('')}</div></div>`:''}
+        </div>
+      </div>`;
+    });
+  }
+
+  if(c.extraBudget) html+=`<div class="view-sub-card"><div class="view-sub-card-title">➕ Extra Budget</div><div class="view-kv-grid"><div><div class="view-kv-label">Amount</div><div class="view-kv-val accent">${fmtBudget(c.extraBudget)}</div></div><div><div class="view-kv-label">Category</div><div class="view-kv-val">${escHtml(c.extraBudgetCategory||'—')}</div></div><div><div class="view-kv-label">Approved By</div><div class="view-kv-val">${escHtml(c.extraBudgetApprover||'—')}</div></div><div><div class="view-kv-label">Approval Date</div><div class="view-kv-val date-val">${fmtDate(c.extraBudgetDate)||'—'}</div></div><div style="grid-column:1/-1"><div class="view-kv-label">Note</div><div class="view-kv-val">${escHtml(c.extraNote||'—')}</div></div></div></div>`;
+
+  if (!(c.campaignTypes||[]).includes('tv')) {
+    const tvAd = getLinkedTvAdFromLS(c.id);
+    if (tvAd) {
+      const chansWithMedia=(tvAd.channels||[]).filter(ch=>(ch.media||[]).length>0);
+      let tvImgHtml='';
+      if(chansWithMedia.length) {
+        chansWithMedia.forEach((ch,i) => {
+          const imgs=(ch.media||[]).filter(m=>m.type==='image'&&m.data);
+          const vids=(ch.media||[]).filter(m=>m.type==='video');
+          if(!imgs.length&&!vids.length) return;
+          tvImgHtml+=`<div style="border:1px solid var(--clr-border);border-radius:7px;padding:10px 14px;margin-bottom:8px;background:var(--clr-surface)">
+            <div style="font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);margin-bottom:8px">Channel ${i+1}${ch.channelName?' — '+escHtml(ch.channelName):''}</div>
+            ${imgs.length?`<div class="view-img-grid">${imgs.map(m=>`<img src="${m.data}" class="view-img-thumb" onclick="openLightbox('${m.data}')" title="Click to enlarge">`).join('')}</div>`:''}
+            ${vids.length?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${vids.map(v=>`<span style="display:inline-flex;align-items:center;gap:4px;padding:4px 8px;background:rgba(224,123,32,.1);border:1px solid rgba(224,123,32,.3);border-radius:5px;font-size:.74rem;color:var(--clr-orange-dk)">🎬 ${escHtml(v.name)}</span>`).join('')}</div>`:''}
+          </div>`;
+        });
+      } else {
+        const flatImgs=(tvAd.images||[]);
+        if(flatImgs.length) tvImgHtml=`<div class="view-img-grid">${flatImgs.map(src=>`<img src="${src}" class="view-img-thumb" onclick="openLightbox('${src}')" title="Click to enlarge">`).join('')}</div>`;
+      }
+      html += `<div class="view-sub-card">
+        <div class="view-sub-card-title">📺 TV Ads</div>
+        <div class="view-kv-grid">
+          <div><div class="view-kv-label">Ad Name</div><div class="view-kv-val" style="font-weight:600">${escHtml(tvAd.name)}</div></div>
+          <div><div class="view-kv-label">Channel(s)</div><div class="view-kv-val">${escHtml(tvAd.channel||'—')}</div></div>
+          <div><div class="view-kv-label">Budget</div><div class="view-kv-val accent">${fmtBudget(tvAd.budget)}</div></div>
+          <div><div class="view-kv-label">Start</div><div class="view-kv-val date-val">${fmtDate(tvAd.start)}</div></div>
+          <div><div class="view-kv-label">End</div><div class="view-kv-val date-val">${fmtDate(tvAd.end)}</div></div>
+          <div><div class="view-kv-label">Leads</div><div class="view-kv-val" style="color:#27ae60;font-weight:700">${Number(tvAd.leads||0).toLocaleString('en-US')}</div></div>
+          ${tvAd.description?`<div style="grid-column:1/-1"><div class="view-kv-label">Description</div><div class="view-kv-val" style="white-space:normal;line-height:1.5">${escHtml(tvAd.description)}</div></div>`:''}
+        </div>
+        ${tvImgHtml?`<div style="margin-top:8px">${tvImgHtml}</div>`:''}
+      </div>`;
+    }
+  }
+
+  document.getElementById('viewModalBody').innerHTML=html;
+  document.getElementById('viewModal').classList.add('open');
+}
+function closeView() { document.getElementById('viewModal').classList.remove('open'); }
+document.getElementById('viewModalClose').addEventListener('click', closeView);
+document.getElementById('viewClose').addEventListener('click', closeView);
+document.getElementById('viewModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeView(); });
+
+/* ═══════════════════════════════════
+   DELETE
+═══════════════════════════════════ */
+function deleteCampaign(index) {
+  const camp = campaigns[index];
+  const name = camp.name;
+  Swal.fire({
+    title:'Delete Campaign?',
+    html:`Are you sure you want to delete <strong>${name}</strong>?<br>This action cannot be undone.`,
+    icon:'question',showCancelButton:true,confirmButtonText:'Yes, delete',cancelButtonText:'Cancel',reverseButtons:true,focusCancel:true
+  }).then(r => {
+    if(r.isConfirmed) {
+      activeNameFilters.delete(name);
+      campaigns.splice(index,1);
+      saveCampaigns();
+      // Also remove all linked events for this campaign from prometheus_events LS
+      try {
+        const evRaw = localStorage.getItem('prometheus_events');
+        if (evRaw) {
+          const evList = JSON.parse(evRaw).filter(e => e.campaignId != camp.id);
+          localStorage.setItem('prometheus_events', JSON.stringify(evList));
+        }
+      } catch(e) {}
+      renderTable(); renderNameFilterList();
+      showToast('success','Campaign Deleted',`"${name}" has been removed.`);
+    }
+  });
+}
+
+/* ═══════════════════════════════════
+   IMAGE PREVIEW
+═══════════════════════════════════ */
+/* Track pending FileReader promises so save can wait for all images to load */
+const _pendingImageReads = {};
+
+function previewImg(input, previewId) {
+  const container=document.getElementById(previewId);
+  container.innerHTML=''; _storedImages[previewId]=[];
+
+  const promises = Array.from(input.files).map(file => new Promise(resolve => {
+    const reader=new FileReader();
+    reader.onload=ev => {
+      const img=document.createElement('img');
+      img.className='img-thumb'; img.src=ev.target.result;
+      container.appendChild(img);
+      _storedImages[previewId].push(ev.target.result);
+      resolve();
+    };
+    reader.onerror = () => resolve(); // don't block on error
+    reader.readAsDataURL(file);
+  }));
+
+  // Store a promise that resolves when ALL files for this input are read
+  _pendingImageReads[previewId] = Promise.all(promises);
+}
+
+/* Wait for all in-flight image reads to finish before saving */
+async function waitForAllImages() {
+  const pending = Object.values(_pendingImageReads);
+  if (pending.length) await Promise.all(pending);
+}
+
+/* ═══════════════════════════════════
+   LIGHTBOX
+═══════════════════════════════════ */
+function openLightbox(src) { document.getElementById('lightboxImg').src=src; document.getElementById('lightbox').style.display='flex'; }
+function closeLightbox() { document.getElementById('lightbox').style.display='none'; }
+document.addEventListener('keydown', e => { if(e.key==='Escape') closeLightbox(); });
+
+/* ═══════════════════════════════════
+   HIGHLIGHT
+═══════════════════════════════════ */
+function highlight(id) { const el=document.getElementById(id); if(!el) return; el.classList.add('error'); el.focus(); setTimeout(()=>el.classList.remove('error'),1500); }
+
+/* ═══════════════════════════════════
+   INIT
+═══════════════════════════════════ */
+renderTable();
+
+/* Cross-page sync: listen for changes made in social-media.html (cross-tab) */
+window.addEventListener('storage', e => {
+  if (e.key === 'prometheus_social_media' || e.key === 'prometheus_campaigns' || e.key === 'prometheus_leads') {
+    campaigns = loadCampaigns();
+    renderTable();
+  }
+});
+
+/* Same-tab sync: re-render when user navigates back to this page */
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    campaigns = loadCampaigns();
+    renderTable();
+  }
+});
+window.addEventListener('focus', () => {
+  campaigns = loadCampaigns();
+  renderTable();
+});
+</script>
+
+<script src="js/layout.js"></script>
+<script>
+  Layout.init({ activePage: 'campaigns' });
+</script>
+</body>
+</html>

@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Events — Prometheus CRM</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --header-h: 64px;
+      --clr-orange: #e07b20;
+      --clr-orange-dk: #c96a12;
+      --clr-text: #1e1c1a;
+      --clr-text-sub: #7a7570;
+      --clr-surface: #ffffff;
+      --clr-bg: #f5f3f0;
+      --clr-border: #e0ddd8;
+      --clr-gray: #9a958f;
+      --clr-gray-lt: #5a554f;
+      --radius: 7px;
+      --radius-sm: 5px;
+      --shadow: 0 8px 32px rgba(0,0,0,.12);
+      --transition: .18s ease;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Times New Roman', Times, serif; background: var(--clr-bg); color: var(--clr-text); }
+    .page-body { margin-top: var(--header-h); padding: 16px 24px; }
+
+    /* ── Page Header ── */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; margin-bottom: 14px; }
+    .page-header-left { display: flex; align-items: center; gap: 16px; }
+    .page-icon { width: 52px; height: 52px; background: linear-gradient(135deg,rgba(224,123,32,.12),rgba(224,123,32,.06)); border: 1.5px solid rgba(224,123,32,.25); border-radius: 12px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .page-icon svg { width: 26px; height: 26px; stroke: var(--clr-orange); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .page-title h1 { font-family: 'Times New Roman', Times, serif; font-size: 1.65rem; font-weight: 700; color: var(--clr-text); letter-spacing: .01em; line-height: 1.1; }
+    .page-title p { font-size: .8rem; color: var(--clr-text-sub); margin-top: 3px; letter-spacing: .02em; }
+    .btn-create { display: flex; align-items: center; gap: 8px; background: var(--clr-orange); color: #fff; border: none; padding: 10px 20px; border-radius: var(--radius); font-family: 'Times New Roman', Times, serif; font-size: .85rem; font-weight: 500; cursor: pointer; letter-spacing: .03em; transition: background var(--transition), box-shadow var(--transition), transform var(--transition); box-shadow: 0 2px 10px rgba(224,123,32,.3); }
+    .btn-create:hover { background: var(--clr-orange-dk); box-shadow: 0 4px 16px rgba(224,123,32,.4); transform: translateY(-1px); }
+    .btn-create svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ── KPIs ── */
+    .kpi-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-card { background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; transition: box-shadow var(--transition), border-color var(--transition); }
+    .kpi-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.07); border-color: rgba(224,123,32,.2); }
+    .kpi-icon { width: 42px; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .kpi-icon svg { width: 20px; height: 20px; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .kpi-icon.orange { background: rgba(224,123,32,.1); } .kpi-icon.orange svg { stroke: var(--clr-orange); }
+    .kpi-icon.green  { background: rgba(39,174,96,.1);  } .kpi-icon.green svg  { stroke: #27ae60; }
+    .kpi-icon.blue   { background: rgba(41,128,185,.1); } .kpi-icon.blue svg   { stroke: #2980b9; }
+    .kpi-icon.purple { background: rgba(142,68,173,.1); } .kpi-icon.purple svg { stroke: #8e44ad; }
+    .kpi-body {}
+    .kpi-value { font-family: 'Times New Roman', Times, serif; font-size: 1.7rem; font-weight: 700; color: var(--clr-text); line-height: 1; }
+    .kpi-label { font-size: .72rem; color: var(--clr-text-sub); letter-spacing: .05em; text-transform: uppercase; margin-top: 4px; font-weight: 500; }
+
+    /* ── Search ── */
+    .search-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .search-wrap { position: relative; flex: 0 0 320px; }
+    .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; stroke: var(--clr-gray); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .search-input { width: 100%; padding: 9px 12px 9px 36px; border: 1px solid var(--clr-border); border-radius: var(--radius); background: var(--clr-surface); font-family: 'Times New Roman', Times, serif; font-size: .84rem; color: var(--clr-text); outline: none; transition: border-color var(--transition), box-shadow var(--transition); }
+    .search-input::placeholder { color: var(--clr-gray); }
+    .search-input:focus { border-color: var(--clr-orange); box-shadow: 0 0 0 3px rgba(224,123,32,.1); }
+    .search-results-hint { font-size: .78rem; color: var(--clr-text-sub); }
+
+    /* ── Table ── */
+    .table-card { background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 10px; overflow-x: auto; box-shadow: 0 2px 12px rgba(0,0,0,.04); }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    thead tr { background: #faf9f7; border-bottom: 1.5px solid var(--clr-border); }
+    thead th { padding: 9px 12px; text-align: center; font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--clr-text-sub); white-space: nowrap; }
+    .th-inner { display: inline-flex; align-items: center; gap: 6px; }
+    .th-icon-btn { width: 22px; height: 22px; border: none; background: none; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; color: var(--clr-gray); padding: 0; }
+    .th-icon-btn:hover { background: rgba(224,123,32,.1); color: var(--clr-orange); }
+    .th-icon-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .th-icon-btn.active-sort { color: var(--clr-orange); }
+    tbody tr { border-bottom: 1px solid var(--clr-border); transition: background var(--transition); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #faf9f7; }
+    tbody td { padding: 9px 12px; font-size: .87rem; color: var(--clr-text); white-space: nowrap; text-align: center; vertical-align: middle; }
+    thead th:first-child, tbody td:first-child { position: sticky; left: 0; z-index: 3; background: var(--clr-surface); }
+    thead th:first-child { background: #faf9f7; z-index: 4; }
+    tbody tr:hover td:first-child { background: #faf9f7; }
+
+    .event-name-text { font-weight: 500; }
+    .campaign-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; background: rgba(224,123,32,.1); color: var(--clr-orange-dk); }
+    .independent-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; background: rgba(142,68,173,.1); color: #8e44ad; }
+    .budget-val { font-weight: 600; }
+    .status-badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; }
+
+    .action-btns { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .action-btn { width: 32px; height: 32px; border: 1px solid var(--clr-border); background: var(--clr-surface); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background var(--transition), border-color var(--transition); }
+    .action-btn svg { width: 14px; height: 14px; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .action-btn.view svg { stroke: var(--clr-gray-lt); }
+    .action-btn.view:hover { background: rgba(41,128,185,.08); border-color: rgba(41,128,185,.3); }
+    .action-btn.view:hover svg { stroke: #2980b9; }
+    .action-btn.edit svg { stroke: var(--clr-gray-lt); }
+    .action-btn.edit:hover { background: rgba(224,123,32,.08); border-color: rgba(224,123,32,.3); }
+    .action-btn.edit:hover svg { stroke: var(--clr-orange); }
+    .action-btn.delete svg { stroke: var(--clr-gray-lt); }
+    .action-btn.delete:hover { background: rgba(192,57,43,.07); border-color: rgba(192,57,43,.3); }
+    .action-btn.delete:hover svg { stroke: #c0392b; }
+
+    .no-results-row td { text-align: center; padding: 40px 18px; color: var(--clr-text-sub); font-size: .85rem; }
+    .no-results-icon { display: flex; align-items: center; justify-content: center; gap: 8px; flex-direction: column; }
+    .no-results-icon svg { width: 36px; height: 36px; stroke: var(--clr-border); fill: none; stroke-width: 1.4; }
+
+    /* ── Filter Dropdown ── */
+    .filter-dropdown { position: fixed; width: 240px; background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 8px; box-shadow: var(--shadow); z-index: 9999; overflow: hidden; display: none; }
+    .filter-dropdown.open { display: block; }
+    .filter-dd-head { padding: 10px 14px 8px; border-bottom: 1px solid var(--clr-border); background: #faf9f7; }
+    .filter-dd-head p { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-text-sub); margin-bottom: 8px; }
+    .filter-search { width: 100%; padding: 7px 10px; border: 1px solid var(--clr-border); border-radius: var(--radius-sm); font-family: 'Times New Roman', Times, serif; font-size: .8rem; color: var(--clr-text); outline: none; }
+    .filter-search:focus { border-color: var(--clr-orange); }
+    .filter-list { max-height: 200px; overflow-y: auto; padding: 6px 0; scrollbar-width: thin; scrollbar-color: var(--clr-border) transparent; }
+    .filter-item { display: flex; align-items: center; gap: 9px; padding: 7px 14px; cursor: pointer; transition: background .12s; }
+    .filter-item:hover { background: #f7f3ee; }
+    .filter-item input[type="checkbox"] { accent-color: var(--clr-orange); width: 14px; height: 14px; cursor: pointer; flex-shrink: 0; }
+    .filter-actions { display: flex; gap: 8px; padding: 8px 14px 10px; border-top: 1px solid var(--clr-border); }
+    .filter-btn { flex: 1; padding: 7px 0; font-family: 'Times New Roman', Times, serif; font-size: .76rem; font-weight: 500; border-radius: var(--radius-sm); cursor: pointer; letter-spacing: .03em; border: none; transition: background .15s; }
+    .filter-btn.select-all { background: var(--clr-orange); color: #fff; }
+    .filter-btn.select-all:hover { background: var(--clr-orange-dk); }
+    .filter-btn.clear-all { background: #e8e5e0; color: var(--clr-gray-lt); }
+    .filter-btn.clear-all:hover { background: #d8d4ce; }
+    .range-dd-input { width: 100%; padding: 8px 10px; border: 1px solid var(--clr-border); border-radius: var(--radius-sm); font-family: 'Times New Roman', Times, serif; font-size: .83rem; color: var(--clr-text); background: var(--clr-bg); outline: none; transition: border-color var(--transition); }
+    .range-dd-input:focus { border-color: var(--clr-orange); box-shadow: 0 0 0 3px rgba(224,123,32,.08); }
+    .range-dd-input::placeholder { color: var(--clr-gray); }
+
+    /* ── Pagination ── */
+    .pagination-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;flex-wrap:wrap;gap:10px}
+    .pg-info{font-size:.78rem;color:var(--clr-text-sub)}
+    .pg-controls{display:flex;align-items:center;gap:4px}
+    .pg-btn{min-width:32px;height:32px;padding:0 6px;border:1px solid var(--clr-border);background:var(--clr-surface);border-radius:var(--radius-sm);font-family:'Times New Roman',Times,serif;font-size:.85rem;color:var(--clr-gray-lt);cursor:pointer;transition:all var(--transition);display:flex;align-items:center;justify-content:center}
+    .pg-btn:hover:not(:disabled){background:#f0ede8;border-color:#ccc;color:var(--clr-text)}
+    .pg-btn:disabled{opacity:.35;cursor:default}
+    .pg-btn.active{background:var(--clr-orange);border-color:var(--clr-orange);color:#fff;font-weight:600}
+    .pg-numbers{display:flex;align-items:center;gap:4px}
+
+    /* ── Date filter tree ── */
+    .date-tree-year { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; cursor: pointer; font-size: .83rem; font-weight: 600; color: var(--clr-text); transition: background .12s; user-select: none; }
+    .date-tree-year:hover { background: #f7f3ee; }
+    .date-tree-chevron { transition: transform .18s; font-size: .7rem; color: var(--clr-gray); }
+    .date-tree-chevron.open { transform: rotate(90deg); }
+    .date-tree-months { display: none; padding: 0 0 4px 18px; }
+    .date-tree-months.open { display: block; }
+
+    /* ── Toast ── */
+    .toast-container { position: fixed; top: calc(var(--header-h) + 16px); right: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 99999; pointer-events: none; }
+    .toast { display: flex; align-items: flex-start; gap: 12px; background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 9px; padding: 14px 18px; box-shadow: 0 8px 32px rgba(0,0,0,.13); min-width: 280px; max-width: 360px; pointer-events: all; animation: toastIn .3s cubic-bezier(.4,0,.2,1); position: relative; overflow: hidden; }
+    .toast::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+    .toast.success::before { background: #27ae60; }
+    .toast.error::before { background: #c0392b; }
+    .toast-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .toast.success .toast-icon { background: rgba(39,174,96,.1); }
+    .toast.error .toast-icon { background: rgba(192,57,43,.1); }
+    .toast-icon svg { width: 14px; height: 14px; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .toast.success .toast-icon svg { stroke: #27ae60; }
+    .toast.error .toast-icon svg { stroke: #c0392b; }
+    .toast-body { flex: 1; }
+    .toast-title { font-size: .83rem; font-weight: 600; color: var(--clr-text); line-height: 1.2; }
+    .toast-msg { font-size: .77rem; color: var(--clr-text-sub); margin-top: 3px; line-height: 1.4; }
+    .toast-dismiss { border: none; background: none; cursor: pointer; color: var(--clr-gray); padding: 0; line-height: 1; font-size: 1rem; transition: color .15s; }
+    .toast-dismiss:hover { color: var(--clr-text); }
+    .toast-out { animation: toastOut .3s cubic-bezier(.4,0,.2,1) forwards; }
+    @keyframes toastIn  { from { opacity:0; transform: translateX(32px) scale(.96); } to { opacity:1; transform: translateX(0) scale(1); } }
+    @keyframes toastOut { from { opacity:1; transform: translateX(0) scale(1); } to { opacity:0; transform: translateX(32px) scale(.96); } }
+
+    /* ── Modal ── */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(30,28,26,.35); backdrop-filter: blur(3px); z-index: 500; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .22s, visibility .22s; }
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+    .modal { background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 12px; width: 600px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.18); transform: translateY(-16px) scale(.97); transition: transform .22s cubic-bezier(.4,0,.2,1); }
+    .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+    .modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--clr-border); background: #faf9f7; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 2; }
+    .modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .modal-icon { width: 38px; height: 38px; background: rgba(224,123,32,.1); border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+    .modal-icon svg { width: 18px; height: 18px; stroke: var(--clr-orange); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .modal-title { font-family: 'Times New Roman', Times, serif; font-size: 1.1rem; font-weight: 700; color: var(--clr-text); }
+    .modal-sub { font-size: .75rem; color: var(--clr-text-sub); margin-top: 2px; }
+    .modal-close-btn { width: 28px; height: 28px; border: none; background: none; cursor: pointer; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; transition: background var(--transition); color: var(--clr-gray); }
+    .modal-close-btn:hover { background: rgba(0,0,0,.06); color: var(--clr-text); }
+    .modal-close-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+    .modal-body { padding: 22px 24px; }
+    .modal-footer { padding: 16px 24px 20px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid var(--clr-border); background: #faf9f7; position: sticky; bottom: 0; z-index: 2; }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 18px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .form-label { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--clr-text-sub); margin-bottom: 7px; }
+    .form-input, .form-select, .form-textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--clr-border); border-radius: var(--radius); background: var(--clr-bg); font-family: 'Times New Roman', Times, serif; font-size: .88rem; color: var(--clr-text); outline: none; transition: border-color var(--transition), box-shadow var(--transition), background var(--transition); }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--clr-orange); box-shadow: 0 0 0 3px rgba(224,123,32,.1); background: var(--clr-surface); }
+    .form-input.error { border-color: #c0392b; }
+    .btn-cancel { padding: 9px 20px; border: 1px solid var(--clr-border); border-radius: var(--radius); background: var(--clr-surface); font-family: 'Times New Roman', Times, serif; font-size: .84rem; color: var(--clr-gray-lt); cursor: pointer; transition: background var(--transition); }
+    .btn-cancel:hover { background: #f0ede8; border-color: #ccc; }
+    .btn-save { padding: 9px 22px; border: none; border-radius: var(--radius); background: var(--clr-orange); color: #fff; font-family: 'Times New Roman', Times, serif; font-size: .84rem; font-weight: 500; cursor: pointer; transition: background var(--transition), box-shadow var(--transition); box-shadow: 0 2px 8px rgba(224,123,32,.3); }
+    .btn-save:hover { background: var(--clr-orange-dk); box-shadow: 0 3px 12px rgba(224,123,32,.4); }
+    .section-divider { border: none; border-top: 1px solid var(--clr-border); margin: 20px 0 18px; }
+    .section-heading { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--clr-text-sub); margin-bottom: 14px; }
+
+    /* ── Campaign link toggle ── */
+    .link-toggle-wrap { display: flex; gap: 8px; margin-bottom: 18px; }
+    .link-toggle-btn { flex: 1; padding: 10px 14px; border: 1.5px solid var(--clr-border); border-radius: var(--radius); background: var(--clr-surface); font-family: 'Times New Roman', Times, serif; font-size: .83rem; color: var(--clr-text-sub); cursor: pointer; transition: all .15s; text-align: center; font-weight: 500; }
+    .link-toggle-btn.active { border-color: var(--clr-orange); background: rgba(224,123,32,.06); color: var(--clr-orange-dk); font-weight: 600; }
+    .link-toggle-btn:hover:not(.active) { border-color: rgba(224,123,32,.3); background: rgba(224,123,32,.03); }
+    .campaign-link-panel { background: rgba(224,123,32,.04); border: 1px solid rgba(224,123,32,.18); border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; }
+
+    /* ── Image upload ── */
+    .img-upload-zone { border: 2px dashed var(--clr-border); border-radius: var(--radius); padding: 18px; text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+    .img-upload-zone:hover { border-color: var(--clr-orange); background: rgba(224,123,32,.03); }
+    .img-upload-zone svg { width: 24px; height: 24px; stroke: var(--clr-gray); fill: none; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; margin-bottom: 6px; }
+    .img-upload-zone p { font-size: .78rem; color: var(--clr-text-sub); }
+    .img-upload-zone input[type="file"] { display: none; }
+    .img-preview-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .img-thumb { width: 56px; height: 56px; border-radius: 6px; object-fit: cover; border: 1px solid var(--clr-border); }
+
+    /* ── View modal ── */
+    .view-hero { display: flex; align-items: center; gap: 16px; padding: 20px 24px; background: linear-gradient(135deg,rgba(224,123,32,.08),rgba(224,123,32,.02)); border-bottom: 1px solid var(--clr-border); margin: -22px -24px 20px; }
+    .view-hero-icon { width: 52px; height: 52px; border-radius: 12px; background: rgba(224,123,32,.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .view-hero-icon svg { width: 24px; height: 24px; stroke: var(--clr-orange); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .view-hero-name { font-family: 'Times New Roman', Times, serif; font-size: 1.2rem; font-weight: 700; color: var(--clr-text); line-height: 1.2; }
+    .view-hero-meta { font-size: .75rem; color: var(--clr-text-sub); margin-top: 3px; }
+    .view-hero-budget { margin-left: auto; text-align: right; }
+    .view-hero-budget-val { font-size: 1.35rem; font-weight: 700; color: var(--clr-orange-dk); }
+    .view-hero-budget-lbl { font-size: .68rem; color: var(--clr-text-sub); text-transform: uppercase; letter-spacing: .08em; }
+    .view-stat-row { display: flex; gap: 12px; margin-bottom: 14px; }
+    .view-stat { flex: 1; background: #fff; border: 1px solid var(--clr-border); border-radius: 8px; padding: 12px 14px; text-align: center; }
+    .view-stat-val { font-size: 1.1rem; font-weight: 700; color: var(--clr-text); }
+    .view-stat-lbl { font-size: .67rem; color: var(--clr-text-sub); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+    .view-sub-card { background: #faf9f7; border: 1px solid var(--clr-border); border-radius: 9px; padding: 14px 16px; margin-bottom: 10px; }
+    .view-sub-card-title { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-orange); margin-bottom: 10px; }
+    .view-kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+    .view-kv-label { font-size: .67rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-text-sub); margin-bottom: 2px; }
+    .view-kv-val { font-size: .88rem; color: var(--clr-text); font-weight: 500; }
+    .view-kv-val.accent { color: var(--clr-orange-dk); font-weight: 700; }
+    .view-kv-val.date-val { font-weight: 600; color: var(--clr-orange-dk); }
+    .view-img-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .view-img-thumb { width: 80px; height: 80px; object-fit: cover; border-radius: 7px; border: 1.5px solid var(--clr-border); cursor: zoom-in; transition: transform .15s, border-color .15s; }
+    .view-img-thumb:hover { transform: scale(1.06); border-color: var(--clr-orange); }
+    .view-img-logo-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; }
+    .view-img-logo-thumb { width: 80px; height: 80px; object-fit: contain; border-radius: 7px; border: 1.5px solid rgba(224,123,32,.3); background: #fff; cursor: zoom-in; transition: transform .15s, border-color .15s; padding: 4px; }
+    .view-img-logo-thumb:hover { transform: scale(1.06); border-color: var(--clr-orange); }
+    .view-img-section-label { font-size: .67rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-text-sub); margin: 10px 0 6px; }
+    .view-campaign-link { display: inline-flex; align-items: center; gap: 6px; background: rgba(224,123,32,.1); color: var(--clr-orange-dk); border-radius: 20px; padding: 4px 12px; font-size: .78rem; font-weight: 600; }
+
+    /* ── Lightbox ── */
+    .lightbox { position: fixed; inset: 0; background: rgba(0,0,0,.85); z-index: 99999; display: flex; align-items: center; justify-content: center; cursor: zoom-out; }
+    .lightbox img { max-width: 90vw; max-height: 88vh; border-radius: 8px; }
+    .lightbox-close { position: fixed; top: 18px; right: 24px; width: 36px; height: 36px; background: rgba(255,255,255,.15); border: none; border-radius: 50%; color: #fff; font-size: 1.2rem; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .lightbox-close:hover { background: rgba(255,255,255,.3); }
+
+    .swal2-popup { font-family: 'Times New Roman', Times, serif !important; background: #ffffff !important; color: #1e1c1a !important; border: 1px solid #e0ddd8 !important; border-radius: 10px !important; }
+    .swal2-title { color: #1e1c1a !important; font-family: 'Times New Roman', Times, serif !important; font-size: 1.5rem !important; }
+    .swal2-html-container { color: #7a7570 !important; font-family: 'Times New Roman', Times, serif !important; }
+    .swal2-confirm { background: var(--clr-orange) !important; font-family: 'Times New Roman', Times, serif !important; border-radius: 6px !important; }
+    .swal2-cancel { background: #e0ddd8 !important; color: #1e1c1a !important; font-family: 'Times New Roman', Times, serif !important; border-radius: 6px !important; }
+    .swal2-icon.swal2-question { border-color: var(--clr-orange) !important; color: var(--clr-orange) !important; }
+
+    @media (max-width: 900px) { .page-body { padding: 10px 16px; } }
+    @media (max-width: 640px) {
+      .page-body { padding: 8px 10px; }
+      .page-header { flex-wrap: wrap; gap: 10px; }
+      .btn-create .btn-label { display: none; }
+      .btn-create { padding: 10px 14px; }
+      .kpi-grid { grid-template-columns: repeat(2,1fr); }
+      .kpi-value { font-size: 1.35rem; }
+      .search-wrap { flex: 1 1 0; min-width: 0; }
+      .modal { width: calc(100vw - 16px) !important; }
+      .form-row { grid-template-columns: 1fr; }
+      .link-toggle-wrap { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<main class="page-body">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="page-title">
+        <h1>Events</h1>
+        <p>Manage all standalone and campaign-linked events</p>
+      </div>
+    </div>
+    <button class="btn-create" id="btnCreate">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span class="btn-label">Create an Event</span>
+    </button>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon orange">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-label">Total Events</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon green">
+        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiLinked">0</div>
+        <div class="kpi-label">Campaign-Linked</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon blue">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiIndependent">0</div>
+        <div class="kpi-label">Independent</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon purple">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiBudget">0</div>
+        <div class="kpi-label">Total Budget</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon green">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiLeads">0</div>
+        <div class="kpi-label">Total Leads</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-row">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search events…">
+    </div>
+    <span class="search-results-hint" id="searchHint"></span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <div class="th-inner">
+              Event Name
+              <button class="th-icon-btn" id="sortNameBtn" title="Sort by Name">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterNameBtn" title="Filter by Name">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Campaign
+              <button class="th-icon-btn" id="filterCampaignBtn" title="Filter by Campaign">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Venue
+              <button class="th-icon-btn" id="sortVenueBtn" title="Sort by Venue">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterVenueBtn" title="Filter by Venue">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Event Date
+              <button class="th-icon-btn" id="sortDateBtn" title="Sort by Date">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterDateBtn" title="Filter by Date">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Budget
+              <button class="th-icon-btn" id="sortBudgetBtn" title="Sort by Budget">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterBudgetBtn" title="Filter by Budget Range">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Leads
+              <button class="th-icon-btn" id="sortLeadsBtn" title="Sort by Leads">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterLeadsBtn" title="Filter by Leads Range">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Status
+              <button class="th-icon-btn" id="filterStatusBtn" title="Filter by Status">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th style="width:110px">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+  <!-- Pagination -->
+  <div class="pagination-bar" id="paginationBar">
+    <span class="pg-info" id="pgInfo"></span>
+    <div class="pg-controls">
+      <button class="pg-btn" id="pgFirst" title="First page" onclick="goPage(1)">«</button>
+      <button class="pg-btn" id="pgPrev"  title="Previous"   onclick="goPage(currentPage-1)">‹</button>
+      <div class="pg-numbers" id="pgNumbers"></div>
+      <button class="pg-btn" id="pgNext"  title="Next"       onclick="goPage(currentPage+1)">›</button>
+      <button class="pg-btn" id="pgLast"  title="Last page"  onclick="goPage(totalPages)">»</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════ FILTER: Name ═══════ -->
+<div class="filter-dropdown" id="filterNameDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head">
+    <p>Filter by Name</p>
+    <input type="text" class="filter-search" id="filterNameSearch" placeholder="Search…">
+  </div>
+  <div class="filter-list" id="filterNameList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterNameSelectAll">Select All</button>
+    <button class="filter-btn clear-all"  id="filterNameClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══════ FILTER: Venue ═══════ -->
+<div class="filter-dropdown" id="filterVenueDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head">
+    <p>Filter by Venue</p>
+    <input type="text" class="filter-search" id="filterVenueSearch" placeholder="Search…">
+  </div>
+  <div class="filter-list" id="filterVenueList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterVenueSelectAll">Select All</button>
+    <button class="filter-btn clear-all"  id="filterVenueClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══════ FILTER: Date (year-tree) ═══════ -->
+<div class="filter-dropdown" id="filterDateDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Event Date</p></div>
+  <div class="filter-list" id="filterDateList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterDateSelectAll">Select All</button>
+    <button class="filter-btn clear-all"  id="filterDateClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══════ FILTER: Budget ═══════ -->
+<div class="filter-dropdown" id="filterBudgetDropdown" onclick="event.stopPropagation()" style="width:220px">
+  <div class="filter-dd-head"><p>Filter by Budget Range</p></div>
+  <div style="padding:10px 14px 4px">
+    <div style="margin-bottom:10px">
+      <label style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);display:block;margin-bottom:5px">Min Budget</label>
+      <input type="number" id="budgetMin" class="range-dd-input" placeholder="Min" min="0" oninput="currentPage=1;renderTable()">
+    </div>
+    <div style="margin-bottom:10px">
+      <label style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);display:block;margin-bottom:5px">Max Budget</label>
+      <input type="number" id="budgetMax" class="range-dd-input" placeholder="Max" min="0" oninput="currentPage=1;renderTable()">
+    </div>
+  </div>
+  <div class="filter-actions">
+    <button class="filter-btn clear-all" id="filterBudgetClear" style="flex:1">Clear</button>
+  </div>
+</div>
+
+<!-- ═══════ FILTER: Leads ═══════ -->
+<div class="filter-dropdown" id="filterLeadsDropdown" onclick="event.stopPropagation()" style="width:220px">
+  <div class="filter-dd-head"><p>Filter by Leads Range</p></div>
+  <div style="padding:10px 14px 4px">
+    <div style="margin-bottom:10px">
+      <label style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);display:block;margin-bottom:5px">Min Leads</label>
+      <input type="number" id="leadsMin" class="range-dd-input" placeholder="Min" min="0" oninput="currentPage=1;renderTable()">
+    </div>
+    <div style="margin-bottom:10px">
+      <label style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);display:block;margin-bottom:5px">Max Leads</label>
+      <input type="number" id="leadsMax" class="range-dd-input" placeholder="Max" min="0" oninput="currentPage=1;renderTable()">
+    </div>
+  </div>
+  <div class="filter-actions">
+    <button class="filter-btn clear-all" id="filterLeadsClear" style="flex:1">Clear</button>
+  </div>
+</div>
+
+<!-- ═══════ FILTER: Campaign ═══════ -->
+<div class="filter-dropdown" id="filterCampaignDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Campaign</p></div>
+  <div class="filter-list" id="filterCampaignList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterCampaignSelectAll">Select All</button>
+    <button class="filter-btn clear-all"  id="filterCampaignClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══════ FILTER: Status ═══════ -->
+<div class="filter-dropdown" id="filterStatusDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Status</p></div>
+  <div class="filter-list" id="filterStatusList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterStatusSelectAll">Select All</button>
+    <button class="filter-btn clear-all"  id="filterStatusClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══════ MODAL: CREATE ═══════ -->
+<div class="modal-backdrop" id="createModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div>
+          <div class="modal-title">Create Event</div>
+          <div class="modal-sub">Add a standalone or campaign-linked event</div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="createModalClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Event type toggle -->
+      <label class="form-label">Event Type</label>
+      <div class="link-toggle-wrap">
+        <button type="button" class="link-toggle-btn active" id="toggleIndependent" onclick="setEventType('independent')">🎯 Independent Event</button>
+        <button type="button" class="link-toggle-btn" id="toggleLinked" onclick="setEventType('linked')">📌 Linked to Campaign</button>
+      </div>
+
+      <!-- Campaign selector (shown when linked) -->
+      <div class="campaign-link-panel" id="campaignLinkPanel" style="display:none">
+        <label class="form-label">Select Campaign</label>
+        <select class="form-select" id="c_campaignId">
+          <option value="">— choose a campaign —</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Event Name *</label>
+        <input type="text" class="form-input" id="c_name" placeholder="e.g. Cairo Property Expo 2025">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Event Place / Venue *</label>
+        <input type="text" class="form-input" id="c_place" placeholder="e.g. Cairo Exhibition Centre">
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label class="form-label">Event Date *</label>
+          <input type="date" class="form-input" id="c_date">
+        </div>
+        <div>
+          <label class="form-label">Budget</label>
+          <input type="number" class="form-input" id="c_budget" placeholder="0" min="0">
+        </div>
+      </div>
+      <!-- c_leads hidden — leads are 0 for future events, auto-generated for past -->
+      <input type="hidden" id="c_leads" value="0">
+
+      <div class="form-group">
+        <label class="form-label">Description / Notes</label>
+        <textarea class="form-textarea" id="c_description" placeholder="Describe the event goals, target audience, or any relevant context…" rows="3"></textarea>
+      </div>
+
+      <hr class="section-divider">
+      <p class="section-heading">Media</p>
+
+      <div class="form-group">
+        <label class="form-label">Logo</label>
+        <div class="img-upload-zone" onclick="document.getElementById('c_logo').click()">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <p>Click to upload logo</p>
+          <input type="file" id="c_logo" accept="image/*" onchange="previewImg(this,'c_logo_prev')">
+        </div>
+        <div class="img-preview-list" id="c_logo_prev"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Event Images</label>
+        <div class="img-upload-zone" onclick="document.getElementById('c_imgs').click()">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          <p>Click to upload images (multiple)</p>
+          <input type="file" id="c_imgs" accept="image/*" multiple onchange="previewImg(this,'c_imgs_prev')">
+        </div>
+        <div class="img-preview-list" id="c_imgs_prev"></div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="createCancel">Cancel</button>
+      <button class="btn-save" id="createSave">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MODAL: EDIT ═══════ -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <div>
+          <div class="modal-title">Edit Event</div>
+          <div class="modal-sub" id="editModalSub">Update event details</div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="editModalClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="editModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="editCancel">Cancel</button>
+      <button class="btn-save" id="editSave">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MODAL: VIEW ═══════ -->
+<div class="modal-backdrop" id="viewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <div>
+          <div class="modal-title" id="viewTitle">Event Details</div>
+          <div class="modal-sub" id="viewSub"></div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="viewModalClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="viewModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="viewClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div id="lightbox" class="lightbox" style="display:none" onclick="closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt="">
+</div>
+
+<script>
+/* ═══════════════════════════════════
+   DATA — Events
+   Seeded from campaigns.html events data
+═══════════════════════════════════ */
+const LS_KEY_EVENTS = 'prometheus_events';
+const LS_KEY_EV_ID  = 'prometheus_events_nextId';
+// Read campaigns from campaigns localStorage so linked events reflect real campaign names
+const LS_KEY_CAMPS  = 'prometheus_campaigns';
+
+// Default seed: pull events out of the default campaigns data
+const _defaultEvents = [
+  {
+    id: 1,
+    name: 'Cairo Property Expo',
+    place: 'Cairo Exhibition Centre',
+    date: '2025-07-15',
+    budget: 15000,
+    description: 'Main event for the Summer Campaign 2025 targeting young professionals in Cairo.',
+    logo: [], images: [],
+    leads: 52,
+    createdAt: 1000,
+    campaignId: 1,          // linked to Summer Campaign 2025
+    campaignName: 'Summer Campaign 2025'
+  },
+  {
+    id: 2,
+    name: 'Annual Broker Gala',
+    place: 'Four Seasons Nile Plaza',
+    date: '2025-09-20',
+    budget: 22000,
+    description: 'Independent networking gala for top brokers and real estate professionals.',
+    logo: [], images: [],
+    leads: 78,
+    createdAt: 2000,
+    campaignId: null,        // independent
+    campaignName: null
+  },
+  {
+    id: 3,
+    name: 'New Cairo Roadshow',
+    place: 'Madinaty Open Air Mall',
+    date: '2025-11-05',
+    budget: 8500,
+    description: 'Outdoor roadshow showcasing latest projects in the New Cairo district.',
+    logo: [], images: [],
+    leads: 34,
+    createdAt: 3000,
+    campaignId: null,
+    campaignName: null
+  }
+];
+
+const EV_DATA_VERSION = 'v3';
+function loadEvents() {
+  try {
+    if (localStorage.getItem(LS_KEY_EVENTS + '_ver') !== EV_DATA_VERSION) {
+      localStorage.setItem(LS_KEY_EVENTS, JSON.stringify(_defaultEvents));
+      localStorage.setItem(LS_KEY_EVENTS + '_ver', EV_DATA_VERSION);
+    }
+    const raw = localStorage.getItem(LS_KEY_EVENTS);
+    if (raw) return JSON.parse(raw);
+    localStorage.setItem(LS_KEY_EVENTS, JSON.stringify(_defaultEvents));
+    return _defaultEvents.map(e => ({...e}));
+  } catch(e) { return _defaultEvents.map(e => ({...e})); }
+}
+function saveEvents() {
+  try { localStorage.setItem(LS_KEY_EVENTS, JSON.stringify(events)); localStorage.setItem(LS_KEY_EV_ID, String(nextId)); } catch(e) {}
+}
+function loadCampaigns() {
+  try {
+    const raw = localStorage.getItem(LS_KEY_CAMPS);
+    return raw ? JSON.parse(raw) : [
+      { id: 1, name: 'Summer Campaign 2025' },
+      { id: 2, name: 'TV Winter Promo' }
+    ];
+  } catch(e) { return []; }
+}
+
+let events    = loadEvents();
+let campaigns = loadCampaigns();
+let nextId    = (() => { try { return parseInt(localStorage.getItem(LS_KEY_EV_ID)||'4'); } catch(e) { return 4; } })();
+
+
+
+// UI state
+let sortField   = null;
+let sortAscMap  = {};
+let searchQuery = '';
+let editingIndex = null;
+let eventType   = 'independent'; // 'independent' | 'linked'
+const _storedImages = {};
+const PAGE_SIZE = 25;
+let currentPage = 1, totalPages = 1;
+
+// Filter sets
+let activeNameFilters     = new Set();
+let activeVenueFilters    = new Set();
+let activeDateFilters     = new Set(); // YYYY-MM strings
+let activeCampaignFilters = new Set();
+let activeStatusFilters   = new Set();
+
+// Filter open flags
+let filterNameOpen = false, filterVenueOpen = false, filterDateOpen = false,
+    filterBudgetOpen = false, filterLeadsOpen = false, filterCampaignOpen = false, filterStatusOpen = false;
+
+// Date-tree open state
+const _dateTreeOpen = new Set();
+
+/* ═══════════════════════════════════
+   HELPERS
+═══════════════════════════════════ */
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtBudget(n) { return n ? Number(n).toLocaleString('en-US') : '—'; }
+function fmtDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${mNames[parseInt(m)-1]} ${parseInt(day)}, ${y}`;
+}
+function getStatus(ev) {
+  const today = new Date().toISOString().slice(0,10);
+  if (!ev.date) return 'upcoming';
+  if (ev.date < today) return 'past';
+  if (ev.date === today) return 'today';
+  return 'upcoming';
+}
+const STATUS_LABELS = { upcoming:'Upcoming', past:'Past', today:'Today' };
+const STATUS_COLORS = { upcoming:'#2980b9', past:'#7a7570', today:'#27ae60' };
+
+/* ═══════════════════════════════════
+   CAMPAIGN SELECTOR helpers
+═══════════════════════════════════ */
+function populateCampaignSelect(selectId, selectedId) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  sel.innerHTML = '<option value="">— choose a campaign —</option>' +
+    campaigns.map(c => `<option value="${c.id}" ${selectedId==c.id?'selected':''}>${escHtml(c.name)}</option>`).join('');
+}
+
+/* ═══════════════════════════════════
+   RENDER TABLE
+═══════════════════════════════════ */
+function getDisplayList() {
+  let list = events.map((ev, i) => ({ ev, origIndex: i }));
+
+  if (activeNameFilters.size)     list = list.filter(d => activeNameFilters.has(d.ev.name));
+  if (activeVenueFilters.size)    list = list.filter(d => activeVenueFilters.has(d.ev.place||''));
+  if (activeDateFilters.size)     list = list.filter(d => activeDateFilters.has((d.ev.date||'').slice(0,7)));
+  if (activeCampaignFilters.size) list = list.filter(d => activeCampaignFilters.has(d.ev.campaignName || 'Independent'));
+  if (activeStatusFilters.size)   list = list.filter(d => activeStatusFilters.has(getStatus(d.ev)));
+
+  const bMin = Number(document.getElementById('budgetMin')?.value || 0);
+  const bMax = Number(document.getElementById('budgetMax')?.value || 0);
+  if (bMin > 0) list = list.filter(d => Number(d.ev.budget||0) >= bMin);
+  if (bMax > 0) list = list.filter(d => Number(d.ev.budget||0) <= bMax);
+
+  const lMin = Number(document.getElementById('leadsMin')?.value || 0);
+  const lMax = Number(document.getElementById('leadsMax')?.value || 0);
+  if (lMin > 0) list = list.filter(d => Number(d.ev.leads||0) >= lMin);
+  if (lMax > 0) list = list.filter(d => Number(d.ev.leads||0) <= lMax);
+
+  if (searchQuery.trim()) {
+    const q = searchQuery.trim().toLowerCase();
+    list = list.filter(d =>
+      (d.ev.name||'').toLowerCase().includes(q) ||
+      (d.ev.place||'').toLowerCase().includes(q) ||
+      (d.ev.campaignName||'').toLowerCase().includes(q)
+    );
+  }
+
+  if (sortField && sortAscMap[sortField] != null) {
+    const asc = sortAscMap[sortField];
+    list.sort((a, b) => {
+      if (sortField === 'budget') return asc ? Number(a.ev.budget||0) - Number(b.ev.budget||0) : Number(b.ev.budget||0) - Number(a.ev.budget||0);
+      if (sortField === 'leads')  return asc ? Number(a.ev.leads||0)  - Number(b.ev.leads||0)  : Number(b.ev.leads||0)  - Number(a.ev.leads||0);
+      const va = String(a.ev[sortField]||''), vb = String(b.ev[sortField]||'');
+      return asc ? va.localeCompare(vb) : vb.localeCompare(va);
+    });
+  } else {
+    // Default: preserve insertion order — newest events always appear at the bottom
+    list.sort((a, b) => a.origIndex - b.origIndex);
+  }
+  return list;
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  const list  = getDisplayList();
+
+  // KPIs
+  document.getElementById('kpiTotal').textContent       = events.length;
+  document.getElementById('kpiLinked').textContent      = events.filter(e => e.campaignId).length;
+  document.getElementById('kpiIndependent').textContent = events.filter(e => !e.campaignId).length;
+  document.getElementById('kpiBudget').textContent      = events.reduce((s,e) => s + Number(e.budget||0), 0).toLocaleString('en-US');
+  document.getElementById('kpiLeads').textContent       = events.reduce((s,e) => s + Number(e.leads||0), 0).toLocaleString('en-US');
+
+  const isFiltered = searchQuery.trim() || activeNameFilters.size || activeVenueFilters.size || activeDateFilters.size || activeCampaignFilters.size || activeStatusFilters.size;
+  document.getElementById('searchHint').textContent = isFiltered
+    ? `${list.length} result${list.length !== 1 ? 's' : ''} found`
+    : `${events.length} event${events.length !== 1 ? 's' : ''}`;
+
+  renderPagination(list.length);
+  const pageList = list.slice((currentPage-1)*PAGE_SIZE, currentPage*PAGE_SIZE);
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr class="no-results-row"><td colspan="8"><div class="no-results-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>No events found</span></div></td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = pageList.map(({ ev, origIndex }) => {
+    const status = getStatus(ev);
+    const campCell = ev.campaignName
+      ? `<span class="campaign-badge"> ${escHtml(ev.campaignName)}</span>`
+      : `<span class="independent-badge"> Independent</span>`;
+    return `<tr>
+      <td><span class="event-name-text">${escHtml(ev.name)}</span></td>
+      <td>${campCell}</td>
+      <td style="color:var(--clr-text-sub)">${escHtml(ev.place||'—')}</td>
+      <td style="font-size:.84rem">${fmtDate(ev.date)}</td>
+      <td><span class="budget-val">${fmtBudget(ev.budget)}</span></td>
+      <td style="font-weight:600;color:#27ae60">${Number(ev.leads||0).toLocaleString('en-US')}</td>
+      <td><span class="status-badge" style="background:${STATUS_COLORS[status]}1a;color:${STATUS_COLORS[status]}">${STATUS_LABELS[status]}</span></td>
+      <td>
+        <div class="action-btns">
+          <button class="action-btn view"   title="View"   onclick="openView(${origIndex})"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="action-btn edit"   title="Edit"   onclick="openEdit(${origIndex})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="action-btn delete" title="Delete" onclick="deleteEvent(${origIndex})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function goPage(p){
+  if(p<1||p>totalPages) return;
+  currentPage=p;
+  renderTable();
+}
+function renderPagination(total){
+  totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+  if(currentPage>totalPages) currentPage=totalPages;
+  const bar=document.getElementById('paginationBar');
+  bar.style.display=totalPages<=1?'none':'flex';
+  const start=(currentPage-1)*PAGE_SIZE+1;
+  const end=Math.min(currentPage*PAGE_SIZE,total);
+  document.getElementById('pgInfo').textContent='Showing '+start+'–'+end+' of '+total+' events';
+  document.getElementById('pgFirst').disabled=currentPage===1;
+  document.getElementById('pgPrev').disabled=currentPage===1;
+  document.getElementById('pgNext').disabled=currentPage===totalPages;
+  document.getElementById('pgLast').disabled=currentPage===totalPages;
+  const nums=document.getElementById('pgNumbers');
+  nums.innerHTML='';
+  let s=Math.max(1,currentPage-2), e=Math.min(totalPages,s+4);
+  s=Math.max(1,e-4);
+  if(s>1){ addPgNum(nums,1); if(s>2) nums.insertAdjacentHTML('beforeend','<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); }
+  for(let i=s;i<=e;i++) addPgNum(nums,i);
+  if(e<totalPages){ if(e<totalPages-1) nums.insertAdjacentHTML('beforeend','<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); addPgNum(nums,totalPages); }
+}
+function addPgNum(container,n){
+  const b=document.createElement('button');
+  b.className='pg-btn'+(n===currentPage?' active':'');
+  b.textContent=n;
+  b.onclick=()=>goPage(n);
+  container.appendChild(b);
+}
+
+/* ═══════════════════════════════════
+   SEARCH
+═══════════════════════════════════ */
+document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value; currentPage = 1; renderTable(); });
+
+/* ═══════════════════════════════════
+   SORT
+═══════════════════════════════════ */
+const SORT_BTNS = { sortNameBtn:'name', sortVenueBtn:'place', sortDateBtn:'date', sortBudgetBtn:'budget', sortLeadsBtn:'leads' };
+function applySortBtn(field, btnId) {
+  const prev = sortAscMap[field];
+  if (prev == null) sortAscMap[field] = true;
+  else if (prev === true) sortAscMap[field] = false;
+  else { delete sortAscMap[field]; }
+  sortField = sortAscMap[field] != null ? field : null;
+  Object.keys(SORT_BTNS).forEach(id => {
+    const b = document.getElementById(id); if (!b) return;
+    b.classList.remove('active-sort');
+    b.querySelector('svg').innerHTML = '<path d="M3 6h18M7 12h10M11 18h2"/>';
+  });
+  if (sortField) {
+    const b = document.getElementById(btnId);
+    if (b) { b.classList.add('active-sort'); b.querySelector('svg').innerHTML = sortAscMap[field] ? '<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 4 20 7 17 10" style="stroke-width:1.8"/>' : '<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 14 20 17 17 20" style="stroke-width:1.8"/>'; }
+  }
+  currentPage = 1;
+  renderTable();
+}
+Object.entries(SORT_BTNS).forEach(([btnId, field]) => document.getElementById(btnId)?.addEventListener('click', () => applySortBtn(field, btnId)));
+
+/* ═══════════════════════════════════
+   FILTER UTILITIES
+═══════════════════════════════════ */
+const ALL_FILTER_DDS = ['filterNameDropdown','filterVenueDropdown','filterDateDropdown','filterBudgetDropdown','filterLeadsDropdown','filterCampaignDropdown','filterStatusDropdown'];
+
+function closeAllFilters() {
+  filterNameOpen = filterVenueOpen = filterDateOpen = filterBudgetOpen = filterLeadsOpen = filterCampaignOpen = filterStatusOpen = false;
+  ALL_FILTER_DDS.forEach(id => document.getElementById(id)?.classList.remove('open'));
+}
+function positionDropdown(ddId, btnId) {
+  const dd = document.getElementById(ddId), btn = document.getElementById(btnId);
+  dd.classList.add('open');
+  const r = btn.getBoundingClientRect();
+  dd.style.top  = (r.bottom + 4) + 'px';
+  dd.style.left = Math.min(r.left, window.innerWidth - (parseInt(dd.style.width)||248)) + 'px';
+}
+
+/* Name filter */
+function renderNameFilterList(q='') {
+  const ql = q.toLowerCase();
+  document.getElementById('filterNameList').innerHTML = events
+    .map(e => e.name).filter(n => n.toLowerCase().includes(ql))
+    .map(name => `<label class="filter-item"><input type="checkbox" value="${escHtml(name)}" ${activeNameFilters.has(name)?'checked':''} onchange="toggleFilter(activeNameFilters,'${escHtml(name)}',this.checked)"><span style="font-size:.83rem;color:var(--clr-text)">${escHtml(name)}</span></label>`).join('');
+}
+document.getElementById('filterNameBtn').addEventListener('click', e => { e.stopPropagation(); const c=filterNameOpen; closeAllFilters(); if(c)return; filterNameOpen=true; positionDropdown('filterNameDropdown','filterNameBtn'); renderNameFilterList(); document.getElementById('filterNameSearch').focus(); });
+document.getElementById('filterNameSearch').addEventListener('input', e => renderNameFilterList(e.target.value));
+
+/* Venue filter */
+function renderVenueFilterList(q='') {
+  const ql = q.toLowerCase();
+  const venues = [...new Set(events.map(e=>e.place||'').filter(Boolean))].sort();
+  document.getElementById('filterVenueList').innerHTML = venues
+    .filter(v => v.toLowerCase().includes(ql))
+    .map(v => `<label class="filter-item"><input type="checkbox" value="${escHtml(v)}" ${activeVenueFilters.has(v)?'checked':''} onchange="toggleFilter(activeVenueFilters,'${escHtml(v)}',this.checked)"><span style="font-size:.83rem;color:var(--clr-text)">${escHtml(v)}</span></label>`).join('');
+}
+document.getElementById('filterVenueBtn').addEventListener('click', e => { e.stopPropagation(); const c=filterVenueOpen; closeAllFilters(); if(c)return; filterVenueOpen=true; positionDropdown('filterVenueDropdown','filterVenueBtn'); renderVenueFilterList(); document.getElementById('filterVenueSearch').focus(); });
+document.getElementById('filterVenueSearch').addEventListener('input', e => renderVenueFilterList(e.target.value));
+
+/* Date filter — year-tree */
+const _MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function buildDateTree() {
+  const map = {};
+  events.forEach(ev => {
+    const d = ev.date || ''; if (!d) return;
+    const year = d.slice(0,4), month = d.slice(0,7);
+    if (!map[year]) map[year] = new Set();
+    map[year].add(month);
+  });
+  return map;
+}
+function renderDateFilter() {
+  const container = document.getElementById('filterDateList');
+  const tree = buildDateTree();
+  container.innerHTML = '';
+  Object.keys(tree).sort().reverse().forEach(year => {
+    const months = [...tree[year]].sort();
+    const allChecked  = months.every(m => activeDateFilters.has(m));
+    const someChecked = months.some(m  => activeDateFilters.has(m));
+    const isOpen = _dateTreeOpen.has(year);
+
+    const wrapper  = document.createElement('div');
+    const yearRow  = document.createElement('div');
+    yearRow.className = 'date-tree-year';
+
+    const lbl = document.createElement('label');
+    lbl.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;flex:1';
+    lbl.onclick = e => e.stopPropagation();
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.style.accentColor = 'var(--clr-orange)';
+    cb.checked = allChecked; cb.indeterminate = !allChecked && someChecked;
+    cb.onchange = () => { months.forEach(m => { if(cb.checked) activeDateFilters.add(m); else activeDateFilters.delete(m); }); renderDateFilter(); currentPage=1; renderTable(); };
+    const yearSpan = document.createElement('span'); yearSpan.textContent = year;
+    lbl.appendChild(cb); lbl.appendChild(yearSpan);
+
+    const chevron = document.createElement('span');
+    chevron.className = 'date-tree-chevron' + (isOpen?' open':'');
+    chevron.innerHTML = '&#9658;';
+
+    yearRow.appendChild(lbl); yearRow.appendChild(chevron);
+    yearRow.onclick = () => {
+      if (_dateTreeOpen.has(year)) _dateTreeOpen.delete(year); else _dateTreeOpen.add(year);
+      monthsDiv.classList.toggle('open', _dateTreeOpen.has(year));
+      chevron.classList.toggle('open', _dateTreeOpen.has(year));
+    };
+
+    const monthsDiv = document.createElement('div');
+    monthsDiv.className = 'date-tree-months' + (isOpen?' open':'');
+    months.forEach(ym => {
+      const mIdx  = parseInt(ym.slice(5)) - 1;
+      const mName = _MONTH_NAMES[mIdx] || ym;
+      const mLabel = document.createElement('label');
+      mLabel.className = 'filter-item';
+      const mCb = document.createElement('input');
+      mCb.type = 'checkbox'; mCb.style.accentColor = 'var(--clr-orange)';
+      mCb.checked = activeDateFilters.has(ym);
+      mCb.onchange = () => {
+        if (mCb.checked) activeDateFilters.add(ym); else activeDateFilters.delete(ym);
+        cb.checked = months.every(m => activeDateFilters.has(m));
+        cb.indeterminate = !cb.checked && months.some(m => activeDateFilters.has(m));
+        currentPage=1; renderTable();
+      };
+      const mSpan = document.createElement('span');
+      mSpan.style.cssText = 'font-size:.83rem;color:var(--clr-text)';
+      mSpan.textContent = mName;
+      mLabel.appendChild(mCb); mLabel.appendChild(mSpan);
+      monthsDiv.appendChild(mLabel);
+    });
+
+    wrapper.appendChild(yearRow); wrapper.appendChild(monthsDiv);
+    container.appendChild(wrapper);
+  });
+  if (!Object.keys(tree).length) container.innerHTML = '<div style="padding:10px 14px;font-size:.82rem;color:var(--clr-text-sub)">No dates available</div>';
+}
+document.getElementById('filterDateBtn').addEventListener('click', e => { e.stopPropagation(); const c=filterDateOpen; closeAllFilters(); if(c)return; filterDateOpen=true; positionDropdown('filterDateDropdown','filterDateBtn'); renderDateFilter(); });
+
+/* Budget filter */
+document.getElementById('filterBudgetBtn').addEventListener('click', e => {
+  e.stopPropagation(); const c=filterBudgetOpen; closeAllFilters(); if(c)return; filterBudgetOpen=true;
+  positionDropdown('filterBudgetDropdown','filterBudgetBtn');
+  const vals = events.map(ev => Number(ev.budget||0)).filter(v => v > 0);
+  if (vals.length) { document.getElementById('budgetMin').placeholder = Math.min(...vals).toLocaleString('en-US'); document.getElementById('budgetMax').placeholder = Math.max(...vals).toLocaleString('en-US'); }
+});
+
+/* Leads filter */
+document.getElementById('filterLeadsBtn').addEventListener('click', e => {
+  e.stopPropagation(); const c=filterLeadsOpen; closeAllFilters(); if(c)return; filterLeadsOpen=true;
+  positionDropdown('filterLeadsDropdown','filterLeadsBtn');
+  const vals = events.map(ev => Number(ev.leads||0)).filter(v => v > 0);
+  if (vals.length) { document.getElementById('leadsMin').placeholder = Math.min(...vals).toLocaleString('en-US'); document.getElementById('leadsMax').placeholder = Math.max(...vals).toLocaleString('en-US'); }
+});
+
+/* Campaign filter */
+function renderCampaignFilterList() {
+  const vals = [...new Set(events.map(e => e.campaignName || 'Independent'))].sort();
+  document.getElementById('filterCampaignList').innerHTML = vals.map(v =>
+    `<label class="filter-item"><input type="checkbox" value="${escHtml(v)}" ${activeCampaignFilters.has(v)?'checked':''} onchange="toggleFilter(activeCampaignFilters,'${escHtml(v)}',this.checked)"><span style="font-size:.83rem;color:var(--clr-text)">${escHtml(v)}</span></label>`).join('');
+}
+document.getElementById('filterCampaignBtn').addEventListener('click', e => { e.stopPropagation(); const c=filterCampaignOpen; closeAllFilters(); if(c)return; filterCampaignOpen=true; positionDropdown('filterCampaignDropdown','filterCampaignBtn'); renderCampaignFilterList(); });
+
+/* Status filter */
+function renderStatusFilterList() {
+  const opts = [{val:'upcoming',label:'Upcoming'},{val:'today',label:'Today'},{val:'past',label:'Past'}];
+  document.getElementById('filterStatusList').innerHTML = opts.map(({val,label}) =>
+    `<label class="filter-item"><input type="checkbox" value="${val}" ${activeStatusFilters.has(val)?'checked':''} onchange="toggleFilter(activeStatusFilters,'${val}',this.checked)"><span style="font-size:.83rem;color:var(--clr-text)">${label}</span></label>`).join('');
+}
+document.getElementById('filterStatusBtn').addEventListener('click', e => { e.stopPropagation(); const c=filterStatusOpen; closeAllFilters(); if(c)return; filterStatusOpen=true; positionDropdown('filterStatusDropdown','filterStatusBtn'); renderStatusFilterList(); });
+
+function toggleFilter(set, val, checked) { if(checked) set.add(val); else set.delete(val); currentPage=1; renderTable(); }
+
+document.getElementById('filterNameSelectAll').addEventListener('click', e => { e.stopPropagation(); events.forEach(ev=>activeNameFilters.add(ev.name)); renderNameFilterList(); currentPage=1; renderTable(); });
+document.getElementById('filterNameClearAll').addEventListener('click',  e => { e.stopPropagation(); activeNameFilters.clear(); renderNameFilterList(); currentPage=1; renderTable(); });
+document.getElementById('filterVenueSelectAll').addEventListener('click', e => { e.stopPropagation(); [...new Set(events.map(e=>e.place||'').filter(Boolean))].forEach(v=>activeVenueFilters.add(v)); renderVenueFilterList(); currentPage=1; renderTable(); });
+document.getElementById('filterVenueClearAll').addEventListener('click',  e => { e.stopPropagation(); activeVenueFilters.clear(); renderVenueFilterList(); currentPage=1; renderTable(); });
+document.getElementById('filterDateSelectAll').addEventListener('click', e => { e.stopPropagation(); const t=buildDateTree(); Object.values(t).forEach(s=>s.forEach(m=>activeDateFilters.add(m))); renderDateFilter(); currentPage=1; renderTable(); });
+document.getElementById('filterDateClearAll').addEventListener('click',  e => { e.stopPropagation(); activeDateFilters.clear(); renderDateFilter(); currentPage=1; renderTable(); });
+document.getElementById('filterBudgetClear').addEventListener('click', e => { e.stopPropagation(); document.getElementById('budgetMin').value=''; document.getElementById('budgetMax').value=''; currentPage=1; renderTable(); });
+document.getElementById('filterLeadsClear').addEventListener('click', e => { e.stopPropagation(); document.getElementById('leadsMin').value=''; document.getElementById('leadsMax').value=''; currentPage=1; renderTable(); });
+document.getElementById('filterCampaignSelectAll').addEventListener('click', e => { e.stopPropagation(); [...new Set(events.map(e=>e.campaignName||'Independent'))].forEach(v=>activeCampaignFilters.add(v)); renderCampaignFilterList(); currentPage=1; renderTable(); });
+document.getElementById('filterCampaignClearAll').addEventListener('click',  e => { e.stopPropagation(); activeCampaignFilters.clear(); renderCampaignFilterList(); currentPage=1; renderTable(); });
+document.getElementById('filterStatusSelectAll').addEventListener('click', e => { e.stopPropagation(); ['upcoming','today','past'].forEach(v=>activeStatusFilters.add(v)); renderStatusFilterList(); currentPage=1; renderTable(); });
+document.getElementById('filterStatusClearAll').addEventListener('click',  e => { e.stopPropagation(); activeStatusFilters.clear(); renderStatusFilterList(); currentPage=1; renderTable(); });
+
+document.addEventListener('click', e => {
+  const els = [...ALL_FILTER_DDS, 'filterNameBtn','filterVenueBtn','filterDateBtn','filterBudgetBtn','filterLeadsBtn','filterCampaignBtn','filterStatusBtn'].map(id=>document.getElementById(id));
+  if (!els.some(el=>el?.contains(e.target))) closeAllFilters();
+});
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+function showToast(type, title, msg) {
+  const c=document.getElementById('toastContainer'), t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.innerHTML=`<div class="toast-icon">${type==='success'?'<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>':'<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'}</div><div class="toast-body"><div class="toast-title">${escHtml(title)}</div><div class="toast-msg">${escHtml(msg)}</div></div><button class="toast-dismiss" onclick="dismissToast(this.parentElement)">✕</button>`;
+  c.appendChild(t); setTimeout(()=>dismissToast(t),4500);
+}
+function dismissToast(el) { if(!el||el.classList.contains('toast-out'))return; el.classList.add('toast-out'); setTimeout(()=>el.remove(),320); }
+
+/* ═══════════════════════════════════
+   CREATE
+═══════════════════════════════════ */
+function setEventType(type) {
+  eventType = type;
+  document.getElementById('toggleIndependent').classList.toggle('active', type==='independent');
+  document.getElementById('toggleLinked').classList.toggle('active', type==='linked');
+  document.getElementById('campaignLinkPanel').style.display = type==='linked' ? '' : 'none';
+}
+
+function resetCreateForm() {
+  ['c_name','c_place','c_date','c_budget','c_description'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  ['c_logo_prev','c_imgs_prev'].forEach(id => { const el=document.getElementById(id); if(el) el.innerHTML=''; _storedImages[id]=[]; });
+  setEventType('independent');
+}
+
+function openCreate() {
+  campaigns = loadCampaigns();
+  resetCreateForm();
+  populateCampaignSelect('c_campaignId', null);
+  document.getElementById('createModal').classList.add('open');
+}
+function closeCreate() { document.getElementById('createModal').classList.remove('open'); }
+
+document.getElementById('btnCreate').addEventListener('click', openCreate);
+document.getElementById('createModalClose').addEventListener('click', closeCreate);
+document.getElementById('createCancel').addEventListener('click', closeCreate);
+document.getElementById('createModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeCreate(); });
+
+document.getElementById('createSave').addEventListener('click', () => {
+  const name  = document.getElementById('c_name').value.trim();
+  const place = document.getElementById('c_place').value.trim();
+  const date  = document.getElementById('c_date').value;
+  if (!name)  { highlight('c_name');  return; }
+  if (!place) { highlight('c_place'); return; }
+  if (!date)  { highlight('c_date');  return; }
+
+  let campaignId   = null;
+  let campaignName = null;
+  if (eventType === 'linked') {
+    const sel = document.getElementById('c_campaignId');
+    if (!sel.value) { showToast('error','Campaign Required','Please select a campaign to link this event to.'); return; }
+    campaignId   = parseInt(sel.value);
+    campaignName = sel.options[sel.selectedIndex].text;
+  }
+
+  const ev = {
+    id: nextId++, name, place, date,
+    budget:      Number(document.getElementById('c_budget').value || 0),
+    leads:       Number(document.getElementById('c_leads').value  || 0),
+    description: document.getElementById('c_description').value.trim(),
+    logo:        _storedImages['c_logo_prev'] || [],
+    images:      _storedImages['c_imgs_prev'] || [],
+    campaignId, campaignName,
+    createdAt:   Date.now()
+  };
+  events.push(ev);
+  saveEvents();
+  // Sync: if linked to a campaign, push event into campaign's events array in localStorage
+  if (campaignId) syncEventToCampaign(ev);
+  closeCreate();
+  renderTable(); renderNameFilterList();
+  showToast('success','Event Created',`"${name}" has been added.`);
+});
+
+/* ═══════════════════════════════════
+   EDIT
+═══════════════════════════════════ */
+function openEdit(index) {
+  editingIndex = index;
+  campaigns = loadCampaigns();
+  const ev = events[index];
+  document.getElementById('editModalSub').textContent = `Editing: ${ev.name}`;
+
+  const isLinked = !!ev.campaignId;
+  const campOpts = campaigns.map(c => `<option value="${c.id}" ${ev.campaignId==c.id?'selected':''}>${escHtml(c.name)}</option>`).join('');
+
+  document.getElementById('editModalBody').innerHTML = `
+    <label class="form-label">Event Type</label>
+    <div class="link-toggle-wrap" style="margin-bottom:18px">
+      <button type="button" class="link-toggle-btn ${!isLinked?'active':''}" id="ed_toggleInd" onclick="edSetType('independent')">🎯 Independent Event</button>
+      <button type="button" class="link-toggle-btn ${isLinked?'active':''}" id="ed_toggleLink" onclick="edSetType('linked')">📌 Linked to Campaign</button>
+    </div>
+    <div class="campaign-link-panel" id="ed_campaignPanel" style="display:${isLinked?'':'none'}">
+      <label class="form-label">Select Campaign</label>
+      <select class="form-select" id="ed_campaignId">
+        <option value="">— choose a campaign —</option>
+        ${campOpts}
+      </select>
+    </div>
+    <div class="form-group"><label class="form-label">Event Name *</label><input type="text" class="form-input" id="ed_name" value="${escHtml(ev.name)}"></div>
+    <div class="form-group"><label class="form-label">Event Place / Venue *</label><input type="text" class="form-input" id="ed_place" value="${escHtml(ev.place||'')}"></div>
+    <div class="form-row">
+      <div><label class="form-label">Event Date *</label><input type="date" class="form-input" id="ed_date" value="${ev.date||''}"></div>
+      <div><label class="form-label">Budget</label><input type="number" class="form-input" id="ed_budget" value="${ev.budget||0}" min="0"></div>
+    </div>
+    <div class="form-group"><label class="form-label">Leads Achieved</label><input type="number" class="form-input" id="ed_leads" value="${ev.leads||0}" min="0"></div>
+    <div class="form-group"><label class="form-label">Description / Notes</label><textarea class="form-textarea" id="ed_description" rows="3">${escHtml(ev.description||'')}</textarea></div>`;
+
+  document.getElementById('editModal').classList.add('open');
+}
+
+function edSetType(type) {
+  document.getElementById('ed_toggleInd').classList.toggle('active',  type==='independent');
+  document.getElementById('ed_toggleLink').classList.toggle('active', type==='linked');
+  document.getElementById('ed_campaignPanel').style.display = type==='linked' ? '' : 'none';
+}
+
+function closeEdit() { document.getElementById('editModal').classList.remove('open'); editingIndex=null; }
+document.getElementById('editModalClose').addEventListener('click', closeEdit);
+document.getElementById('editCancel').addEventListener('click', closeEdit);
+document.getElementById('editModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeEdit(); });
+
+document.getElementById('editSave').addEventListener('click', () => {
+  if (editingIndex === null) return;
+  const name  = document.getElementById('ed_name').value.trim();
+  const place = document.getElementById('ed_place').value.trim();
+  const date  = document.getElementById('ed_date').value;
+  if (!name)  { highlight('ed_name');  return; }
+  if (!place) { highlight('ed_place'); return; }
+  if (!date)  { highlight('ed_date');  return; }
+
+  const isLinked = document.getElementById('ed_toggleLink').classList.contains('active');
+  let campaignId = null, campaignName = null;
+  if (isLinked) {
+    const sel = document.getElementById('ed_campaignId');
+    if (!sel.value) { showToast('error','Campaign Required','Please select a campaign.'); return; }
+    campaignId   = parseInt(sel.value);
+    campaignName = sel.options[sel.selectedIndex].text;
+  }
+
+  const oldName = events[editingIndex].name;
+  const ev = events[editingIndex];
+  ev.name        = name;
+  ev.place       = place;
+  ev.date        = date;
+  ev.budget      = Number(document.getElementById('ed_budget').value || 0);
+  ev.leads       = Number(document.getElementById('ed_leads').value  || 0);
+  ev.description = document.getElementById('ed_description').value.trim();
+  ev.campaignId   = campaignId;
+  ev.campaignName = campaignName;
+
+  if (activeNameFilters.has(oldName)) { activeNameFilters.delete(oldName); activeNameFilters.add(name); }
+  saveEvents();
+  // Sync updated event to campaign if linked
+  if (campaignId) syncEventToCampaign(ev);
+  closeEdit();
+  renderTable(); renderNameFilterList();
+  showToast('success','Event Updated',`"${name}" has been updated.`);
+});
+
+/* ═══════════════════════════════════
+   VIEW
+═══════════════════════════════════ */
+function openView(index) {
+  const ev = events[index];
+  const status = getStatus(ev);
+  document.getElementById('viewTitle').textContent = ev.name;
+  document.getElementById('viewSub').textContent   = ev.place || '';
+
+  const campLine = ev.campaignName
+    ? `<span class="view-campaign-link">📌 ${escHtml(ev.campaignName)}</span>`
+    : `<span class="view-campaign-link" style="background:rgba(142,68,173,.1);color:#8e44ad">🎯 Independent Event</span>`;
+
+  let imgHtml = '';
+  if ((ev.logo||[]).length) {
+    imgHtml += `<div class="view-img-section-label">🏷️ Logo</div><div class="view-img-logo-grid">${ev.logo.map(src=>`<img src="${src}" class="view-img-logo-thumb" onclick="openLightbox('${src}')">`).join('')}</div>`;
+  }
+  if ((ev.images||[]).length) {
+    imgHtml += `<div class="view-img-section-label">🖼️ Event Images</div><div class="view-img-grid">${ev.images.map(src=>`<img src="${src}" class="view-img-thumb" onclick="openLightbox('${src}')">`).join('')}</div>`;
+  }
+
+  document.getElementById('viewModalBody').innerHTML = `
+    <div class="view-hero">
+      <div class="view-hero-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      </div>
+      <div>
+        <div class="view-hero-name">${escHtml(ev.name)}</div>
+        <div class="view-hero-meta">${escHtml(ev.place||'No venue')} · <span style="display:inline-block;padding:2px 8px;border-radius:12px;font-size:.68rem;font-weight:600;background:${STATUS_COLORS[status]}1a;color:${STATUS_COLORS[status]}">${STATUS_LABELS[status]}</span></div>
+      </div>
+      ${ev.budget ? `<div class="view-hero-budget"><div class="view-hero-budget-val">${fmtBudget(ev.budget)}</div><div class="view-hero-budget-lbl">Budget</div></div>` : ''}
+    </div>
+    <div class="view-stat-row">
+      <div class="view-stat"><div class="view-stat-val" style="color:var(--clr-orange-dk)">${fmtDate(ev.date)}</div><div class="view-stat-lbl">Event Date</div></div>
+      <div class="view-stat"><div class="view-stat-val" style="font-size:.9rem">${campLine}</div><div class="view-stat-lbl">Campaign Link</div></div>
+    </div>
+    ${ev.description ? `<div class="view-sub-card"><div class="view-sub-card-title">Description</div><div style="font-size:.88rem;color:var(--clr-text);line-height:1.6">${escHtml(ev.description)}</div></div>` : ''}
+    ${imgHtml ? `<div class="view-sub-card"><div class="view-sub-card-title">Media</div>${imgHtml}</div>` : ''}`;
+
+  document.getElementById('viewModal').classList.add('open');
+}
+function closeView() { document.getElementById('viewModal').classList.remove('open'); }
+document.getElementById('viewModalClose').addEventListener('click', closeView);
+document.getElementById('viewClose').addEventListener('click', closeView);
+document.getElementById('viewModal').addEventListener('click', e => { if(e.target===e.currentTarget) closeView(); });
+
+/* ═══════════════════════════════════
+   DELETE
+═══════════════════════════════════ */
+function deleteEvent(index) {
+  const ev = events[index];
+  const name = ev.name;
+  Swal.fire({
+    title:'Delete Event?',
+    html:`Are you sure you want to delete <strong>${escHtml(name)}</strong>?<br>This action cannot be undone.`,
+    icon:'question', showCancelButton:true, confirmButtonText:'Yes, delete', cancelButtonText:'Cancel', reverseButtons:true, focusCancel:true
+  }).then(r => {
+    if (r.isConfirmed) {
+      activeNameFilters.delete(name);
+      events.splice(index, 1);
+      saveEvents();
+      // Also remove from campaigns LS: clear c.events if it was embedded, nothing else needed
+      // since getLinkedEventsFromLS reads prometheus_events directly (already updated above)
+      try {
+        const campRaw = localStorage.getItem(LS_KEY_CAMPS);
+        if (campRaw && ev.campaignId) {
+          const camps = JSON.parse(campRaw);
+          const camp = camps.find(c => c.id == ev.campaignId);
+          if (camp && camp.events) {
+            // Clear the embedded c.events so campaigns page doesn't show stale data
+            const isSame = (camp.events.date === ev.date && (camp.events.place||'') === (ev.place||''));
+            if (isSame) { delete camp.events; camp.campaignTypes = (camp.campaignTypes||[]).filter(t => t !== 'events'); }
+            localStorage.setItem(LS_KEY_CAMPS, JSON.stringify(camps));
+          }
+        }
+      } catch(e) {}
+      renderTable(); renderNameFilterList();
+      showToast('success','Event Deleted',`"${name}" has been removed.`);
+    }
+  });
+}
+
+/* ═══════════════════════════════════
+   IMAGE PREVIEW
+═══════════════════════════════════ */
+function previewImg(input, previewId) {
+  const container = document.getElementById(previewId);
+  container.innerHTML = ''; _storedImages[previewId] = [];
+  Array.from(input.files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = document.createElement('img');
+      img.className = 'img-thumb'; img.src = ev.target.result;
+      container.appendChild(img); _storedImages[previewId].push(ev.target.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ═══════════════════════════════════
+   LIGHTBOX
+═══════════════════════════════════ */
+function openLightbox(src) { document.getElementById('lightboxImg').src=src; document.getElementById('lightbox').style.display='flex'; }
+function closeLightbox()   { document.getElementById('lightbox').style.display='none'; }
+document.addEventListener('keydown', e => { if(e.key==='Escape') { closeLightbox(); closeAllFilters(); } });
+
+/* ═══════════════════════════════════
+   HIGHLIGHT
+═══════════════════════════════════ */
+function highlight(id) { const el=document.getElementById(id); if(!el)return; el.classList.add('error'); el.focus(); setTimeout(()=>el.classList.remove('error'),1500); }
+
+/* ═══════════════════════════════════
+   SYNC: Push event into campaign's events data in localStorage
+   so campaigns page shows it too
+═══════════════════════════════════ */
+function syncEventToCampaign(ev) {
+  try {
+    const raw = localStorage.getItem(LS_KEY_CAMPS);
+    if (!raw) return;
+    const camps = JSON.parse(raw);
+    const camp = camps.find(c => c.id == ev.campaignId);
+    if (!camp) return;
+    // NOTE: do NOT add 'events' to campaignTypes here — the campaign may be TV/street/social only.
+    // The campaigns page reads linked events directly from prometheus_events LS via getLinkedEventsFromLS.
+    localStorage.setItem(LS_KEY_CAMPS, JSON.stringify(camps));
+  } catch(e) {}
+}
+
+/* Also pull any campaign-embedded events into the events list on init
+   so creating an event inside a campaign auto-appears here */
+function syncCampaignEventsToEventsList() {
+  try {
+    const raw = localStorage.getItem(LS_KEY_CAMPS);
+    if (!raw) return;
+    const camps = JSON.parse(raw);
+    let changed = false;
+    camps.forEach(camp => {
+      // Old-style: campaign has a single c.events object (created via campaigns page)
+      if (camp.campaignTypes && camp.campaignTypes.includes('events') && camp.events && camp.events.date) {
+        const alreadyExists = events.some(e => e.campaignId === camp.id && e.date === camp.events.date && e.place === (camp.events.place||''));
+        if (!alreadyExists) {
+          const newEv = {
+            id: nextId++,
+            name: camp.events.name || camp.name + ' Event',
+            place: camp.events.place || '',
+            date: camp.events.date || '',
+            budget: camp.events.budget || 0,
+            leads: 0,
+            description: 'Event from campaign: ' + camp.name,
+            logo: camp.events.logo || [],
+            images: camp.events.images || [],
+            campaignId: camp.id,
+            campaignName: camp.name,
+            createdAt: Date.now()
+          };
+          events.push(newEv);
+          changed = true;
+        }
+      }
+      // New-style: campaign has linkedEvents array (added via events page)
+      // These are already in the events list, nothing to do.
+    });
+    if (changed) saveEvents();
+  } catch(e) {}
+}
+
+/* ═══════════════════════════════════
+   INIT
+═══════════════════════════════════ */
+syncCampaignEventsToEventsList();
+renderTable();
+</script>
+
+<script src="js/layout.js"></script>
+<script>
+  Layout.init({ activePage: 'events' });
+</script>
+</body>
+</html>

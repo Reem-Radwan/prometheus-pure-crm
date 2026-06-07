@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Brokers — Prometheus CRM</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --header-h: 64px;
+      --clr-orange: #e07b20;
+      --clr-orange-dk: #c96a12;
+      --clr-text: #1e1c1a;
+      --clr-text-sub: #7a7570;
+      --clr-surface: #ffffff;
+      --clr-bg: #f5f3f0;
+      --clr-border: #e0ddd8;
+      --clr-gray: #9a958f;
+      --clr-gray-lt: #5a554f;
+      --radius: 7px;
+      --radius-sm: 5px;
+      --shadow: 0 8px 32px rgba(0,0,0,.12);
+      --transition: .18s ease;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Times New Roman', Times, serif; background: var(--clr-bg); color: var(--clr-text); }
+
+    .page-body { margin-top: var(--header-h); padding: 16px 24px; }
+
+    /* ── Page Header ── */
+    .page-header { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; margin-bottom: 14px; }
+    .page-header-left { display: flex; align-items: center; gap: 16px; }
+    .page-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, rgba(224,123,32,.12), rgba(224,123,32,.06));
+      border: 1.5px solid rgba(224,123,32,.25);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .page-icon svg { width: 26px; height: 26px; stroke: var(--clr-orange); fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .page-title h1 { font-family: 'Times New Roman', Times, serif; font-size: 1.65rem; font-weight: 700; color: var(--clr-text); letter-spacing: .01em; line-height: 1.1; }
+    .page-title p { font-size: .8rem; color: var(--clr-text-sub); margin-top: 3px; letter-spacing: .02em; }
+    .btn-create {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--clr-orange); color: #fff; border: none;
+      padding: 10px 20px; border-radius: var(--radius);
+      font-family: 'Times New Roman', Times, serif; font-size: .85rem; font-weight: 500;
+      cursor: pointer; letter-spacing: .03em;
+      transition: background var(--transition), box-shadow var(--transition), transform var(--transition);
+      box-shadow: 0 2px 10px rgba(224,123,32,.3);
+    }
+    .btn-create:hover { background: var(--clr-orange-dk); box-shadow: 0 4px 16px rgba(224,123,32,.4); transform: translateY(-1px); }
+    .btn-create svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ── KPI Grid ── */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-card { background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 10px; padding: 12px 16px; display: flex; align-items: center; gap: 12px; transition: box-shadow var(--transition), border-color var(--transition); }
+    .kpi-card:hover { box-shadow: 0 4px 20px rgba(0,0,0,.07); border-color: rgba(224,123,32,.2); }
+    .kpi-icon { width: 42px; height: 42px; border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .kpi-icon svg { width: 20px; height: 20px; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .kpi-icon.blue { background: rgba(41,128,185,.1); }
+    .kpi-icon.blue svg { stroke: #2980b9; fill: none; }
+    .kpi-icon.green { background: rgba(39,174,96,.1); }
+    .kpi-icon.green svg { stroke: #27ae60; fill: none; }
+    .kpi-icon.orange { background: rgba(224,123,32,.1); }
+    .kpi-icon.orange svg { stroke: var(--clr-orange); fill: none; }
+    .kpi-icon.purple { background: rgba(142,68,173,.1); }
+    .kpi-icon.purple svg { stroke: #8e44ad; fill: none; }
+    .kpi-value { font-family: 'Times New Roman', Times, serif; font-size: 1.7rem; font-weight: 700; color: var(--clr-text); line-height: 1; }
+    .kpi-label { font-size: .72rem; color: var(--clr-text-sub); letter-spacing: .05em; text-transform: uppercase; margin-top: 4px; font-weight: 500; }
+
+    /* ── Search Row ── */
+    .search-row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .search-wrap { position: relative; flex: 0 0 320px; }
+    .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; stroke: var(--clr-gray); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+    .search-input { width: 100%; padding: 9px 12px 9px 36px; border: 1px solid var(--clr-border); border-radius: var(--radius); background: var(--clr-surface); font-family: 'Times New Roman', Times, serif; font-size: .84rem; color: var(--clr-text); outline: none; transition: border-color var(--transition), box-shadow var(--transition); }
+    .search-input::placeholder { color: var(--clr-gray); }
+    .search-input:focus { border-color: var(--clr-orange); box-shadow: 0 0 0 3px rgba(224,123,32,.1); }
+    .search-results-hint { font-size: .78rem; color: var(--clr-text-sub); letter-spacing: .02em; }
+
+    /* ── Table ── */
+    .table-card { background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 10px; overflow-x: auto; box-shadow: 0 2px 12px rgba(0,0,0,.04); }
+    table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    thead tr { background: #faf9f7; border-bottom: 1.5px solid var(--clr-border); }
+    thead th { padding: 9px 12px; text-align: center; font-size: .68rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--clr-text-sub); white-space: nowrap; }
+    .th-inner { display: inline-flex; align-items: center; gap: 6px; }
+    .th-icon-btn { width: 22px; height: 22px; border: none; background: none; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center; transition: background .15s, color .15s; color: var(--clr-gray); padding: 0; }
+    .th-icon-btn:hover { background: rgba(224,123,32,.1); color: var(--clr-orange); }
+    .th-icon-btn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .th-icon-btn.active-sort { color: var(--clr-orange); }
+    .th-icon-btn.active-filter { color: var(--clr-orange); background: rgba(224,123,32,.1); }
+    tbody tr { border-bottom: 1px solid var(--clr-border); transition: background var(--transition); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #faf9f7; }
+    tbody td { padding: 9px 12px; font-size: .87rem; color: var(--clr-text); white-space: nowrap; text-align: center; vertical-align: middle; }
+    thead th:first-child, tbody td:first-child { position: sticky; left: 0; z-index: 3; background: var(--clr-surface); }
+    thead th:first-child { background: #faf9f7; z-index: 4; }
+    tbody tr:hover td:first-child { background: #faf9f7; }
+
+    .broker-name-text { font-weight: 500; }
+    .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: .72rem; font-weight: 600; letter-spacing: .04em; }
+    .status-badge.active   { background: rgba(39,174,96,.1); color: #1e8449; }
+    .status-badge.expired  { background: rgba(192,57,43,.1); color: #c0392b; }
+    .status-badge.upcoming { background: rgba(224,123,32,.1); color: var(--clr-orange-dk); }
+    .commission-chip { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: .78rem; font-weight: 700; background: rgba(224,123,32,.1); color: var(--clr-orange-dk); }
+    .leads-chip { display: inline-block; font-size: .87rem; font-weight: 700; color: #27ae60; }
+
+    .action-btns { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .action-btn { width: 32px; height: 32px; border: 1px solid var(--clr-border); background: var(--clr-surface); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background var(--transition), border-color var(--transition); }
+    .action-btn svg { width: 14px; height: 14px; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .action-btn.edit svg { stroke: var(--clr-gray-lt); }
+    .action-btn.edit:hover { background: rgba(224,123,32,.08); border-color: rgba(224,123,32,.3); }
+    .action-btn.edit:hover svg { stroke: var(--clr-orange); }
+    .action-btn.view svg { stroke: var(--clr-gray-lt); }
+    .action-btn.view:hover { background: rgba(224,123,32,.08); border-color: rgba(224,123,32,.3); }
+    .action-btn.view:hover svg { stroke: var(--clr-orange); }
+    .action-btn.delete svg { stroke: var(--clr-gray-lt); }
+    .action-btn.delete:hover { background: rgba(192,57,43,.07); border-color: rgba(192,57,43,.3); }
+    .action-btn.delete:hover svg { stroke: #c0392b; }
+
+    .no-results-row td { text-align: center; padding: 40px 18px; color: var(--clr-text-sub); font-size: .85rem; }
+    .no-results-icon { display: flex; align-items: center; justify-content: center; gap: 8px; flex-direction: column; }
+    .no-results-icon svg { width: 36px; height: 36px; stroke: var(--clr-border); fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* ── Pagination ── */
+    .pagination-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px; flex-wrap: wrap; gap: 10px; }
+    .pg-info { font-size: .78rem; color: var(--clr-text-sub); }
+    .pg-controls { display: flex; align-items: center; gap: 4px; }
+    .pg-btn { min-width: 32px; height: 32px; padding: 0 6px; border: 1px solid var(--clr-border); background: var(--clr-surface); border-radius: var(--radius-sm); font-family: 'Times New Roman', Times, serif; font-size: .85rem; color: var(--clr-gray-lt); cursor: pointer; transition: all var(--transition); display: flex; align-items: center; justify-content: center; }
+    .pg-btn:hover:not(:disabled) { background: #f0ede8; border-color: #ccc; color: var(--clr-text); }
+    .pg-btn:disabled { opacity: .35; cursor: default; }
+    .pg-btn.active { background: var(--clr-orange); border-color: var(--clr-orange); color: #fff; font-weight: 600; }
+    .pg-numbers { display: flex; align-items: center; gap: 4px; }
+
+    /* ── Filter Dropdown ── */
+    .filter-dropdown { position: fixed; width: 240px; background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 8px; box-shadow: 0 8px 32px rgba(0,0,0,.14); z-index: 9999; overflow: hidden; display: none; }
+    .filter-dropdown.open { display: block; }
+    .filter-dd-head { padding: 10px 14px 8px; border-bottom: 1px solid var(--clr-border); background: #faf9f7; }
+    .filter-dd-head p { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-text-sub); margin-bottom: 8px; }
+    .filter-search { width: 100%; padding: 7px 10px; border: 1px solid var(--clr-border); border-radius: var(--radius-sm); font-family: 'Times New Roman', Times, serif; font-size: .8rem; color: var(--clr-text); outline: none; }
+    .filter-search:focus { border-color: var(--clr-orange); }
+    .filter-list { max-height: 180px; overflow-y: auto; padding: 6px 0; scrollbar-width: thin; scrollbar-color: var(--clr-border) transparent; }
+    .filter-item { display: flex; align-items: center; gap: 9px; padding: 7px 14px; cursor: pointer; transition: background .12s; }
+    .filter-item:hover { background: #f7f3ee; }
+    .filter-item input[type="checkbox"] { accent-color: var(--clr-orange); width: 14px; height: 14px; cursor: pointer; flex-shrink: 0; }
+    .filter-actions { display: flex; gap: 8px; padding: 8px 14px 10px; border-top: 1px solid var(--clr-border); }
+    .filter-btn { flex: 1; padding: 7px 0; font-family: 'Times New Roman', Times, serif; font-size: .76rem; font-weight: 500; border-radius: var(--radius-sm); cursor: pointer; letter-spacing: .03em; border: none; transition: background .15s; }
+    .filter-btn.select-all { background: var(--clr-orange); color: #fff; }
+    .filter-btn.select-all:hover { background: var(--clr-orange-dk); }
+    .filter-btn.clear-all { background: #e8e5e0; color: var(--clr-gray-lt); }
+    .filter-btn.clear-all:hover { background: #d8d4ce; }
+    .budget-dd-input { width: 100%; padding: 8px 10px; border: 1px solid var(--clr-border); border-radius: var(--radius-sm); font-family: 'Times New Roman', Times, serif; font-size: .83rem; color: var(--clr-text); background: var(--clr-bg); outline: none; transition: border-color var(--transition); }
+    .budget-dd-input:focus { border-color: var(--clr-orange); box-shadow: 0 0 0 3px rgba(224,123,32,.08); }
+    .budget-dd-input::placeholder { color: var(--clr-gray); }
+
+    /* ── Toast ── */
+    .toast-container { position: fixed; top: calc(var(--header-h) + 16px); right: 24px; display: flex; flex-direction: column; gap: 10px; z-index: 99999; pointer-events: none; }
+    .toast { display: flex; align-items: flex-start; gap: 12px; background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 9px; padding: 14px 18px; box-shadow: 0 8px 32px rgba(0,0,0,.13); min-width: 280px; max-width: 360px; pointer-events: all; animation: toastIn .3s cubic-bezier(.4,0,.2,1); position: relative; overflow: hidden; }
+    .toast::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; }
+    .toast.success::before { background: #27ae60; }
+    .toast.error::before { background: #c0392b; }
+    .toast-icon { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .toast.success .toast-icon { background: rgba(39,174,96,.1); }
+    .toast.error .toast-icon { background: rgba(192,57,43,.1); }
+    .toast-icon svg { width: 14px; height: 14px; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .toast.success .toast-icon svg { stroke: #27ae60; }
+    .toast.error .toast-icon svg { stroke: #c0392b; }
+    .toast-body { flex: 1; }
+    .toast-title { font-size: .83rem; font-weight: 600; color: var(--clr-text); line-height: 1.2; }
+    .toast-msg { font-size: .77rem; color: var(--clr-text-sub); margin-top: 3px; line-height: 1.4; }
+    .toast-dismiss { border: none; background: none; cursor: pointer; color: var(--clr-gray); padding: 0; line-height: 1; font-size: 1rem; transition: color .15s; }
+    .toast-dismiss:hover { color: var(--clr-text); }
+    .toast-out { animation: toastOut .3s cubic-bezier(.4,0,.2,1) forwards; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(32px) scale(.96); } to { opacity: 1; transform: translateX(0) scale(1); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0) scale(1); } to { opacity: 0; transform: translateX(32px) scale(.96); } }
+
+    /* ── Modal ── */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(30,28,26,.35); backdrop-filter: blur(3px); z-index: 500; display: flex; align-items: center; justify-content: center; opacity: 0; visibility: hidden; transition: opacity .22s, visibility .22s; }
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+    .modal { background: var(--clr-surface); border: 1px solid var(--clr-border); border-radius: 12px; width: 580px; max-width: calc(100vw - 32px); max-height: calc(100vh - 48px); overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,.18); transform: translateY(-16px) scale(.97); transition: transform .22s cubic-bezier(.4,0,.2,1); }
+    .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+    .modal-header { padding: 20px 24px 16px; border-bottom: 1px solid var(--clr-border); background: #faf9f7; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 2; }
+    .modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .modal-icon { width: 38px; height: 38px; background: rgba(224,123,32,.1); border-radius: 9px; display: flex; align-items: center; justify-content: center; }
+    .modal-icon svg { width: 18px; height: 18px; stroke: var(--clr-orange); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .modal-title { font-family: 'Times New Roman', Times, serif; font-size: 1.1rem; font-weight: 700; color: var(--clr-text); }
+    .modal-sub { font-size: .75rem; color: var(--clr-text-sub); margin-top: 2px; }
+    .modal-close-btn { width: 28px; height: 28px; border: none; background: none; cursor: pointer; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; transition: background var(--transition); color: var(--clr-gray); }
+    .modal-close-btn:hover { background: rgba(0,0,0,.06); color: var(--clr-text); }
+    .modal-close-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+    .modal-body { padding: 22px 24px; }
+    .modal-footer { padding: 16px 24px 20px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid var(--clr-border); background: #faf9f7; position: sticky; bottom: 0; z-index: 2; }
+
+    /* ── Form Description Banner ── */
+    .form-desc-banner { background: linear-gradient(135deg, rgba(224,123,32,.07), rgba(224,123,32,.03)); border: 1px solid rgba(224,123,32,.2); border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; display: flex; gap: 12px; align-items: flex-start; }
+    .form-desc-banner svg { width: 16px; height: 16px; stroke: var(--clr-orange); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; margin-top: 1px; }
+    .form-desc-banner p { font-size: .8rem; color: var(--clr-text-sub); line-height: 1.55; }
+
+    /* ── Form ── */
+    .form-group { margin-bottom: 18px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .form-label { display: block; font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--clr-text-sub); margin-bottom: 7px; }
+    .form-input, .form-select, .form-textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--clr-border); border-radius: var(--radius); background: var(--clr-bg); font-family: 'Times New Roman', Times, serif; font-size: .88rem; color: var(--clr-text); outline: none; transition: border-color var(--transition), box-shadow var(--transition), background var(--transition); }
+    .form-textarea { resize: vertical; min-height: 80px; }
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--clr-orange); box-shadow: 0 0 0 3px rgba(224,123,32,.1); background: var(--clr-surface); }
+    .form-input.error { border-color: #c0392b; }
+    .btn-cancel { padding: 9px 20px; border: 1px solid var(--clr-border); border-radius: var(--radius); background: var(--clr-surface); font-family: 'Times New Roman', Times, serif; font-size: .84rem; color: var(--clr-gray-lt); cursor: pointer; transition: background var(--transition), border-color var(--transition); }
+    .btn-cancel:hover { background: #f0ede8; border-color: #ccc; }
+    .btn-save { padding: 9px 22px; border: none; border-radius: var(--radius); background: var(--clr-orange); color: #fff; font-family: 'Times New Roman', Times, serif; font-size: .84rem; font-weight: 500; cursor: pointer; transition: background var(--transition), box-shadow var(--transition); box-shadow: 0 2px 8px rgba(224,123,32,.3); }
+    .btn-save:hover { background: var(--clr-orange-dk); box-shadow: 0 3px 12px rgba(224,123,32,.4); }
+    .section-heading { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--clr-text-sub); margin-bottom: 14px; }
+    .section-divider { border: none; border-top: 1px solid var(--clr-border); margin: 20px 0 18px; }
+
+    /* ── View modal ── */
+    .view-hero { display: flex; align-items: center; gap: 16px; padding: 20px 24px; background: linear-gradient(135deg, rgba(224,123,32,.08), rgba(224,123,32,.02)); border-bottom: 1px solid var(--clr-border); margin: -22px -24px 20px; }
+    .view-hero-icon { width: 52px; height: 52px; border-radius: 12px; background: rgba(224,123,32,.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .view-hero-icon svg { width: 24px; height: 24px; stroke: var(--clr-orange); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .view-hero-name { font-family: 'Times New Roman', Times, serif; font-size: 1.2rem; font-weight: 700; color: var(--clr-text); line-height: 1.2; }
+    .view-hero-meta { font-size: .75rem; color: var(--clr-text-sub); margin-top: 3px; }
+    .view-hero-commission { margin-left: auto; text-align: right; }
+    .view-hero-commission-val { font-size: 1.6rem; font-weight: 700; color: var(--clr-orange-dk); font-family: 'Times New Roman', Times, serif; }
+    .view-hero-commission-lbl { font-size: .68rem; color: var(--clr-text-sub); text-transform: uppercase; letter-spacing: .08em; }
+    .view-stat-row { display: flex; gap: 12px; margin-bottom: 14px; }
+    .view-stat { flex: 1; background: #fff; border: 1px solid var(--clr-border); border-radius: 8px; padding: 12px 14px; text-align: center; }
+    .view-stat-val { font-size: 1.1rem; font-weight: 700; color: var(--clr-text); font-family: 'Times New Roman', Times, serif; }
+    .view-stat-lbl { font-size: .67rem; color: var(--clr-text-sub); text-transform: uppercase; letter-spacing: .08em; margin-top: 2px; }
+    .view-sub-card { background: #faf9f7; border: 1px solid var(--clr-border); border-radius: 9px; padding: 14px 16px; margin-bottom: 10px; }
+    .view-sub-card-title { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-orange); margin-bottom: 10px; }
+    .view-kv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; }
+    .view-kv-label { font-size: .67rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--clr-text-sub); margin-bottom: 2px; }
+    .view-kv-val { font-size: .88rem; color: var(--clr-text); font-weight: 500; }
+    .view-kv-val.accent { color: var(--clr-orange-dk); font-weight: 700; }
+    .view-kv-val.date-val { font-weight: 600; color: var(--clr-orange-dk); }
+    .view-leads-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(39,174,96,.1); color: #27ae60; border-radius: 20px; padding: 4px 12px; font-weight: 700; font-size: .9rem; }
+
+    /* ── Date filter tree ── */
+    .date-tree-year { display: flex; align-items: center; justify-content: space-between; padding: 8px 14px; cursor: pointer; font-size: .83rem; font-weight: 600; color: var(--clr-text); transition: background .12s; user-select: none; }
+    .date-tree-year:hover { background: #f7f3ee; }
+    .date-tree-chevron { transition: transform .18s; font-size: .7rem; color: var(--clr-gray); }
+    .date-tree-chevron.open { transform: rotate(90deg); }
+    .date-tree-months { display: none; padding: 0 0 4px 18px; }
+    .date-tree-months.open { display: block; }
+
+    .swal2-popup { font-family: 'Times New Roman', Times, serif !important; background: #ffffff !important; color: #1e1c1a !important; border: 1px solid #e0ddd8 !important; border-radius: 10px !important; }
+    .swal2-title { color: #1e1c1a !important; font-family: 'Times New Roman', Times, serif !important; font-size: 1.5rem !important; }
+    .swal2-html-container { color: #7a7570 !important; font-family: 'Times New Roman', Times, serif !important; }
+    .swal2-confirm { background: var(--clr-orange) !important; font-family: 'Times New Roman', Times, serif !important; border-radius: 6px !important; }
+    .swal2-cancel { background: #e0ddd8 !important; color: #1e1c1a !important; font-family: 'Times New Roman', Times, serif !important; border-radius: 6px !important; }
+    .swal2-icon.swal2-question { border-color: var(--clr-orange) !important; color: var(--clr-orange) !important; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) { .page-body { padding: 10px 16px; } }
+    @media (max-width: 640px) {
+      .page-body { padding: 8px 10px; }
+      .page-header { flex-wrap: wrap; gap: 10px; }
+      .btn-create .btn-label { display: none; }
+      .btn-create { padding: 10px 14px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-value { font-size: 1.35rem; }
+      .search-wrap { flex: 1 1 0; min-width: 0; }
+      .page-title h1 { font-size: 1.3rem; }
+      .modal { width: calc(100vw - 16px) !important; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<main class="page-body">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div class="page-title">
+        <h1>Brokers</h1>
+        <p>Manage your broker network and partnership contracts</p>
+      </div>
+    </div>
+    <button class="btn-create" id="btnCreate">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span class="btn-label">Create a Broker</span>
+    </button>
+  </div>
+
+  <!-- KPIs -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon orange">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-label">Total Brokers</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon green">
+        <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiActive">0</div>
+        <div class="kpi-label">Active Contracts</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon purple">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiAvgCommission">0%</div>
+        <div class="kpi-label">Avg. Commission</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon green">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiTotalLeads">0</div>
+        <div class="kpi-label">Total Leads</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-row">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search brokers…">
+    </div>
+    <span class="search-results-hint" id="searchHint"></span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>
+            <div class="th-inner">
+              Name
+              <button class="th-icon-btn" id="sortNameBtn" title="Sort by Name">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterNameBtn" title="Filter by Name">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Agency
+              <button class="th-icon-btn" id="sortAgencyBtn" title="Sort by Agency">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterAgencyBtn" title="Filter by Agency">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Contract Start
+              <button class="th-icon-btn" id="sortStartBtn" title="Sort by Start">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterStartBtn" title="Filter by Start Date">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Contract End
+              <button class="th-icon-btn" id="sortEndBtn" title="Sort by End">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterEndBtn" title="Filter by End Date">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Commission
+              <button class="th-icon-btn" id="sortCommBtn" title="Sort by Commission">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterCommBtn" title="Filter by Commission Range">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Leads
+              <button class="th-icon-btn" id="sortLeadsBtn" title="Sort by Leads">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterLeadsBtn" title="Filter by Leads Range">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th>
+            <div class="th-inner">
+              Status
+              <button class="th-icon-btn" id="filterStatusBtn" title="Filter by Status">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th style="width:120px">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-bar" id="paginationBar">
+    <span class="pg-info" id="pgInfo"></span>
+    <div class="pg-controls">
+      <button class="pg-btn" id="pgFirst" title="First page" onclick="goPage(1)">«</button>
+      <button class="pg-btn" id="pgPrev"  title="Previous"   onclick="goPage(currentPage-1)">‹</button>
+      <div class="pg-numbers" id="pgNumbers"></div>
+      <button class="pg-btn" id="pgNext"  title="Next"       onclick="goPage(currentPage+1)">›</button>
+      <button class="pg-btn" id="pgLast"  title="Last page"  onclick="goPage(totalPages)">»</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════ FILTER: NAME ═══════ -->
+<div class="filter-dropdown" id="filterNameDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head">
+    <p>Filter by Name</p>
+    <input type="text" class="filter-search" id="filterNameSearch" placeholder="Search…">
+  </div>
+  <div class="filter-list" id="filterNameList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterNameSelectAll">Select All</button>
+    <button class="filter-btn clear-all" id="filterNameClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══════ FILTER: AGENCY ═══════ -->
+<div class="filter-dropdown" id="filterAgencyDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head">
+    <p>Filter by Agency</p>
+    <input type="text" class="filter-search" id="filterAgencySearch" placeholder="Search…">
+  </div>
+  <div class="filter-list" id="filterAgencyList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterAgencySelectAll">Select All</button>
+    <button class="filter-btn clear-all" id="filterAgencyClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══════ FILTER: START DATE ═══════ -->
+<div class="filter-dropdown" id="filterStartDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Start Date</p></div>
+  <div class="filter-list" id="filterStartList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterStartSelectAll">Select All</button>
+    <button class="filter-btn clear-all" id="filterStartClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══════ FILTER: END DATE ═══════ -->
+<div class="filter-dropdown" id="filterEndDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by End Date</p></div>
+  <div class="filter-list" id="filterEndList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterEndSelectAll">Select All</button>
+    <button class="filter-btn clear-all" id="filterEndClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══════ FILTER: COMMISSION ═══════ -->
+<div class="filter-dropdown" id="filterCommDropdown" onclick="event.stopPropagation()" style="width:220px">
+  <div class="filter-dd-head"><p>Filter by Commission Range</p></div>
+  <div style="padding:10px 14px 4px">
+    <div style="margin-bottom:10px">
+      <label style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);display:block;margin-bottom:5px">Min %</label>
+      <input type="number" id="commMin" class="budget-dd-input" placeholder="e.g. 0" min="0" oninput="currentPage=1;renderTable()">
+    </div>
+    <div style="margin-bottom:10px">
+      <label style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);display:block;margin-bottom:5px">Max %</label>
+      <input type="number" id="commMax" class="budget-dd-input" placeholder="e.g. 10" min="0" oninput="currentPage=1;renderTable()">
+    </div>
+  </div>
+  <div class="filter-actions">
+    <button class="filter-btn clear-all" id="filterCommClear" style="flex:1">Clear</button>
+  </div>
+</div>
+
+<!-- ═══════ FILTER: LEADS ═══════ -->
+<div class="filter-dropdown" id="filterLeadsDropdown" onclick="event.stopPropagation()" style="width:220px">
+  <div class="filter-dd-head"><p>Filter by Leads Range</p></div>
+  <div style="padding:10px 14px 4px">
+    <div style="margin-bottom:10px">
+      <label style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);display:block;margin-bottom:5px">Min Leads</label>
+      <input type="number" id="leadsMin" class="budget-dd-input" placeholder="e.g. 0" min="0" oninput="currentPage=1;renderTable()">
+    </div>
+    <div style="margin-bottom:10px">
+      <label style="font-size:.7rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);display:block;margin-bottom:5px">Max Leads</label>
+      <input type="number" id="leadsMax" class="budget-dd-input" placeholder="e.g. 500" min="0" oninput="currentPage=1;renderTable()">
+    </div>
+  </div>
+  <div class="filter-actions">
+    <button class="filter-btn clear-all" id="filterLeadsClear" style="flex:1">Clear</button>
+  </div>
+</div>
+
+<!-- ═══════ FILTER: STATUS ═══════ -->
+<div class="filter-dropdown" id="filterStatusDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Status</p></div>
+  <div class="filter-list" id="filterStatusList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterStatusSelectAll">Select All</button>
+    <button class="filter-btn clear-all" id="filterStatusClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══════ MODAL: CREATE ═══════ -->
+<div class="modal-backdrop" id="createModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div>
+          <div class="modal-title">Create Broker</div>
+          <div class="modal-sub">Add a new broker or agency to your network</div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="createModalClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+    
+      <div class="form-group">
+        <label class="form-label">Broker Name *</label>
+        <input type="text" class="form-input" id="c_name" placeholder="e.g. Ahmed Hassan Real Estate">
+      </div>
+      <div class="form-row">
+        <div>
+          <label class="form-label">Agency / Company</label>
+          <input type="text" class="form-input" id="c_agency" placeholder="Agency or independent">
+        </div>
+        <div>
+          <label class="form-label">Phone</label>
+          <input type="tel" class="form-input" id="c_phone" placeholder="+20 100 000 0000">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label class="form-label">Location / Area</label>
+          <input type="text" class="form-input" id="c_location" placeholder="e.g. New Cairo, Egypt">
+        </div>
+        <div>
+          <label class="form-label">Commission Rate (%)</label>
+          <input type="number" class="form-input" id="c_commission" placeholder="e.g. 2.5" min="0" max="100" step="0.1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div>
+          <label class="form-label">Contract Start Date</label>
+          <input type="date" class="form-input" id="c_startDate">
+        </div>
+        <div>
+          <label class="form-label">Contract End Date</label>
+          <input type="date" class="form-input" id="c_endDate">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Notes</label>
+        <textarea class="form-textarea" id="c_notes" placeholder="Any additional notes about this broker…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="createCancel">Cancel</button>
+      <button class="btn-save" id="createSave">Save Broker</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MODAL: EDIT ═══════ -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <div>
+          <div class="modal-title">Edit Broker</div>
+          <div class="modal-sub" id="editModalSub">Update broker details</div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="editModalClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="editModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="editCancel">Cancel</button>
+      <button class="btn-save" id="editSave">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════ MODAL: VIEW ═══════ -->
+<div class="modal-backdrop" id="viewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <div>
+          <div class="modal-title" id="viewTitle">Broker Details</div>
+          <div class="modal-sub" id="viewSub"></div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="viewModalClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="viewModalBody"></div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="viewClose">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════
+   DATA
+═══════════════════════════════════ */
+const LS_KEY    = 'prometheus_brokers_v2';
+const LS_KEY_ID = 'prometheus_brokers_nextId_v2';
+
+const _defaults = [
+  { id: 1, name: 'Ahmed Hassan Realty', agency: 'Hassan & Partners',  phone: '+20 100 123 4567', location: 'New Cairo',       startDate: '2025-01-01', endDate: '2025-12-31', commission: 2.5, leads: 47, notes: 'Top performing broker in New Cairo area.' },
+  { id: 2, name: 'Sara Mostafa',        agency: 'Mostafa Properties', phone: '+20 112 987 6543', location: 'Sheikh Zayed',    startDate: '2025-03-01', endDate: '2026-02-28', commission: 3,   leads: 31, notes: '' },
+  { id: 3, name: 'Cairo Realty Group',  agency: 'Cairo Realty Group', phone: '+20 100 555 1234', location: 'Downtown Cairo', startDate: '2024-07-01', endDate: '2025-06-30', commission: 2,   leads: 19, notes: 'Long-standing partner.' },
+];
+
+function loadBrokers() {
+  try {
+    const raw = localStorage.getItem(LS_KEY);
+    if (raw) return JSON.parse(raw);
+    localStorage.setItem(LS_KEY, JSON.stringify(_defaults));
+    return _defaults.map(b => ({...b}));
+  } catch(e) { return _defaults.map(b => ({...b})); }
+}
+function saveBrokers() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify(brokers));
+    localStorage.setItem(LS_KEY_ID, String(nextId));
+  } catch(e) {}
+}
+
+let brokers = loadBrokers();
+let nextId  = (() => { try { return parseInt(localStorage.getItem(LS_KEY_ID)||'4'); } catch(e){ return 4; } })();
+
+let sortField = null;
+let sortAscMap = {};
+let searchQuery = '';
+let editingIndex = null;
+const PAGE_SIZE = 10;
+let currentPage = 1;
+let totalPages = 1;
+
+// Filter states
+let activeNameFilters   = new Set();
+let activeAgencyFilters = new Set();
+let activeStartFilters  = new Set();
+let activeEndFilters    = new Set();
+let activeStatusFilters = new Set();
+
+// Filter open flags
+let filterNameOpen   = false;
+let filterAgencyOpen = false;
+let filterStartOpen  = false;
+let filterEndOpen    = false;
+let filterCommOpen   = false;
+let filterLeadsOpen  = false;
+let filterStatusOpen = false;
+
+/* ═══════════════════════════════════
+   HELPERS
+═══════════════════════════════════ */
+function escHtml(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function getStatus(b) {
+  const today = new Date().toISOString().slice(0,10);
+  if (!b.endDate)   return 'upcoming';
+  if (b.endDate < today) return 'expired';
+  if (b.startDate && b.startDate > today) return 'upcoming';
+  return 'active';
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  const [y,m,day] = d.split('-');
+  const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${mNames[parseInt(m)-1]} ${parseInt(day)}, ${y}`;
+}
+
+function fmtMonth(d) {
+  if (!d) return '—';
+  const [y,m] = d.split('-');
+  const mNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return `${mNames[parseInt(m)-1]} ${y}`;
+}
+
+/* ═══════════════════════════════════
+   RENDER TABLE
+═══════════════════════════════════ */
+function getDisplayList() {
+  let list = brokers.map((b, i) => ({ b, origIndex: i }));
+
+  if (activeNameFilters.size)   list = list.filter(d => activeNameFilters.has(d.b.name));
+  if (activeAgencyFilters.size) list = list.filter(d => activeAgencyFilters.has(d.b.agency||''));
+  if (activeStartFilters.size)  list = list.filter(d => activeStartFilters.has((d.b.startDate||'').slice(0,7)));
+  if (activeEndFilters.size)    list = list.filter(d => activeEndFilters.has((d.b.endDate||'').slice(0,7)));
+  if (activeStatusFilters.size) list = list.filter(d => activeStatusFilters.has(getStatus(d.b)));
+
+  // Commission range filter
+  const cMin = parseFloat(document.getElementById('commMin')?.value); 
+  const cMax = parseFloat(document.getElementById('commMax')?.value);
+  if (!isNaN(cMin)) list = list.filter(d => Number(d.b.commission||0) >= cMin);
+  if (!isNaN(cMax)) list = list.filter(d => Number(d.b.commission||0) <= cMax);
+
+  // Leads range filter
+  const lMin = parseFloat(document.getElementById('leadsMin')?.value);
+  const lMax = parseFloat(document.getElementById('leadsMax')?.value);
+  if (!isNaN(lMin)) list = list.filter(d => Number(d.b.leads||0) >= lMin);
+  if (!isNaN(lMax)) list = list.filter(d => Number(d.b.leads||0) <= lMax);
+
+  if (searchQuery.trim()) {
+    const q = searchQuery.trim().toLowerCase();
+    list = list.filter(d =>
+      (d.b.name||'').toLowerCase().includes(q) ||
+      (d.b.agency||'').toLowerCase().includes(q) ||
+      (d.b.location||'').toLowerCase().includes(q)
+    );
+  }
+
+  if (sortField && sortAscMap[sortField] != null) {
+    const asc = sortAscMap[sortField];
+    list.sort((a, b) => {
+      if (sortField === 'commission' || sortField === 'leads') {
+        return asc ? Number(a.b[sortField]||0) - Number(b.b[sortField]||0)
+                   : Number(b.b[sortField]||0) - Number(a.b[sortField]||0);
+      }
+      const va = String(a.b[sortField]||''), vb = String(b.b[sortField]||'');
+      return asc ? va.localeCompare(vb) : vb.localeCompare(va);
+    });
+  }
+  return list;
+}
+
+/* ── Dynamic lead counts from prometheus_leads ── */
+function getBrokerLeadCounts() {
+  try {
+    const allLeads = JSON.parse(localStorage.getItem('prometheus_leads') || '[]');
+    const counts = {};
+    allLeads.filter(l => l.source === 'broker').forEach(l => {
+      const name = (l.brokerName || '').trim();
+      if (name) counts[name] = (counts[name] || 0) + 1;
+    });
+    return counts;
+  } catch(e) { return {}; }
+}
+
+/* ═══════════════════════════════════
+   PAGINATION
+═══════════════════════════════════ */
+function goPage(p) {
+  if (p < 1 || p > totalPages) return;
+  currentPage = p;
+  renderTable();
+}
+function renderPagination(total) {
+  totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  if (currentPage > totalPages) currentPage = totalPages;
+  const bar = document.getElementById('paginationBar');
+  bar.style.display = totalPages <= 1 ? 'none' : 'flex';
+  const start = (currentPage - 1) * PAGE_SIZE + 1;
+  const end = Math.min(currentPage * PAGE_SIZE, total);
+  document.getElementById('pgInfo').textContent = 'Showing ' + start + '–' + end + ' of ' + total + ' brokers';
+  document.getElementById('pgFirst').disabled = currentPage === 1;
+  document.getElementById('pgPrev').disabled  = currentPage === 1;
+  document.getElementById('pgNext').disabled  = currentPage === totalPages;
+  document.getElementById('pgLast').disabled  = currentPage === totalPages;
+  const nums = document.getElementById('pgNumbers');
+  nums.innerHTML = '';
+  let s = Math.max(1, currentPage - 2), e = Math.min(totalPages, s + 4);
+  s = Math.max(1, e - 4);
+  if (s > 1) { addPgNum(nums, 1); if (s > 2) nums.insertAdjacentHTML('beforeend', '<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); }
+  for (let i = s; i <= e; i++) addPgNum(nums, i);
+  if (e < totalPages) { if (e < totalPages - 1) nums.insertAdjacentHTML('beforeend', '<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); addPgNum(nums, totalPages); }
+}
+function addPgNum(container, n) {
+  const b = document.createElement('button');
+  b.className = 'pg-btn' + (n === currentPage ? ' active' : '');
+  b.textContent = n;
+  b.onclick = () => goPage(n);
+  container.appendChild(b);
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  const list  = getDisplayList();
+  const hint  = document.getElementById('searchHint');
+
+  // Dynamic lead counts from prometheus_leads
+  const leadCounts = getBrokerLeadCounts();
+
+  // KPIs
+  document.getElementById('kpiTotal').textContent = brokers.length;
+  const activeCount = brokers.filter(b => getStatus(b) === 'active').length;
+  const commissions = brokers.map(b => Number(b.commission||0)).filter(c => c > 0);
+  const avgComm     = commissions.length ? (commissions.reduce((s,c)=>s+c,0)/commissions.length).toFixed(1) : '0';
+  const totalLeads  = Object.values(leadCounts).reduce((s, n) => s + n, 0);
+  document.getElementById('kpiActive').textContent       = activeCount;
+  document.getElementById('kpiAvgCommission').textContent = avgComm + '%';
+  document.getElementById('kpiTotalLeads').textContent   = totalLeads;
+
+  const isFiltered = searchQuery.trim() || activeNameFilters.size || activeAgencyFilters.size || activeStartFilters.size || activeEndFilters.size || activeStatusFilters.size;
+  hint.textContent = isFiltered
+    ? `${list.length} result${list.length !== 1 ? 's' : ''} found`
+    : `${brokers.length} broker${brokers.length !== 1 ? 's' : ''}`;
+
+  renderPagination(list.length);
+
+  if (!list.length) {
+    tbody.innerHTML = `<tr class="no-results-row"><td colspan="8"><div class="no-results-icon"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>No brokers found</span></div></td></tr>`;
+    return;
+  }
+
+  const pageData = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const statusLabels = { active: 'Active', expired: 'Expired', upcoming: 'Upcoming' };
+  tbody.innerHTML = pageData.map(({ b, origIndex }) => {
+    const status = getStatus(b);
+    const dynLeads = leadCounts[b.name] || 0;
+    return `<tr>
+      <td><span class="broker-name-text">${escHtml(b.name)}</span></td>
+      <td style="color:var(--clr-text-sub)">${escHtml(b.agency||'—')}</td>
+      <td style="font-size:.84rem">${fmtDate(b.startDate)}</td>
+      <td style="font-size:.84rem">${fmtDate(b.endDate)}</td>
+      <td>${b.commission ? `<span class="commission-chip">${b.commission}%</span>` : '—'}</td>
+      <td><span class="leads-chip">${dynLeads}</span></td>
+      <td><span class="status-badge ${status}">${statusLabels[status]}</span></td>
+      <td>
+        <div class="action-btns">
+          <button class="action-btn view"   title="View Details" onclick="openView(${origIndex})"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          <button class="action-btn edit"   title="Edit"         onclick="openEdit(${origIndex})"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+          <button class="action-btn delete" title="Delete"       onclick="deleteBroker(${origIndex})"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+/* ═══════════════════════════════════
+   SEARCH
+═══════════════════════════════════ */
+document.getElementById('searchInput').addEventListener('input', e => {
+  searchQuery = e.target.value;
+  currentPage = 1;
+  renderTable();
+});
+
+/* ═══════════════════════════════════
+   SORT
+═══════════════════════════════════ */
+const SORT_BTNS = {
+  sortNameBtn:  'name',
+  sortAgencyBtn:'agency',
+  sortStartBtn: 'startDate',
+  sortEndBtn:   'endDate',
+  sortCommBtn:  'commission',
+  sortLeadsBtn: 'leads',
+};
+
+function applySortBtn(field, btnId) {
+  const prev = sortAscMap[field];
+  if (prev === undefined || prev === null) sortAscMap[field] = true;
+  else if (prev === true)  sortAscMap[field] = false;
+  else { sortAscMap[field] = null; delete sortAscMap[field]; }
+  sortField = sortAscMap[field] != null ? field : null;
+
+  Object.entries(SORT_BTNS).forEach(([id]) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.classList.remove('active-sort');
+    btn.querySelector('svg').innerHTML = '<path d="M3 6h18M7 12h10M11 18h2"/>';
+  });
+  if (sortField) {
+    const btn = document.getElementById(btnId);
+    if (btn) {
+      btn.classList.add('active-sort');
+      btn.querySelector('svg').innerHTML = sortAscMap[field]
+        ? '<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 4 20 7 17 10" style="stroke-width:1.8"/>'
+        : '<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 14 20 17 17 20" style="stroke-width:1.8"/>';
+    }
+  }
+  currentPage = 1;
+  renderTable();
+}
+Object.entries(SORT_BTNS).forEach(([btnId, field]) => {
+  const btn = document.getElementById(btnId);
+  if (btn) btn.addEventListener('click', () => applySortBtn(field, btnId));
+});
+
+/* ═══════════════════════════════════
+   FILTER UTILITIES
+═══════════════════════════════════ */
+const ALL_FILTER_DROPDOWNS = ['filterNameDropdown','filterAgencyDropdown','filterStartDropdown','filterEndDropdown','filterCommDropdown','filterLeadsDropdown','filterStatusDropdown'];
+
+function closeAllFilters() {
+  filterNameOpen = filterAgencyOpen = filterStartOpen = filterEndOpen = filterCommOpen = filterLeadsOpen = filterStatusOpen = false;
+  ALL_FILTER_DROPDOWNS.forEach(id => document.getElementById(id)?.classList.remove('open'));
+}
+
+function openFilterDropdown(ddId, btnId, isOpen) {
+  const currently = isOpen;
+  closeAllFilters();
+  if (currently) return;
+  const dd  = document.getElementById(ddId);
+  const btn = document.getElementById(btnId);
+  dd.classList.add('open');
+  const r = btn.getBoundingClientRect();
+  dd.style.top  = (r.bottom + 4) + 'px';
+  dd.style.left = Math.min(r.left, window.innerWidth - parseInt(dd.style.width||'248')) + 'px';
+}
+
+function makeCheckboxFilter(opts) {
+  // opts: { listId, activeSet, values, labelFn, searchId? }
+  const list = document.getElementById(opts.listId);
+  const q = opts.searchId ? (document.getElementById(opts.searchId)?.value||'').toLowerCase() : '';
+  list.innerHTML = opts.values
+    .filter(v => !q || v.toLowerCase().includes(q))
+    .map(v => `
+      <label class="filter-item">
+        <input type="checkbox" value="${escHtml(v)}" ${opts.activeSet.has(v)?'checked':''}
+          onchange="(function(el){if(el.checked) ${opts.varName}.add(el.value); else ${opts.varName}.delete(el.value); renderTable();})(this)">
+        <span style="font-size:.83rem;color:var(--clr-text)">${escHtml(opts.labelFn ? opts.labelFn(v) : v)}</span>
+      </label>`).join('');
+}
+
+// ── Name filter ──
+function renderNameFilterList(q='') {
+  const list = document.getElementById('filterNameList');
+  const ql = q.toLowerCase();
+  list.innerHTML = brokers.map(b=>b.name).filter(n=>n.toLowerCase().includes(ql)).map(name=>`
+    <label class="filter-item">
+      <input type="checkbox" value="${escHtml(name)}" ${activeNameFilters.has(name)?'checked':''}
+        onchange="toggleSetFilter(activeNameFilters,'${escHtml(name)}',this.checked)">
+      <span style="font-size:.83rem;color:var(--clr-text)">${escHtml(name)}</span>
+    </label>`).join('');
+}
+
+// ── Agency filter ──
+function renderAgencyFilterList(q='') {
+  const list = document.getElementById('filterAgencyList');
+  const ql = q.toLowerCase();
+  const agencies = [...new Set(brokers.map(b=>b.agency||'').filter(Boolean))].sort();
+  list.innerHTML = agencies.filter(a=>a.toLowerCase().includes(ql)).map(ag=>`
+    <label class="filter-item">
+      <input type="checkbox" value="${escHtml(ag)}" ${activeAgencyFilters.has(ag)?'checked':''}
+        onchange="toggleSetFilter(activeAgencyFilters,'${escHtml(ag)}',this.checked)">
+      <span style="font-size:.83rem;color:var(--clr-text)">${escHtml(ag)}</span>
+    </label>`).join('');
+}
+
+// ── Date filter tree (year → months, mirrors campaigns) ──
+const _dateTreeOpen = { start: new Set(), end: new Set() };
+const _activeDateFilters = { start: activeStartFilters, end: activeEndFilters };
+const _MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function buildDateTree(field) {
+  const key = field === 'start' ? 'startDate' : 'endDate';
+  const map = {};
+  brokers.forEach(b => {
+    const d = b[key] || '';
+    if (!d) return;
+    const year  = d.slice(0,4);
+    const month = d.slice(0,7);
+    if (!map[year]) map[year] = new Set();
+    map[year].add(month);
+  });
+  return map;
+}
+
+function renderDateFilter(field) {
+  const containerId = 'filter' + (field === 'start' ? 'Start' : 'End') + 'List';
+  const container   = document.getElementById(containerId);
+  const tree        = buildDateTree(field);
+  const activeSet   = _activeDateFilters[field];
+  const openSet     = _dateTreeOpen[field];
+
+  container.innerHTML = '';
+  Object.keys(tree).sort().reverse().forEach(year => {
+    const months     = [...tree[year]].sort();
+    const allChecked = months.every(m => activeSet.has(m));
+    const someChecked= months.some(m  => activeSet.has(m));
+    const isOpen     = openSet.has(year);
+
+    const wrapper  = document.createElement('div');
+    const yearRow  = document.createElement('div');
+    yearRow.className = 'date-tree-year';
+
+    const lbl = document.createElement('label');
+    lbl.style.cssText = 'display:flex;align-items:center;gap:8px;cursor:pointer;flex:1';
+    lbl.onclick = e => e.stopPropagation();
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.style.accentColor = 'var(--clr-orange)';
+    cb.checked = allChecked;
+    cb.indeterminate = !allChecked && someChecked;
+    cb.onchange = () => {
+      months.forEach(m => { if (cb.checked) activeSet.add(m); else activeSet.delete(m); });
+      renderDateFilter(field); renderTable();
+    };
+
+    const yearSpan = document.createElement('span');
+    yearSpan.textContent = year;
+    lbl.appendChild(cb); lbl.appendChild(yearSpan);
+
+    const chevron = document.createElement('span');
+    chevron.className = 'date-tree-chevron' + (isOpen ? ' open' : '');
+    chevron.innerHTML = '&#9658;';
+
+    yearRow.appendChild(lbl); yearRow.appendChild(chevron);
+    yearRow.onclick = () => {
+      if (openSet.has(year)) openSet.delete(year); else openSet.add(year);
+      monthsDiv.classList.toggle('open', openSet.has(year));
+      chevron.classList.toggle('open', openSet.has(year));
+    };
+
+    const monthsDiv = document.createElement('div');
+    monthsDiv.className = 'date-tree-months' + (isOpen ? ' open' : '');
+
+    months.forEach(ym => {
+      const mIdx  = parseInt(ym.slice(5)) - 1;
+      const mName = _MONTH_NAMES[mIdx] || ym;
+      const mLabel = document.createElement('label');
+      mLabel.className = 'filter-item';
+      const mCb = document.createElement('input');
+      mCb.type = 'checkbox';
+      mCb.style.accentColor = 'var(--clr-orange)';
+      mCb.checked = activeSet.has(ym);
+      mCb.onchange = () => {
+        if (mCb.checked) activeSet.add(ym); else activeSet.delete(ym);
+        cb.checked = months.every(m => activeSet.has(m));
+        cb.indeterminate = !cb.checked && months.some(m => activeSet.has(m));
+        renderTable();
+      };
+      const mSpan = document.createElement('span');
+      mSpan.style.cssText = 'font-size:.83rem;color:var(--clr-text)';
+      mSpan.textContent = mName;
+      mLabel.appendChild(mCb); mLabel.appendChild(mSpan);
+      monthsDiv.appendChild(mLabel);
+    });
+
+    wrapper.appendChild(yearRow); wrapper.appendChild(monthsDiv);
+    container.appendChild(wrapper);
+  });
+
+  if (!Object.keys(tree).length)
+    container.innerHTML = '<div style="padding:10px 14px;font-size:.82rem;color:var(--clr-text-sub)">No dates available</div>';
+}
+
+// ── Status filter ──
+function renderStatusFilterList() {
+  const list = document.getElementById('filterStatusList');
+  const statuses = ['active','expired','upcoming'];
+  const labels   = { active: 'Active', expired: 'Expired', upcoming: 'Upcoming' };
+  list.innerHTML = statuses.map(s=>`
+    <label class="filter-item">
+      <input type="checkbox" value="${s}" ${activeStatusFilters.has(s)?'checked':''}
+        onchange="toggleSetFilter(activeStatusFilters,'${s}',this.checked)">
+      <span style="font-size:.83rem;color:var(--clr-text)">${labels[s]}</span>
+    </label>`).join('');
+}
+
+function toggleSetFilter(set, val, checked) {
+  if (checked) set.add(val); else set.delete(val);
+  currentPage = 1;
+  renderTable();
+}
+
+// Wire up filter buttons
+document.getElementById('filterNameBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const was = filterNameOpen;
+  openFilterDropdown('filterNameDropdown','filterNameBtn', was);
+  filterNameOpen = !was;
+  if (filterNameOpen) { renderNameFilterList(); document.getElementById('filterNameSearch').focus(); }
+});
+document.getElementById('filterNameSearch').addEventListener('input', e => renderNameFilterList(e.target.value));
+document.getElementById('filterNameSelectAll').addEventListener('click', e => { e.stopPropagation(); brokers.forEach(b=>activeNameFilters.add(b.name)); renderNameFilterList(); renderTable(); });
+document.getElementById('filterNameClearAll').addEventListener('click',  e => { e.stopPropagation(); activeNameFilters.clear(); renderNameFilterList(); renderTable(); });
+
+document.getElementById('filterAgencyBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const was = filterAgencyOpen;
+  openFilterDropdown('filterAgencyDropdown','filterAgencyBtn', was);
+  filterAgencyOpen = !was;
+  if (filterAgencyOpen) { renderAgencyFilterList(); document.getElementById('filterAgencySearch').focus(); }
+});
+document.getElementById('filterAgencySearch').addEventListener('input', e => renderAgencyFilterList(e.target.value));
+document.getElementById('filterAgencySelectAll').addEventListener('click', e => { e.stopPropagation(); [...new Set(brokers.map(b=>b.agency||'').filter(Boolean))].forEach(a=>activeAgencyFilters.add(a)); renderAgencyFilterList(); renderTable(); });
+document.getElementById('filterAgencyClearAll').addEventListener('click',  e => { e.stopPropagation(); activeAgencyFilters.clear(); renderAgencyFilterList(); renderTable(); });
+
+document.getElementById('filterStartBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const was = filterStartOpen;
+  openFilterDropdown('filterStartDropdown','filterStartBtn', was);
+  filterStartOpen = !was;
+  if (filterStartOpen) renderDateFilter('start');
+});
+document.getElementById('filterStartSelectAll').addEventListener('click', e => { e.stopPropagation(); const t=buildDateTree('start'); Object.values(t).forEach(s=>s.forEach(m=>activeStartFilters.add(m))); renderDateFilter('start'); renderTable(); });
+document.getElementById('filterStartClearAll').addEventListener('click',  e => { e.stopPropagation(); activeStartFilters.clear(); renderDateFilter('start'); renderTable(); });
+
+document.getElementById('filterEndBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const was = filterEndOpen;
+  openFilterDropdown('filterEndDropdown','filterEndBtn', was);
+  filterEndOpen = !was;
+  if (filterEndOpen) renderDateFilter('end');
+});
+document.getElementById('filterEndSelectAll').addEventListener('click', e => { e.stopPropagation(); const t=buildDateTree('end'); Object.values(t).forEach(s=>s.forEach(m=>activeEndFilters.add(m))); renderDateFilter('end'); renderTable(); });
+document.getElementById('filterEndClearAll').addEventListener('click',  e => { e.stopPropagation(); activeEndFilters.clear(); renderDateFilter('end'); renderTable(); });
+
+document.getElementById('filterCommBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const was = filterCommOpen;
+  openFilterDropdown('filterCommDropdown','filterCommBtn', was);
+  filterCommOpen = !was;
+  if (!was) {
+    const vals = brokers.map(b => Number(b.commission||0)).filter(v => !isNaN(v));
+    if (vals.length) {
+      document.getElementById('commMin').placeholder = Math.min(...vals);
+      document.getElementById('commMax').placeholder = Math.max(...vals);
+    }
+  }
+});
+document.getElementById('filterCommClear').addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('commMin').value = '';
+  document.getElementById('commMax').value = '';
+  renderTable();
+});
+
+document.getElementById('filterLeadsBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const was = filterLeadsOpen;
+  openFilterDropdown('filterLeadsDropdown','filterLeadsBtn', was);
+  filterLeadsOpen = !was;
+  if (!was) {
+    const vals = brokers.map(b => Number(b.leads||0)).filter(v => !isNaN(v));
+    if (vals.length) {
+      document.getElementById('leadsMin').placeholder = Math.min(...vals);
+      document.getElementById('leadsMax').placeholder = Math.max(...vals);
+    }
+  }
+});
+document.getElementById('filterLeadsClear').addEventListener('click', e => {
+  e.stopPropagation();
+  document.getElementById('leadsMin').value = '';
+  document.getElementById('leadsMax').value = '';
+  renderTable();
+});
+
+document.getElementById('filterStatusBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  const was = filterStatusOpen;
+  openFilterDropdown('filterStatusDropdown','filterStatusBtn', was);
+  filterStatusOpen = !was;
+  if (filterStatusOpen) renderStatusFilterList();
+});
+document.getElementById('filterStatusSelectAll').addEventListener('click', e => { e.stopPropagation(); ['active','expired','upcoming'].forEach(s=>activeStatusFilters.add(s)); renderStatusFilterList(); renderTable(); });
+document.getElementById('filterStatusClearAll').addEventListener('click',  e => { e.stopPropagation(); activeStatusFilters.clear(); renderStatusFilterList(); renderTable(); });
+
+document.addEventListener('click', e => {
+  const filterEls = ALL_FILTER_DROPDOWNS.map(id=>document.getElementById(id));
+  const filterBtns = ['filterNameBtn','filterAgencyBtn','filterStartBtn','filterEndBtn','filterCommBtn','filterLeadsBtn','filterStatusBtn'].map(id=>document.getElementById(id));
+  if (![...filterEls, ...filterBtns].some(el=>el?.contains(e.target))) closeAllFilters();
+});
+
+/* ═══════════════════════════════════
+   TOAST
+═══════════════════════════════════ */
+function showToast(type, title, msg) {
+  const c = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const ok  = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+  const err = `<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+  t.innerHTML = `<div class="toast-icon">${type==='success'?ok:err}</div><div class="toast-body"><div class="toast-title">${escHtml(title)}</div><div class="toast-msg">${escHtml(msg)}</div></div><button class="toast-dismiss" onclick="dismissToast(this.parentElement)">✕</button>`;
+  c.appendChild(t);
+  setTimeout(() => dismissToast(t), 4500);
+}
+function dismissToast(el) {
+  if (!el || el.classList.contains('toast-out')) return;
+  el.classList.add('toast-out');
+  setTimeout(() => el.remove(), 320);
+}
+
+/* ═══════════════════════════════════
+   CREATE
+═══════════════════════════════════ */
+function resetCreateForm() {
+  ['c_name','c_agency','c_phone','c_location','c_commission','c_startDate','c_endDate','c_notes'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+}
+function openCreate() { resetCreateForm(); document.getElementById('createModal').classList.add('open'); }
+function closeCreate() { document.getElementById('createModal').classList.remove('open'); }
+
+document.getElementById('btnCreate').addEventListener('click', openCreate);
+document.getElementById('createModalClose').addEventListener('click', closeCreate);
+document.getElementById('createCancel').addEventListener('click', closeCreate);
+document.getElementById('createModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeCreate(); });
+
+document.getElementById('createSave').addEventListener('click', () => {
+  const name = document.getElementById('c_name').value.trim();
+  if (!name) { highlight('c_name'); return; }
+  const broker = {
+    id:         nextId++,
+    name,
+    agency:     document.getElementById('c_agency').value,
+    phone:      document.getElementById('c_phone').value,
+    location:   document.getElementById('c_location').value,
+    commission: document.getElementById('c_commission').value,
+    startDate:  document.getElementById('c_startDate').value,
+    endDate:    document.getElementById('c_endDate').value,
+    notes:      document.getElementById('c_notes').value,
+    leads:      0,
+  };
+  brokers.push(broker);
+  saveBrokers();
+  closeCreate();
+  renderTable(); renderNameFilterList();
+  showToast('success', 'Broker Created', `"${name}" has been added with 0 leads.`);
+});
+
+/* ═══════════════════════════════════
+   EDIT
+═══════════════════════════════════ */
+function openEdit(index) {
+  editingIndex = index;
+  const b = brokers[index];
+  document.getElementById('editModalSub').textContent = b.agency ? `${b.agency}` : 'Independent Broker';
+  document.getElementById('editModalBody').innerHTML = `
+    <div class="form-desc-banner">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p>Update this broker's information. You can also manually adjust the <strong>leads count</strong> if needed.</p>
+    </div>
+    <div class="form-group"><label class="form-label">Broker Name *</label><input type="text" class="form-input" id="ed_name" value="${escHtml(b.name)}"></div>
+    <div class="form-row">
+      <div><label class="form-label">Agency / Company</label><input type="text" class="form-input" id="ed_agency" value="${escHtml(b.agency||'')}"></div>
+      <div><label class="form-label">Phone</label><input type="tel" class="form-input" id="ed_phone" value="${escHtml(b.phone||'')}"></div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">Location / Area</label><input type="text" class="form-input" id="ed_location" value="${escHtml(b.location||'')}"></div>
+      <div><label class="form-label">Commission (%)</label><input type="number" class="form-input" id="ed_commission" value="${b.commission||''}" min="0" max="100" step="0.1"></div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">Contract Start</label><input type="date" class="form-input" id="ed_startDate" value="${b.startDate||''}"></div>
+      <div><label class="form-label">Contract End</label><input type="date" class="form-input" id="ed_endDate" value="${b.endDate||''}"></div>
+    </div>
+    <div class="form-row">
+      <div><label class="form-label">Number of Leads</label><input type="number" class="form-input" id="ed_leads" value="${Number(b.leads||0)}" min="0"></div>
+      <div></div>
+    </div>
+    <div class="form-group"><label class="form-label">Notes</label><textarea class="form-textarea" id="ed_notes">${escHtml(b.notes||'')}</textarea></div>`;
+  document.getElementById('editModal').classList.add('open');
+}
+function closeEdit() { document.getElementById('editModal').classList.remove('open'); editingIndex = null; }
+
+document.getElementById('editModalClose').addEventListener('click', closeEdit);
+document.getElementById('editCancel').addEventListener('click', closeEdit);
+document.getElementById('editModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeEdit(); });
+
+document.getElementById('editSave').addEventListener('click', () => {
+  if (editingIndex === null) return;
+  const name = document.getElementById('ed_name').value.trim();
+  if (!name) { highlight('ed_name'); return; }
+  const oldName = brokers[editingIndex].name;
+  const b = brokers[editingIndex];
+  b.name       = name;
+  b.agency     = document.getElementById('ed_agency').value;
+  b.phone      = document.getElementById('ed_phone').value;
+  b.location   = document.getElementById('ed_location').value;
+  b.commission = document.getElementById('ed_commission').value;
+  b.startDate  = document.getElementById('ed_startDate').value;
+  b.endDate    = document.getElementById('ed_endDate').value;
+  b.leads      = Math.max(0, parseInt(document.getElementById('ed_leads').value)||0);
+  b.notes      = document.getElementById('ed_notes').value;
+  if (activeNameFilters.has(oldName)) { activeNameFilters.delete(oldName); activeNameFilters.add(name); }
+  saveBrokers();
+  closeEdit();
+  renderTable(); renderNameFilterList();
+  showToast('success', 'Broker Updated', `"${name}" has been updated.`);
+});
+
+/* ═══════════════════════════════════
+   VIEW
+═══════════════════════════════════ */
+function openView(index) {
+  const b      = brokers[index];
+  const status = getStatus(b);
+  const statusLabels = { active: 'Active Contract', expired: 'Expired Contract', upcoming: 'Upcoming Contract' };
+  document.getElementById('viewTitle').textContent = b.name;
+  document.getElementById('viewSub').textContent   = b.agency || 'Independent Broker';
+
+  document.getElementById('viewModalBody').innerHTML = `
+    <div class="view-hero">
+      <div class="view-hero-icon">
+        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </div>
+      <div>
+        <div class="view-hero-name">${escHtml(b.name)}</div>
+        <div class="view-hero-meta">${escHtml(b.agency||'Independent')} · <span class="status-badge ${status}" style="font-size:.68rem;padding:2px 8px">${statusLabels[status]}</span></div>
+      </div>
+      ${b.commission ? `<div class="view-hero-commission"><div class="view-hero-commission-val">${b.commission}%</div><div class="view-hero-commission-lbl">Commission</div></div>` : ''}
+    </div>
+    <div class="view-stat-row">
+      <div class="view-stat">
+        <div class="view-stat-val" style="color:var(--clr-orange-dk)">${fmtDate(b.startDate)}</div>
+        <div class="view-stat-lbl">Contract Start</div>
+      </div>
+      <div class="view-stat">
+        <div class="view-stat-val" style="color:var(--clr-orange-dk)">${fmtDate(b.endDate)}</div>
+        <div class="view-stat-lbl">Contract End</div>
+      </div>
+      <div class="view-stat">
+        <div class="view-stat-val" style="color:#8e44ad">${Number(b.leads||0)}</div>
+        <div class="view-stat-lbl">Total Leads</div>
+      </div>
+    </div>
+    <div class="view-sub-card">
+      <div class="view-sub-card-title">Contact & Location</div>
+      <div class="view-kv-grid">
+        <div><div class="view-kv-label">Phone</div><div class="view-kv-val">${escHtml(b.phone||'—')}</div></div>
+        <div><div class="view-kv-label">Location / Area</div><div class="view-kv-val">${escHtml(b.location||'—')}</div></div>
+        <div style="grid-column:1/-1"><div class="view-kv-label">Notes</div><div class="view-kv-val">${escHtml(b.notes||'—')}</div></div>
+      </div>
+    </div>`;
+  document.getElementById('viewModal').classList.add('open');
+}
+function closeView() { document.getElementById('viewModal').classList.remove('open'); }
+document.getElementById('viewModalClose').addEventListener('click', closeView);
+document.getElementById('viewClose').addEventListener('click', closeView);
+document.getElementById('viewModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeView(); });
+
+/* ═══════════════════════════════════
+   DELETE
+═══════════════════════════════════ */
+function deleteBroker(index) {
+  const name = brokers[index].name;
+  Swal.fire({
+    title: 'Delete Broker?',
+    html: `Are you sure you want to delete <strong>${name}</strong>?<br>This action cannot be undone.`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: 'Yes, delete',
+    cancelButtonText: 'Cancel',
+    reverseButtons: true,
+    focusCancel: true,
+  }).then(result => {
+    if (result.isConfirmed) {
+      activeNameFilters.delete(name);
+      brokers.splice(index, 1);
+      saveBrokers();
+      renderTable(); renderNameFilterList();
+      showToast('success', 'Broker Deleted', `"${name}" has been removed.`);
+    }
+  });
+}
+
+/* ═══════════════════════════════════
+   HIGHLIGHT
+═══════════════════════════════════ */
+function highlight(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.add('error');
+  el.focus();
+  setTimeout(() => el.classList.remove('error'), 1500);
+}
+
+/* ═══════════════════════════════════
+   SEED prometheus_leads IF EMPTY
+═══════════════════════════════════ */
+const _seedLeads = [
+  { id:'lead-001', source:'callcenter', name:'Nour El-Din Mansour',   phone:'+20 100 234 5678', email:'nour.mansour@gmail.com',   knewUsVia:'TV Ad',        brokerName:'',                    eventName:'',                    date:'2025-06-02', notes:'Interested in New Cairo units.' },
+  { id:'lead-002', source:'callcenter', name:'Dina Fawzy',            phone:'+20 112 345 6789', email:'dina.fawzy@yahoo.com',     knewUsVia:'Social Media', brokerName:'',                    eventName:'',                    date:'2025-06-03', notes:'' },
+  { id:'lead-003', source:'callcenter', name:'Khaled Samir',          phone:'+20 100 456 7890', email:'',                         knewUsVia:'Friend',       brokerName:'',                    eventName:'',                    date:'2025-06-04', notes:'Budget around 2M EGP.' },
+  { id:'lead-004', source:'broker',     name:'Laila Abdel-Aziz',      phone:'+20 111 567 8901', email:'laila.aziz@hotmail.com',   knewUsVia:'Broker',       brokerName:'Ahmed Hassan Realty', eventName:'',                    date:'2025-05-20', notes:'Looking for Sheikh Zayed villa.' },
+  { id:'lead-005', source:'broker',     name:'Omar Sherif Naguib',    phone:'+20 100 678 9012', email:'',                         knewUsVia:'Broker',       brokerName:'Ahmed Hassan Realty', eventName:'',                    date:'2025-05-22', notes:'' },
+  { id:'lead-006', source:'broker',     name:'Yasmine Tarek',         phone:'+20 122 789 0123', email:'yasmine.t@gmail.com',      knewUsVia:'Broker',       brokerName:'Sara Mostafa',        eventName:'',                    date:'2025-05-28', notes:'Prefers ground floor.' },
+  { id:'lead-007', source:'broker',     name:'Hany Ramadan',          phone:'+20 100 890 1234', email:'',                         knewUsVia:'Broker',       brokerName:'Cairo Realty Group',  eventName:'',                    date:'2025-05-15', notes:'Inquired about payment plans.' },
+  { id:'lead-008', source:'event',      name:'Rania Hassan Fouad',    phone:'+20 112 901 2345', email:'rania.fouad@outlook.com',  knewUsVia:'Event',        brokerName:'',                    eventName:'Cairo Property Expo', date:'2025-06-10', notes:'Met at the July expo stand.' },
+  { id:'lead-009', source:'event',      name:'Sherif Gamal',          phone:'+20 100 012 3456', email:'',                         knewUsVia:'Event',        brokerName:'',                    eventName:'Cairo Property Expo', date:'2025-06-10', notes:'' },
+  { id:'lead-010', source:'walkin',     name:'Mona Ibrahim El-Sayed', phone:'+20 111 123 4567', email:'mona.ibrahim@gmail.com',   knewUsVia:'Passing By',   brokerName:'',                    eventName:'',                    date:'2025-06-01', notes:'Walked in from Maadi branch.' },
+  { id:'lead-011', source:'walkin',     name:'Tamer Adel Khalil',     phone:'+20 100 234 5670', email:'',                         knewUsVia:'Billboard',    brokerName:'',                    eventName:'',                    date:'2025-06-05', notes:'' },
+  { id:'lead-012', source:'vip',        name:'Dr. Amira Salah',       phone:'+20 122 345 6780', email:'amira.salah@corp.com',     knewUsVia:'Referral',     brokerName:'',                    eventName:'',                    date:'2025-05-30', notes:'High-budget client, penthouse interest.' },
+  { id:'lead-013', source:'vip',        name:'Eng. Wael Fouad',       phone:'+20 100 456 7891', email:'wael.fouad@gmail.com',     knewUsVia:'LinkedIn',     brokerName:'',                    eventName:'',                    date:'2025-06-01', notes:'Referred by existing client.' },
+  { id:'lead-014', source:'callcenter', name:'Aya Mostafa Rizk',      phone:'+20 112 567 8902', email:'',                         knewUsVia:'Google Ad',    brokerName:'',                    eventName:'',                    date:'2025-06-06', notes:'' },
+  { id:'lead-015', source:'broker',     name:'Mahmoud Anwar',         phone:'+20 100 678 9013', email:'mahmoud.anwar@yahoo.com',  knewUsVia:'Broker',       brokerName:'Sara Mostafa',        eventName:'',                    date:'2025-06-02', notes:'Interested in investment units.' },
+];
+(function seedLeadsIfEmpty() {
+  try {
+    const existing = localStorage.getItem('prometheus_leads');
+    if (!existing) localStorage.setItem('prometheus_leads', JSON.stringify(_seedLeads));
+  } catch(e) {}
+})();
+
+/* ═══════════════════════════════════
+   INIT
+═══════════════════════════════════ */
+renderTable();
+
+/* Re-render when prometheus_leads changes (e.g. from broker-leads page) */
+window.addEventListener('storage', e => {
+  if (e.key === 'prometheus_leads' || e.key === 'prometheus_brokers_v2') renderTable();
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') renderTable();
+});
+</script>
+
+<script src="js/layout.js"></script>
+<script>
+  Layout.init({ activePage: 'brokers' });
+</script>
+</body>
+</html>

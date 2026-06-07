@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Departments — Prometheus CRM</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --header-h: 64px;
+      --clr-orange: #e07b20;
+      --clr-orange-dk: #c96a12;
+      --clr-text: #1e1c1a;
+      --clr-text-sub: #7a7570;
+      --clr-surface: #ffffff;
+      --clr-bg: #f5f3f0;
+      --clr-border: #e0ddd8;
+      --clr-gray: #9a958f;
+      --clr-gray-lt: #5a554f;
+      --radius: 7px;
+      --radius-sm: 5px;
+      --shadow: 0 8px 32px rgba(0,0,0,.12);
+      --transition: .18s ease;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Times New Roman', Times, serif; background: var(--clr-bg); color: var(--clr-text); }
+
+    /* ═══════════════════════════════════════
+       PAGE BODY
+    ═══════════════════════════════════════ */
+    .page-body {
+      margin-top: var(--header-h);
+      padding: 10px 60px;
+    }
+
+    /* ── Page Header Section ── */
+    .dept-page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 20px;
+      margin-bottom: 14px;
+    }
+    .dept-page-header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .dept-page-icon {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, rgba(224,123,32,.12), rgba(224,123,32,.06));
+      border: 1.5px solid rgba(224,123,32,.25);
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .dept-page-icon svg {
+      width: 26px; height: 26px;
+      stroke: var(--clr-orange);
+      fill: none; stroke-width: 1.6;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+    .dept-page-title h1 {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 1.65rem; font-weight: 700;
+      color: var(--clr-text); letter-spacing: .01em; line-height: 1.1;
+    }
+    .dept-page-title p {
+      font-size: .8rem; color: var(--clr-text-sub);
+      margin-top: 3px; letter-spacing: .02em;
+    }
+    .btn-create {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--clr-orange);
+      color: #fff; border: none;
+      padding: 10px 20px; border-radius: var(--radius);
+      font-family: 'Times New Roman', Times, serif;
+      font-size: .85rem; font-weight: 500;
+      cursor: pointer; letter-spacing: .03em;
+      transition: background var(--transition), box-shadow var(--transition), transform var(--transition);
+      box-shadow: 0 2px 10px rgba(224,123,32,.3);
+    }
+    .btn-create:hover {
+      background: var(--clr-orange-dk);
+      box-shadow: 0 4px 16px rgba(224,123,32,.4);
+      transform: translateY(-1px);
+    }
+    .btn-create svg {
+      width: 15px; height: 15px;
+      stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* ── KPI Section ── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: 10px;
+      padding: 12px 16px;
+      display: flex; align-items: center; gap: 12px;
+      transition: box-shadow var(--transition), border-color var(--transition);
+    }
+    .kpi-card:hover {
+      box-shadow: 0 4px 20px rgba(0,0,0,.07);
+      border-color: rgba(224,123,32,.2);
+    }
+    .kpi-icon {
+      width: 42px; height: 42px;
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .kpi-icon svg { width: 20px; height: 20px; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .kpi-icon.orange { background: rgba(224,123,32,.1); }
+    .kpi-icon.orange svg { stroke: var(--clr-orange); fill: none; }
+    .kpi-icon.green { background: rgba(39,174,96,.1); }
+    .kpi-icon.green svg { stroke: #27ae60; fill: none; }
+    .kpi-icon.blue { background: rgba(41,128,185,.1); }
+    .kpi-icon.blue svg { stroke: #2980b9; fill: none; }
+    .kpi-icon.purple { background: rgba(142,68,173,.1); }
+    .kpi-icon.purple svg { stroke: #8e44ad; fill: none; }
+    .kpi-body {}
+    .kpi-value {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 1.7rem; font-weight: 700;
+      color: var(--clr-text); line-height: 1;
+    }
+    .kpi-label {
+      font-size: .72rem; color: var(--clr-text-sub);
+      letter-spacing: .05em; text-transform: uppercase;
+      margin-top: 4px; font-weight: 500;
+    }
+
+    /* ── Search Bar ── */
+    .search-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .search-wrap {
+      position: relative;
+      flex: 0 0 320px;
+    }
+    .search-wrap svg {
+      position: absolute; left: 12px; top: 50%;
+      transform: translateY(-50%);
+      width: 15px; height: 15px;
+      stroke: var(--clr-gray); fill: none;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 9px 12px 9px 36px;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      background: var(--clr-surface);
+      font-family: 'Times New Roman', Times, serif;
+      font-size: .84rem; color: var(--clr-text);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .search-input::placeholder { color: var(--clr-gray); }
+    .search-input:focus {
+      border-color: var(--clr-orange);
+      box-shadow: 0 0 0 3px rgba(224,123,32,.1);
+    }
+    .search-results-hint {
+      font-size: .78rem; color: var(--clr-text-sub); letter-spacing: .02em;
+    }
+
+    /* ── Table ── */
+    .table-card {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.04);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    thead tr {
+      background: #faf9f7;
+      border-bottom: 1.5px solid var(--clr-border);
+    }
+    thead th {
+      padding: 8px 12px;
+      text-align: left;
+      font-size: .68rem;
+      font-weight: 600;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--clr-text-sub);
+    }
+    thead th.th-actions { text-align: center; }
+    .th-inner {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .th-icon-btn {
+      width: 22px; height: 22px;
+      border: none; background: none;
+      cursor: pointer;
+      border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      transition: background .15s, color .15s;
+      color: var(--clr-gray);
+      padding: 0;
+      position: relative;
+    }
+    .th-icon-btn:hover { background: rgba(224,123,32,.1); color: var(--clr-orange); }
+    .th-icon-btn svg {
+      width: 13px; height: 13px;
+      stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .th-icon-btn.active-sort { color: var(--clr-orange); }
+
+    /* ── Filter dropdown ── */
+    .filter-dropdown {
+      position: fixed;
+      width: 240px;
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: 8px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.14);
+      z-index: 9999;
+      overflow: hidden;
+      display: none;
+    }
+    .filter-dropdown.open { display: block; }
+    .filter-dd-head {
+      padding: 10px 14px 8px;
+      border-bottom: 1px solid var(--clr-border);
+      background: #faf9f7;
+    }
+    .filter-dd-head p {
+      font-size: .68rem; font-weight: 600;
+      letter-spacing: .1em; text-transform: uppercase;
+      color: var(--clr-text-sub); margin-bottom: 8px;
+    }
+    .filter-search {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius-sm);
+      font-family: 'Times New Roman', Times, serif;
+      font-size: .8rem; color: var(--clr-text);
+      outline: none;
+    }
+    .filter-search:focus { border-color: var(--clr-orange); }
+    .filter-list {
+      max-height: 180px;
+      overflow-y: auto;
+      padding: 6px 0;
+      scrollbar-width: thin; scrollbar-color: var(--clr-border) transparent;
+    }
+    .filter-item {
+      display: flex; align-items: center; gap: 9px;
+      padding: 7px 14px; cursor: pointer;
+      transition: background .12s;
+    }
+    .filter-item:hover { background: #f7f3ee; }
+    .filter-item input[type="checkbox"] {
+      accent-color: var(--clr-orange);
+      width: 14px; height: 14px; cursor: pointer; flex-shrink: 0;
+    }
+    .filter-item label {
+      font-size: .83rem; color: var(--clr-text); cursor: pointer;
+    }
+
+    /* ── Select All / Clear All — INSIDE the filter form, below checkboxes ── */
+    .filter-actions {
+      display: flex; gap: 8px;
+      padding: 8px 14px 10px;
+      border-top: 1px solid var(--clr-border);
+    }
+    .filter-btn {
+      flex: 1; padding: 7px 0;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: .76rem; font-weight: 500;
+      border-radius: var(--radius-sm); cursor: pointer;
+      letter-spacing: .03em; border: none;
+      transition: background .15s;
+    }
+    .filter-btn.select-all { background: var(--clr-orange); color: #fff; }
+    .filter-btn.select-all:hover { background: var(--clr-orange-dk); }
+    .filter-btn.clear-all { background: #e8e5e0; color: var(--clr-gray-lt); }
+    .filter-btn.clear-all:hover { background: #d8d4ce; }
+
+    /* ── Pagination ── */
+    .pagination-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 4px; flex-wrap: wrap; gap: 10px; }
+    .pg-info { font-size: .78rem; color: var(--clr-text-sub); }
+    .pg-controls { display: flex; align-items: center; gap: 4px; }
+    .pg-btn { min-width: 32px; height: 32px; padding: 0 6px; border: 1px solid var(--clr-border); background: var(--clr-surface); border-radius: var(--radius-sm); font-family: 'Times New Roman', Times, serif; font-size: .85rem; color: var(--clr-gray-lt); cursor: pointer; transition: all var(--transition); display: flex; align-items: center; justify-content: center; }
+    .pg-btn:hover:not(:disabled) { background: #f0ede8; border-color: #ccc; color: var(--clr-text); }
+    .pg-btn:disabled { opacity: .35; cursor: default; }
+    .pg-btn.active { background: var(--clr-orange); border-color: var(--clr-orange); color: #fff; font-weight: 600; }
+    .pg-numbers { display: flex; align-items: center; gap: 4px; }
+
+    tbody tr {
+      border-bottom: 1px solid var(--clr-border);
+      transition: background var(--transition);
+    }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #faf9f7; }
+    tbody td {
+      padding: 9px 12px;
+      font-size: .87rem;
+      color: var(--clr-text);
+      text-align: left;
+      vertical-align: middle;
+    }
+    tbody td.td-name { width: 220px; text-align: center; }
+    tbody td.td-spacer { width: auto; }
+    td.td-actions { text-align: center; }
+
+    .row-index {
+      display: inline-block;
+      width: 22px; height: 22px;
+      background: rgba(224,123,32,.08);
+      color: var(--clr-orange-dk);
+      border-radius: 4px;
+      font-size: .72rem; font-weight: 600;
+      text-align: center; line-height: 22px;
+      margin-right: 10px;
+    }
+    .dept-name-text { font-weight: 500; }
+
+    .action-btns { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .action-btn {
+      width: 32px; height: 32px;
+      border: 1px solid var(--clr-border);
+      background: var(--clr-surface);
+      border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
+    }
+    .action-btn svg {
+      width: 14px; height: 14px;
+      stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; fill: none;
+    }
+    .action-btn.edit svg { stroke: var(--clr-gray-lt); }
+    .action-btn.edit:hover { background: rgba(224,123,32,.08); border-color: rgba(224,123,32,.3); }
+    .action-btn.edit:hover svg { stroke: var(--clr-orange); }
+    .action-btn.delete svg { stroke: var(--clr-gray-lt); }
+    .action-btn.delete:hover { background: rgba(192,57,43,.07); border-color: rgba(192,57,43,.3); }
+    .action-btn.delete:hover svg { stroke: #c0392b; }
+
+    .no-results-row td {
+      text-align: center;
+      padding: 40px 18px;
+      color: var(--clr-text-sub);
+      font-size: .85rem;
+    }
+    .no-results-icon {
+      display: flex; align-items: center; justify-content: center;
+      gap: 8px; flex-direction: column;
+    }
+    .no-results-icon svg {
+      width: 36px; height: 36px;
+      stroke: var(--clr-border); fill: none;
+      stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    /* ── Toast ── */
+    .toast-container {
+      position: fixed;
+      top: calc(var(--header-h) + 16px);
+      right: 24px;
+      display: flex; flex-direction: column; gap: 10px;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    .toast {
+      display: flex; align-items: flex-start; gap: 12px;
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: 9px;
+      padding: 14px 18px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.13);
+      min-width: 280px; max-width: 360px;
+      pointer-events: all;
+      animation: toastIn .3s cubic-bezier(.4,0,.2,1);
+      position: relative;
+      overflow: hidden;
+    }
+    .toast::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0;
+      width: 3px;
+    }
+    .toast.success::before { background: #27ae60; }
+    .toast.error::before { background: #c0392b; }
+    .toast-icon {
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .toast.success .toast-icon { background: rgba(39,174,96,.1); }
+    .toast.error .toast-icon { background: rgba(192,57,43,.1); }
+    .toast-icon svg {
+      width: 14px; height: 14px;
+      stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none;
+    }
+    .toast.success .toast-icon svg { stroke: #27ae60; }
+    .toast.error .toast-icon svg { stroke: #c0392b; }
+    .toast-body { flex: 1; }
+    .toast-title {
+      font-size: .83rem; font-weight: 600; color: var(--clr-text); line-height: 1.2;
+    }
+    .toast-msg {
+      font-size: .77rem; color: var(--clr-text-sub); margin-top: 3px; line-height: 1.4;
+    }
+    .toast-dismiss {
+      border: none; background: none; cursor: pointer;
+      color: var(--clr-gray); padding: 0;
+      line-height: 1; font-size: 1rem;
+      transition: color .15s;
+    }
+    .toast-dismiss:hover { color: var(--clr-text); }
+    .toast-out { animation: toastOut .3s cubic-bezier(.4,0,.2,1) forwards; }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(32px) scale(.96); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0) scale(1); }
+      to   { opacity: 0; transform: translateX(32px) scale(.96); }
+    }
+
+    /* ── Modal ── */
+    .modal-backdrop {
+      position: fixed; inset: 0;
+      background: rgba(30,28,26,.35);
+      backdrop-filter: blur(3px);
+      z-index: 500;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; visibility: hidden;
+      transition: opacity .22s, visibility .22s;
+    }
+    .modal-backdrop.open { opacity: 1; visibility: visible; }
+    .modal {
+      background: var(--clr-surface);
+      border: 1px solid var(--clr-border);
+      border-radius: 12px;
+      width: 420px; max-width: calc(100vw - 32px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.18);
+      transform: translateY(-16px) scale(.97);
+      transition: transform .22s cubic-bezier(.4,0,.2,1);
+      overflow: hidden;
+    }
+    .modal-backdrop.open .modal { transform: translateY(0) scale(1); }
+    .modal-header {
+      padding: 20px 24px 16px;
+      border-bottom: 1px solid var(--clr-border);
+      background: #faf9f7;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .modal-title-wrap { display: flex; align-items: center; gap: 12px; }
+    .modal-icon {
+      width: 38px; height: 38px;
+      background: rgba(224,123,32,.1);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .modal-icon svg {
+      width: 18px; height: 18px;
+      stroke: var(--clr-orange); fill: none;
+      stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round;
+    }
+    .modal-title {
+      font-family: 'Times New Roman', Times, serif;
+      font-size: 1.1rem; font-weight: 700; color: var(--clr-text);
+    }
+    .modal-sub {
+      font-size: .75rem; color: var(--clr-text-sub); margin-top: 2px;
+    }
+    .modal-close-btn {
+      width: 28px; height: 28px; border: none; background: none;
+      cursor: pointer; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      transition: background var(--transition); color: var(--clr-gray);
+    }
+    .modal-close-btn:hover { background: rgba(0,0,0,.06); color: var(--clr-text); }
+    .modal-close-btn svg {
+      width: 14px; height: 14px; stroke: currentColor; fill: none;
+      stroke-width: 2; stroke-linecap: round;
+    }
+    .modal-body { padding: 22px 24px; }
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: block;
+      font-size: .75rem; font-weight: 600;
+      letter-spacing: .08em; text-transform: uppercase;
+      color: var(--clr-text-sub); margin-bottom: 7px;
+    }
+    .form-input {
+      width: 100%; padding: 10px 14px;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      background: var(--clr-bg);
+      font-family: 'Times New Roman', Times, serif;
+      font-size: .88rem; color: var(--clr-text);
+      outline: none;
+      transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    .form-input:focus {
+      border-color: var(--clr-orange);
+      box-shadow: 0 0 0 3px rgba(224,123,32,.1);
+      background: var(--clr-surface);
+    }
+    .modal-footer {
+      padding: 16px 24px 20px;
+      display: flex; gap: 10px; justify-content: flex-end;
+    }
+    .btn-cancel {
+      padding: 9px 20px;
+      border: 1px solid var(--clr-border);
+      border-radius: var(--radius);
+      background: var(--clr-surface);
+      font-family: 'Times New Roman', Times, serif;
+      font-size: .84rem; color: var(--clr-gray-lt);
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+    .btn-cancel:hover { background: #f0ede8; border-color: #ccc; }
+    .btn-save {
+      padding: 9px 22px;
+      border: none; border-radius: var(--radius);
+      background: var(--clr-orange); color: #fff;
+      font-family: 'Times New Roman', Times, serif;
+      font-size: .84rem; font-weight: 500;
+      cursor: pointer;
+      transition: background var(--transition), box-shadow var(--transition);
+      box-shadow: 0 2px 8px rgba(224,123,32,.3);
+    }
+    .btn-save:hover { background: var(--clr-orange-dk); box-shadow: 0 3px 12px rgba(224,123,32,.4); }
+
+    /* ── Sticky first column ── */
+    .table-card {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    table { min-width: 480px; }
+    thead th:first-child,
+    tbody td:first-child {
+      position: sticky;
+      left: 0;
+      z-index: 3;
+      background: var(--clr-surface); /* always solid white — never transparent */
+    }
+    thead th:first-child { background: #faf9f7; z-index: 4; }
+    tbody tr:hover td:first-child { background: #faf9f7; }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .page-body { padding: 10px 24px; }
+    }
+    @media (max-width: 640px) {
+      .page-body { padding: 8px 12px; }
+      .dept-page-header { flex-wrap: wrap; gap: 10px; }
+      .btn-create .btn-label { display: none; }
+      .btn-create { padding: 10px 14px; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-value { font-size: 1.35rem; }
+      .kpi-icon { width: 36px; height: 36px; }
+      .search-wrap { flex: 1 1 0; min-width: 0; }
+      .dept-page-title h1 { font-size: 1.3rem; }
+      /* shadow divider only when table actually scrolls */
+      thead th:first-child::after,
+      tbody td:first-child::after {
+        content: '';
+        position: absolute;
+        top: 0; right: -6px; bottom: 0;
+        width: 6px;
+        background: linear-gradient(to right, rgba(0,0,0,.07), transparent);
+        pointer-events: none;
+      }
+    }
+
+    /* SweetAlert overrides */
+    .swal2-popup {
+      font-family: 'Times New Roman', Times, serif !important;
+      background: #ffffff !important; color: #1e1c1a !important;
+      border: 1px solid #e0ddd8 !important; border-radius: 10px !important;
+    }
+    .swal2-title { color: #1e1c1a !important; font-family: 'Times New Roman', Times, serif !important; font-size: 1.5rem !important; }
+    .swal2-html-container { color: #7a7570 !important; font-family: 'Times New Roman', Times, serif !important; }
+    .swal2-confirm { background: #e07b20 !important; font-family: 'Times New Roman', Times, serif !important; border-radius: 6px !important; }
+    .swal2-cancel { background: #e0ddd8 !important; color: #1e1c1a !important; font-family: 'Times New Roman', Times, serif !important; border-radius: 6px !important; }
+    .swal2-icon.swal2-warning { border-color: #e07b20 !important; color: #e07b20 !important; }
+    .swal2-icon.swal2-question { border-color: #e07b20 !important; color: #e07b20 !important; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════ TOAST CONTAINER ═══════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ═══════════ PAGE BODY ═══════════ -->
+<main class="page-body">
+
+  <!-- Page Header -->
+  <div class="dept-page-header">
+    <div class="dept-page-header-left">
+      <div class="dept-page-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <div class="dept-page-title">
+        <h1>Departments</h1>
+        <p>Manage and organise your company departments</p>
+      </div>
+    </div>
+    <button class="btn-create" id="btnCreate">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span class="btn-label">Create a Department</span>
+    </button>
+  </div>
+
+  <!-- KPI Section -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon orange">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiTotal">8</div>
+        <div class="kpi-label">Total Departments</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon green">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiActive">8</div>
+        <div class="kpi-label">Active</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon blue">
+        <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiLatest" style="font-size:1.1rem;letter-spacing:-.01em">—</div>
+        <div class="kpi-label">Latest Added</div>
+      </div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon purple">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value" id="kpiNew">2</div>
+        <div class="kpi-label">Added This Month</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search Row -->
+  <div class="search-row">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search departments…">
+    </div>
+    <span class="search-results-hint" id="searchHint"></span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:260px">
+            <div class="th-inner">
+              Department Name
+              <button class="th-icon-btn" id="sortBtn" title="Sort">
+                <svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg>
+              </button>
+              <button class="th-icon-btn" id="filterBtn" title="Filter">
+                <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+              </button>
+            </div>
+          </th>
+          <th></th>
+          <th class="th-actions" style="width:120px">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination-bar" id="paginationBar">
+    <span class="pg-info" id="pgInfo"></span>
+    <div class="pg-controls">
+      <button class="pg-btn" id="pgFirst" title="First page" onclick="goPage(1)">«</button>
+      <button class="pg-btn" id="pgPrev"  title="Previous"   onclick="goPage(currentPage-1)">‹</button>
+      <div class="pg-numbers" id="pgNumbers"></div>
+      <button class="pg-btn" id="pgNext"  title="Next"       onclick="goPage(currentPage+1)">›</button>
+      <button class="pg-btn" id="pgLast"  title="Last page"  onclick="goPage(totalPages)">»</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══════════ FILTER DROPDOWN ═══════════ -->
+<div class="filter-dropdown" id="filterDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head">
+    <p>Filter by Department</p>
+    <input type="text" class="filter-search" id="filterSearch" placeholder="Search…">
+  </div>
+  <div class="filter-list" id="filterList"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterSelectAll">Select All</button>
+    <button class="filter-btn clear-all" id="filterClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══════════ MODAL: CREATE ═══════════ -->
+<div class="modal-backdrop" id="createModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </div>
+        <div>
+          <div class="modal-title">Create Department</div>
+          <div class="modal-sub">Add a new department to the organisation</div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="createModalClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="createInput">Department Name</label>
+        <input type="text" class="form-input" id="createInput" placeholder="e.g. Sales, Marketing…">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="createCancel">Cancel</button>
+      <button class="btn-save" id="createSave">Create Department</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ MODAL: EDIT ═══════════ -->
+<div class="modal-backdrop" id="editModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon">
+          <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <div>
+          <div class="modal-title">Edit Department</div>
+          <div class="modal-sub">Update the department name</div>
+        </div>
+      </div>
+      <button class="modal-close-btn" id="editModalClose">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label" for="editInput">Department Name</label>
+        <input type="text" class="form-input" id="editInput" placeholder="Department name…">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="editCancel">Cancel</button>
+      <button class="btn-save" id="editSave">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ════════════════════════════════════════
+     DATA
+  ════════════════════════════════════════ */
+  const LS_KEY_DEPTS = 'prometheus_departments';
+
+  // Each department is stored as { name, createdAt } (ISO date string)
+  const _defaultDepartments = [
+    { name: 'Sales',           createdAt: '2025-01-10T00:00:00.000Z' },
+    { name: 'Marketing',       createdAt: '2025-01-10T00:00:00.000Z' },
+    { name: 'Human Resources', createdAt: '2025-01-10T00:00:00.000Z' },
+  ];
+
+  function loadDepartments() {
+    try {
+      const raw = localStorage.getItem(LS_KEY_DEPTS);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        return parsed.map(d => typeof d === 'string' ? { name: d, createdAt: new Date(0).toISOString() } : d);
+      }
+      // First visit — persist defaults so sidebar badges work from any page
+      localStorage.setItem(LS_KEY_DEPTS, JSON.stringify(_defaultDepartments));
+      return _defaultDepartments;
+    } catch(e) { return _defaultDepartments; }
+  }
+  function saveDepartments() {
+    try {
+      localStorage.setItem(LS_KEY_DEPTS, JSON.stringify(departments));
+      Layout.syncSidebarCounts();
+    } catch(e) {}
+  }
+  function syncSidebarCounts() {
+    Layout.syncSidebarCounts();
+  }
+
+  let departments = loadDepartments(); // array of { name, createdAt }
+
+  /* ════════════════════════════════════════
+     STATE
+  ════════════════════════════════════════ */
+  let sortAsc = null;
+  let activeFilters = new Set();
+  let searchQuery = '';
+  let editingIndex = null;
+  let filterOpen = false;
+  const PAGE_SIZE = 10;
+  let currentPage = 1;
+  let totalPages = 1;
+
+  /* ════════════════════════════════════════
+     RENDER TABLE
+  ════════════════════════════════════════ */
+  function getDisplayList() {
+    let list = departments.map((d, i) => ({ name: d.name, createdAt: d.createdAt, origIndex: i }));
+    if (activeFilters.size > 0) {
+      list = list.filter(d => activeFilters.has(d.name));
+    }
+    if (searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      list = list.filter(d => d.name.toLowerCase().includes(q));
+    }
+    if (sortAsc === true) {
+      list.sort((a, b) => a.name.localeCompare(b.name));
+    } else if (sortAsc === false) {
+      list.sort((a, b) => b.name.localeCompare(a.name));
+    }
+    return list;
+  }
+
+  function goPage(p) {
+    if (p < 1 || p > totalPages) return;
+    currentPage = p;
+    renderTable();
+  }
+  function renderPagination(total) {
+    totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+    if (currentPage > totalPages) currentPage = totalPages;
+    const bar = document.getElementById('paginationBar');
+    bar.style.display = totalPages <= 1 ? 'none' : 'flex';
+    const start = (currentPage - 1) * PAGE_SIZE + 1;
+    const end = Math.min(currentPage * PAGE_SIZE, total);
+    document.getElementById('pgInfo').textContent = 'Showing ' + start + '–' + end + ' of ' + total + ' departments';
+    document.getElementById('pgFirst').disabled = currentPage === 1;
+    document.getElementById('pgPrev').disabled  = currentPage === 1;
+    document.getElementById('pgNext').disabled  = currentPage === totalPages;
+    document.getElementById('pgLast').disabled  = currentPage === totalPages;
+    const nums = document.getElementById('pgNumbers');
+    nums.innerHTML = '';
+    let s = Math.max(1, currentPage - 2), e = Math.min(totalPages, s + 4);
+    s = Math.max(1, e - 4);
+    if (s > 1) { addPgNum(nums, 1); if (s > 2) nums.insertAdjacentHTML('beforeend', '<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); }
+    for (let i = s; i <= e; i++) addPgNum(nums, i);
+    if (e < totalPages) { if (e < totalPages - 1) nums.insertAdjacentHTML('beforeend', '<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); addPgNum(nums, totalPages); }
+  }
+  function addPgNum(container, n) {
+    const b = document.createElement('button');
+    b.className = 'pg-btn' + (n === currentPage ? ' active' : '');
+    b.textContent = n;
+    b.onclick = () => goPage(n);
+    container.appendChild(b);
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('tableBody');
+    const list = getDisplayList();
+    const hint = document.getElementById('searchHint');
+    if (searchQuery.trim() || activeFilters.size > 0) {
+      hint.textContent = `${list.length} result${list.length !== 1 ? 's' : ''} found`;
+    } else {
+      hint.textContent = `${departments.length} department${departments.length !== 1 ? 's' : ''}`;
+    }
+    document.getElementById('kpiTotal').textContent = departments.length;
+    document.getElementById('kpiActive').textContent = departments.length;
+    // Latest department added
+    const latest = departments.length > 0 ? departments[departments.length - 1].name : '—';
+    document.getElementById('kpiLatest').textContent = latest.length > 14 ? latest.slice(0, 13) + '…' : latest;
+    // Added this month
+    const now = new Date();
+    const thisMonth = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    const addedThisMonth = departments.filter(d => (d.createdAt || '').slice(0,7) === thisMonth).length;
+    document.getElementById('kpiNew').textContent = addedThisMonth;
+
+    renderPagination(list.length);
+
+    if (list.length === 0) {
+      tbody.innerHTML = `
+        <tr class="no-results-row">
+          <td colspan="3">
+            <div class="no-results-icon">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span>No departments found</span>
+            </div>
+          </td>
+        </tr>`;
+      return;
+    }
+    const pageData = list.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+    tbody.innerHTML = pageData.map((d, displayIdx) => `
+      <tr data-orig="${d.origIndex}">
+        <td class="td-name"><span class="dept-name-text">${escHtml(d.name)}</span></td>
+        <td class="td-spacer"></td>
+        <td class="td-actions">
+          <div class="action-btns">
+            <button class="action-btn edit" title="Edit" onclick="openEdit(${d.origIndex})">
+              <svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </button>
+            <button class="action-btn delete" title="Delete" onclick="deleteDept(${d.origIndex})">
+              <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+            </button>
+          </div>
+        </td>
+      </tr>`).join('');
+  }
+
+  function escHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  /* ════════════════════════════════════════
+     FILTER DROPDOWN
+  ════════════════════════════════════════ */
+  function renderFilterList(query = '') {
+    const list = document.getElementById('filterList');
+    const q = query.toLowerCase();
+    const items = departments.filter(d => d.name.toLowerCase().includes(q));
+    list.innerHTML = items.map(dept => `
+      <label class="filter-item">
+        <input type="checkbox" value="${escHtml(dept.name)}" ${activeFilters.has(dept.name) ? 'checked' : ''}
+          onchange="toggleFilter('${escHtml(dept.name)}', this.checked)">
+        <span>${escHtml(dept.name)}</span>
+      </label>`).join('');
+  }
+
+  function toggleFilter(name, checked) {
+    if (checked) activeFilters.add(name);
+    else activeFilters.delete(name);
+    currentPage = 1;
+    renderTable();
+  }
+
+  document.getElementById('filterBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    filterOpen = !filterOpen;
+    const dropdown = document.getElementById('filterDropdown');
+    dropdown.classList.toggle('open', filterOpen);
+    if (filterOpen) {
+      // Position dropdown to the right of the filter button
+      const btnRect = document.getElementById('filterBtn').getBoundingClientRect();
+      dropdown.style.top  = btnRect.top + 'px';
+      dropdown.style.left = (btnRect.right + 6) + 'px';
+      renderFilterList();
+      document.getElementById('filterSearch').focus();
+    }
+  });
+
+  // Reposition on scroll/resize so it doesn't drift
+  function repositionDropdown() {
+    if (!filterOpen) return;
+    const btnRect = document.getElementById('filterBtn').getBoundingClientRect();
+    const dropdown = document.getElementById('filterDropdown');
+    dropdown.style.top  = btnRect.top + 'px';
+    dropdown.style.left = (btnRect.right + 6) + 'px';
+  }
+  window.addEventListener('scroll', repositionDropdown, true);
+  window.addEventListener('resize', repositionDropdown);
+
+  document.getElementById('filterSearch').addEventListener('input', e => {
+    renderFilterList(e.target.value);
+  });
+
+  document.getElementById('filterSelectAll').addEventListener('click', e => {
+    e.stopPropagation();
+    departments.forEach(d => activeFilters.add(d.name));
+    renderFilterList(document.getElementById('filterSearch').value);
+    currentPage = 1;
+    renderTable();
+  });
+
+  document.getElementById('filterClearAll').addEventListener('click', e => {
+    e.stopPropagation();
+    activeFilters.clear();
+    renderFilterList(document.getElementById('filterSearch').value);
+    currentPage = 1;
+    renderTable();
+  });
+
+  document.addEventListener('click', e => {
+    const btn = document.getElementById('filterBtn');
+    const dropdown = document.getElementById('filterDropdown');
+    if (!btn.contains(e.target) && !dropdown.contains(e.target)) {
+      filterOpen = false;
+      dropdown.classList.remove('open');
+    }
+  });
+
+  /* ════════════════════════════════════════
+     SORT
+  ════════════════════════════════════════ */
+  document.getElementById('sortBtn').addEventListener('click', () => {
+    if (sortAsc === null || sortAsc === false) {
+      sortAsc = true;
+    } else {
+      sortAsc = false;
+    }
+    const btn = document.getElementById('sortBtn');
+    btn.classList.add('active-sort');
+    btn.title = sortAsc ? 'Sorted A→Z (click for Z→A)' : 'Sorted Z→A (click for A→Z)';
+    btn.querySelector('svg').innerHTML = sortAsc
+      ? '<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 4 20 7 17 10" style="stroke-width:1.8"/>'
+      : '<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 14 20 17 17 20" style="stroke-width:1.8"/>';
+    renderTable();
+  });
+
+  /* ════════════════════════════════════════
+     SEARCH
+  ════════════════════════════════════════ */
+  document.getElementById('searchInput').addEventListener('input', e => {
+    searchQuery = e.target.value;
+    currentPage = 1;
+    renderTable();
+  });
+
+  /* ════════════════════════════════════════
+     TOAST
+  ════════════════════════════════════════ */
+  function showToast(type, title, msg) {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    const checkIcon = `<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>`;
+    const errorIcon = `<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+    toast.innerHTML = `
+      <div class="toast-icon">${type === 'success' ? checkIcon : errorIcon}</div>
+      <div class="toast-body">
+        <div class="toast-title">${escHtml(title)}</div>
+        <div class="toast-msg">${escHtml(msg)}</div>
+      </div>
+      <button class="toast-dismiss" onclick="dismissToast(this.parentElement)">✕</button>`;
+    container.appendChild(toast);
+    setTimeout(() => dismissToast(toast), 4500);
+  }
+
+  function dismissToast(el) {
+    if (!el || el.classList.contains('toast-out')) return;
+    el.classList.add('toast-out');
+    setTimeout(() => el.remove(), 320);
+  }
+
+  /* ════════════════════════════════════════
+     CREATE MODAL
+  ════════════════════════════════════════ */
+  function openCreate() {
+    document.getElementById('createInput').value = '';
+    document.getElementById('createModal').classList.add('open');
+    setTimeout(() => document.getElementById('createInput').focus(), 120);
+  }
+  function closeCreate() { document.getElementById('createModal').classList.remove('open'); }
+
+  document.getElementById('btnCreate').addEventListener('click', openCreate);
+  document.getElementById('createModalClose').addEventListener('click', closeCreate);
+  document.getElementById('createCancel').addEventListener('click', closeCreate);
+  document.getElementById('createModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeCreate();
+  });
+
+  document.getElementById('createSave').addEventListener('click', () => {
+    const val = document.getElementById('createInput').value.trim();
+    if (!val) {
+      document.getElementById('createInput').focus();
+      document.getElementById('createInput').style.borderColor = '#c0392b';
+      setTimeout(() => document.getElementById('createInput').style.borderColor = '', 1200);
+      return;
+    }
+    departments.push({ name: val, createdAt: new Date().toISOString() });
+    closeCreate();
+    renderTable();
+    renderFilterList();
+    saveDepartments();
+    showToast('success', 'Department Created', `"${val}" has been added successfully.`);
+  });
+
+  /* ════════════════════════════════════════
+     EDIT MODAL
+  ════════════════════════════════════════ */
+  function openEdit(index) {
+    editingIndex = index;
+    document.getElementById('editInput').value = departments[index].name;
+    document.getElementById('editModal').classList.add('open');
+    setTimeout(() => document.getElementById('editInput').focus(), 120);
+  }
+  function closeEdit() { document.getElementById('editModal').classList.remove('open'); editingIndex = null; }
+
+  document.getElementById('editModalClose').addEventListener('click', closeEdit);
+  document.getElementById('editCancel').addEventListener('click', closeEdit);
+  document.getElementById('editModal').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeEdit();
+  });
+
+  document.getElementById('editSave').addEventListener('click', () => {
+    const val = document.getElementById('editInput').value.trim();
+    if (!val) {
+      document.getElementById('editInput').focus();
+      document.getElementById('editInput').style.borderColor = '#c0392b';
+      setTimeout(() => document.getElementById('editInput').style.borderColor = '', 1200);
+      return;
+    }
+    const oldName = departments[editingIndex].name;
+    if (activeFilters.has(oldName)) {
+      activeFilters.delete(oldName);
+      activeFilters.add(val);
+    }
+    departments[editingIndex] = { name: val, createdAt: departments[editingIndex].createdAt };
+    closeEdit();
+    renderTable();
+    renderFilterList();
+    saveDepartments();
+    showToast('success', 'Department Updated', `Successfully edited from "${oldName}" to "${val}".`);
+  });
+
+  /* ════════════════════════════════════════
+     DELETE
+  ════════════════════════════════════════ */
+  function deleteDept(index) {
+    const name = departments[index].name;
+    Swal.fire({
+      title: 'Delete Department?',
+      html: `Are you sure you want to delete <strong>${name}</strong>?<br>This action cannot be undone.`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: 'Yes, delete it',
+      cancelButtonText: 'Cancel',
+      reverseButtons: true,
+      focusCancel: true,
+    }).then(result => {
+      if (result.isConfirmed) {
+        activeFilters.delete(name);
+        departments.splice(index, 1);
+        renderTable();
+        renderFilterList();
+        saveDepartments();
+        showToast('success', 'Department Deleted', `"${name}" has been removed.`);
+      }
+    });
+  }
+
+  /* ════════════════════════════════════════
+     INIT — load table immediately
+  ════════════════════════════════════════ */
+  renderTable();
+</script>
+
+<!-- ═══════════ LAYOUT (must be last) ═══════════ -->
+<script src="js/layout.js"></script>
+<script>
+  Layout.init({ activePage: 'departments' });
+  syncSidebarCounts();
+</script>
+
+</body>
+</html>

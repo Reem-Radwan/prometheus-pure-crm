@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>All Leads — Prometheus CRM</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--header-h:64px;--clr-orange:#e07b20;--clr-orange-dk:#c96a12;--clr-text:#1e1c1a;--clr-text-sub:#7a7570;--clr-surface:#ffffff;--clr-bg:#f5f3f0;--clr-border:#e0ddd8;--clr-gray:#9a958f;--clr-gray-lt:#5a554f;--radius:7px;--radius-sm:5px;--shadow:0 8px 32px rgba(0,0,0,.12);--transition:.18s ease}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Times New Roman',Times,serif;background:var(--clr-bg);color:var(--clr-text);overflow-x:hidden}
+    .page-body{margin-top:var(--header-h);padding:16px 24px}
+    .page-header{display:flex;align-items:center;justify-content:space-between;margin-top:20px;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+    .page-header-left{display:flex;align-items:center;gap:16px}
+    .page-icon{width:52px;height:52px;background:linear-gradient(135deg,rgba(224,123,32,.12),rgba(224,123,32,.06));border:1.5px solid rgba(224,123,32,.25);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .page-icon svg{width:26px;height:26px;stroke:var(--clr-orange);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .page-title h1{font-family:'Times New Roman',Times,serif;font-size:1.65rem;font-weight:700;color:var(--clr-text);letter-spacing:.01em;line-height:1.1}
+    .page-title p{font-size:.8rem;color:var(--clr-text-sub);margin-top:3px;letter-spacing:.02em}
+    .header-btns{display:flex;gap:8px;flex-wrap:wrap}
+    .btn-export{display:flex;align-items:center;gap:8px;background:var(--clr-surface);color:var(--clr-gray-lt);border:1px solid var(--clr-border);padding:10px 18px;border-radius:var(--radius);font-family:'Times New Roman',Times,serif;font-size:.85rem;font-weight:500;cursor:pointer;transition:all var(--transition)}
+    .btn-export:hover{background:#f0ede8;border-color:#ccc;color:var(--clr-text)}
+    .btn-export svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .kpi-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:14px}
+    .kpi-card{background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;transition:box-shadow var(--transition),border-color var(--transition)}
+    .kpi-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.07);border-color:rgba(224,123,32,.2)}
+    .kpi-icon{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .kpi-icon svg{width:20px;height:20px;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .kpi-icon.orange{background:rgba(224,123,32,.1)}.kpi-icon.orange svg{stroke:var(--clr-orange);fill:none}
+    .kpi-icon.green{background:rgba(39,174,96,.1)}.kpi-icon.green svg{stroke:#27ae60;fill:none}
+    .kpi-icon.blue{background:rgba(41,128,185,.1)}.kpi-icon.blue svg{stroke:#2980b9;fill:none}
+    .kpi-icon.purple{background:rgba(142,68,173,.1)}.kpi-icon.purple svg{stroke:#8e44ad;fill:none}
+    .kpi-icon.red{background:rgba(192,57,43,.1)}.kpi-icon.red svg{stroke:#c0392b;fill:none}
+    .kpi-icon.teal{background:rgba(22,160,133,.1)}.kpi-icon.teal svg{stroke:#16a085;fill:none}
+    .kpi-value{font-family:'Times New Roman',Times,serif;font-size:1.6rem;font-weight:700;color:var(--clr-text);line-height:1}
+    .kpi-label{font-size:.72rem;color:var(--clr-text-sub);letter-spacing:.05em;text-transform:uppercase;margin-top:4px;font-weight:500}
+    .search-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+    .search-wrap{position:relative;flex:0 0 420px}
+    .search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--clr-gray);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+    .search-input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--clr-border);border-radius:var(--radius);background:var(--clr-surface);font-family:'Times New Roman',Times,serif;font-size:.84rem;color:var(--clr-text);outline:none;transition:border-color var(--transition),box-shadow var(--transition)}
+    .search-input::placeholder{color:var(--clr-gray)}
+    .search-input:focus{border-color:var(--clr-orange);box-shadow:0 0 0 3px rgba(224,123,32,.1)}
+    .search-results-hint{font-size:.78rem;color:var(--clr-text-sub)}
+    .active-filters-bar{display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+    .active-filters-bar.has-filters{display:flex}
+    .afc{display:inline-flex;align-items:center;gap:5px;background:rgba(224,123,32,.1);border:1px solid rgba(224,123,32,.25);color:var(--clr-orange-dk);border-radius:20px;padding:3px 10px;font-size:.73rem;font-weight:500}
+    .afc button{border:none;background:none;cursor:pointer;color:var(--clr-orange-dk);font-size:1rem;line-height:1;padding:0 0 0 2px;display:flex;align-items:center;opacity:.7}
+    .afc button:hover{opacity:1}
+    .table-card{background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:10px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+    .table-scroll-wrap{overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch}
+    table{width:100%;border-collapse:collapse;min-width:1300px}
+    thead tr{background:#faf9f7;border-bottom:1.5px solid var(--clr-border)}
+    thead th{padding:9px 12px;text-align:center;font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--clr-text-sub);white-space:nowrap}
+    .th-inner{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+    .th-icon-btn{width:22px;height:22px;border:none;background:none;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;color:var(--clr-gray);padding:0}
+    .th-icon-btn:hover{background:rgba(224,123,32,.1);color:var(--clr-orange)}
+    .th-icon-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .th-icon-btn.active-sort,.th-icon-btn.active-filter{color:var(--clr-orange);background:rgba(224,123,32,.1)}
+    tbody tr{border-bottom:1px solid var(--clr-border);transition:background var(--transition)}
+    tbody tr:last-child{border-bottom:none}
+    tbody tr:hover{background:#faf9f7}
+    tbody td{padding:9px 12px;font-size:.87rem;color:var(--clr-text);white-space:nowrap;text-align:center;vertical-align:middle}
+    thead th:first-child,tbody td:first-child{position:sticky;left:0;z-index:3;background:var(--clr-surface)}
+    thead th:first-child{background:#faf9f7;z-index:4}
+    tbody tr:hover td:first-child{background:#faf9f7}
+    .lead-name-text{font-weight:500}
+    .source-badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:.68rem;font-weight:600}
+    .src-callcenter{background:rgba(41,128,185,.1);color:#2980b9}
+    .src-broker{background:rgba(142,68,173,.1);color:#8e44ad}
+    .src-walkin{background:rgba(39,174,96,.1);color:#27ae60}
+    .src-event{background:rgba(224,123,32,.1);color:var(--clr-orange-dk)}
+    .src-vip{background:rgba(192,57,43,.1);color:#c0392b}
+    .src-sales{background:rgba(22,160,133,.1);color:#16a085}
+    .action-btns{display:flex;align-items:center;justify-content:center;gap:6px}
+    .action-btn{width:32px;height:32px;border:1px solid var(--clr-border);background:var(--clr-surface);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--transition),border-color var(--transition)}
+    .action-btn svg{width:14px;height:14px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    .action-btn.view svg{stroke:var(--clr-gray-lt)}.action-btn.view:hover{background:rgba(41,128,185,.08);border-color:rgba(41,128,185,.3)}.action-btn.view:hover svg{stroke:#2980b9}
+    .action-btn.delete svg{stroke:var(--clr-gray-lt)}.action-btn.delete:hover{background:rgba(192,57,43,.07);border-color:rgba(192,57,43,.3)}.action-btn.delete:hover svg{stroke:#c0392b}
+    .action-btn.history svg{stroke:var(--clr-gray-lt)}.action-btn.history:hover{background:rgba(142,68,173,.08);border-color:rgba(142,68,173,.3)}.action-btn.history:hover svg{stroke:#8e44ad}
+
+    /* ── History Modal ── */
+    .hist-modal{width:720px}
+    .hist-empty{text-align:center;padding:32px 20px;color:var(--clr-text-sub);font-size:.85rem}
+    .hist-empty svg{width:40px;height:40px;stroke:var(--clr-border);fill:none;stroke-width:1.3;display:block;margin:0 auto 10px}
+    .hist-timeline{position:relative;padding-left:28px}
+    .hist-timeline::before{content:'';position:absolute;left:10px;top:0;bottom:0;width:2px;background:var(--clr-border);border-radius:2px}
+    .hist-group{margin-bottom:22px}
+    .hist-group-title{font-size:.67rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--clr-orange-dk);margin-bottom:10px;padding-bottom:5px;border-bottom:1px solid rgba(224,123,32,.15)}
+    .hist-item{position:relative;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:9px;padding:12px 14px;margin-bottom:8px;transition:box-shadow .15s,border-color .15s}
+    .hist-item:hover{box-shadow:0 3px 14px rgba(0,0,0,.07);border-color:rgba(224,123,32,.2)}
+    .hist-dot{position:absolute;left:-23px;top:14px;width:10px;height:10px;border-radius:50%;border:2px solid var(--clr-surface);box-shadow:0 0 0 1.5px var(--clr-border)}
+    .hist-dot.call{background:#2980b9;box-shadow:0 0 0 1.5px rgba(41,128,185,.4)}
+    .hist-dot.meeting{background:var(--clr-orange);box-shadow:0 0 0 1.5px rgba(224,123,32,.4)}
+    .hist-dot.followup{background:#8e44ad;box-shadow:0 0 0 1.5px rgba(142,68,173,.4)}
+    .hist-item-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+    .hist-item-type{display:flex;align-items:center;gap:7px;font-size:.8rem;font-weight:600;color:var(--clr-text)}
+    .hist-item-type svg{width:13px;height:13px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .hist-item-type.call-type svg{stroke:#2980b9}
+    .hist-item-type.meeting-type svg{stroke:var(--clr-orange)}
+    .hist-item-type.followup-type svg{stroke:#8e44ad}
+    .hist-item-date{font-size:.75rem;color:var(--clr-text-sub);white-space:nowrap}
+    .hist-badges{display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+    .hist-kv-row{display:flex;gap:16px;flex-wrap:wrap}
+    .hist-kv{display:flex;flex-direction:column;gap:2px}
+    .hist-kv-label{font-size:.63rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--clr-text-sub)}
+    .hist-kv-val{font-size:.82rem;color:var(--clr-text);font-weight:500}
+    .hist-feedback{margin-top:8px;padding-top:8px;border-top:1px solid var(--clr-border);font-size:.82rem;color:var(--clr-text-sub);line-height:1.5}
+    .hist-feedback strong{color:var(--clr-text);font-weight:600}
+    .hist-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+    .hist-tab{padding:6px 14px;border:1px solid var(--clr-border);border-radius:20px;font-size:.76rem;font-weight:600;cursor:pointer;background:var(--clr-surface);color:var(--clr-text-sub);transition:all .15s;letter-spacing:.03em}
+    .hist-tab:hover{border-color:var(--clr-orange);color:var(--clr-orange)}
+    .hist-tab.active{background:var(--clr-orange);border-color:var(--clr-orange);color:#fff}
+    .hist-tab-count{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;font-size:.68rem;margin-left:5px;background:rgba(255,255,255,.25);color:inherit}
+    .hist-tab.active .hist-tab-count{background:rgba(255,255,255,.3);color:#fff}
+    .hist-tab:not(.active) .hist-tab-count{background:rgba(0,0,0,.07);color:var(--clr-text-sub)}
+    .hist-summary-strip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;padding:12px 14px;background:linear-gradient(135deg,rgba(224,123,32,.05),rgba(224,123,32,.02));border:1px solid rgba(224,123,32,.15);border-radius:9px}
+    .hist-stat{display:flex;flex-direction:column;gap:2px;flex:1;min-width:80px}
+    .hist-stat-val{font-size:1.2rem;font-weight:700;color:var(--clr-text);line-height:1}
+    .hist-stat-label{font-size:.65rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--clr-text-sub)}
+    .no-results-row td{text-align:center;padding:40px 18px;color:var(--clr-text-sub);font-size:.85rem}
+    .hl{background:rgba(224,123,32,.2);border-radius:2px}
+    /* Phone cell */
+    .phone-cell{color:#000!important;cursor:pointer;user-select:none;transition:font-weight .15s}
+    .phone-cell:hover{font-weight:700!important}
+    .phone-popup{position:fixed;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:8px;box-shadow:var(--shadow);z-index:99999;min-width:200px;overflow:hidden;display:none}
+    .phone-popup.open{display:block}
+    .phone-popup-item{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;font-size:.84rem;color:var(--clr-text);transition:background .12s;border:none;background:none;width:100%;font-family:'Times New Roman',Times,serif;text-decoration:none}
+    .phone-popup-item:hover{background:#f7f3ee}
+    .phone-popup-item svg{width:15px;height:15px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;flex-shrink:0}
+    .phone-popup-item.wa{color:#1a9e50}
+    .phone-popup-item.wa svg{stroke:#25d366}
+    .phone-popup-item.copy svg{stroke:var(--clr-orange)}
+    /* Filter dropdown */
+    .filter-dropdown{position:fixed;width:250px;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:8px;box-shadow:var(--shadow);z-index:9999;overflow:hidden;display:none}
+    .filter-dropdown.open{display:block}
+    .filter-dd-head{padding:10px 14px 8px;border-bottom:1px solid var(--clr-border);background:#faf9f7}
+    .filter-dd-head p{font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--clr-text-sub);margin-bottom:8px}
+    .filter-search{width:100%;padding:7px 10px;border:1px solid var(--clr-border);border-radius:var(--radius-sm);font-family:'Times New Roman',Times,serif;font-size:.8rem;color:var(--clr-text);outline:none}
+    .filter-search:focus{border-color:var(--clr-orange)}
+    .filter-list{max-height:200px;overflow-y:auto;padding:6px 0;scrollbar-width:thin;scrollbar-color:var(--clr-border) transparent}
+    .filter-item{display:flex;align-items:center;gap:9px;padding:7px 14px;cursor:pointer;transition:background .12s}
+    .filter-item:hover{background:#f7f3ee}
+    .filter-item input[type="checkbox"]{accent-color:var(--clr-orange);width:14px;height:14px;cursor:pointer;flex-shrink:0}
+    .filter-actions{display:flex;gap:8px;padding:8px 14px 10px;border-top:1px solid var(--clr-border)}
+    .filter-btn{flex:1;padding:7px 0;font-family:'Times New Roman',Times,serif;font-size:.76rem;font-weight:500;border-radius:var(--radius-sm);cursor:pointer;letter-spacing:.03em;border:none;transition:background .15s}
+    .filter-btn.select-all{background:var(--clr-orange);color:#fff}.filter-btn.select-all:hover{background:var(--clr-orange-dk)}
+    .filter-btn.clear-all{background:#e8e5e0;color:var(--clr-gray-lt)}.filter-btn.clear-all:hover{background:#d8d4ce}
+    /* Date tree */
+    .date-tree-year{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;cursor:pointer;font-size:.83rem;font-weight:600;color:var(--clr-text);transition:background .12s;user-select:none}
+    .date-tree-year:hover{background:#f7f3ee}
+    .date-tree-chevron{transition:transform .18s;font-size:.7rem;color:var(--clr-gray)}
+    .date-tree-chevron.open{transform:rotate(90deg)}
+    .date-tree-months{display:none;padding:0 0 4px 18px}
+    .date-tree-months.open{display:block}
+    /* Toast */
+    .toast-container{position:fixed;top:calc(var(--header-h)+16px);right:24px;display:flex;flex-direction:column;gap:10px;z-index:99999;pointer-events:none}
+    .toast{display:flex;align-items:flex-start;gap:12px;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:9px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,.13);min-width:280px;max-width:360px;pointer-events:all;animation:toastIn .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+    .toast::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+    .toast.success::before{background:#27ae60}.toast.error::before{background:#c0392b}
+    .toast-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .toast.success .toast-icon{background:rgba(39,174,96,.1)}.toast.error .toast-icon{background:rgba(192,57,43,.1)}
+    .toast-icon svg{width:14px;height:14px;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    .toast.success .toast-icon svg{stroke:#27ae60}.toast.error .toast-icon svg{stroke:#c0392b}
+    .toast-body{flex:1}.toast-title{font-size:.83rem;font-weight:600;color:var(--clr-text);line-height:1.2}
+    .toast-msg{font-size:.77rem;color:var(--clr-text-sub);margin-top:3px;line-height:1.4}
+    .toast-dismiss{border:none;background:none;cursor:pointer;color:var(--clr-gray);padding:0;line-height:1;font-size:1rem;transition:color .15s}
+    .toast-dismiss:hover{color:var(--clr-text)}
+    .toast-out{animation:toastOut .3s cubic-bezier(.4,0,.2,1) forwards}
+    @keyframes toastIn{from{opacity:0;transform:translateX(32px) scale(.96)}to{opacity:1;transform:translateX(0) scale(1)}}
+    @keyframes toastOut{from{opacity:1;transform:translateX(0) scale(1)}to{opacity:0;transform:translateX(32px) scale(.96)}}
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(30,28,26,.35);backdrop-filter:blur(3px);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+    .modal-backdrop.open{opacity:1;visibility:visible}
+    .modal{background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:12px;width:600px;max-width:calc(100vw - 32px);max-height:calc(100vh - 48px);overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.18);transform:translateY(-16px) scale(.97);transition:transform .22s cubic-bezier(.4,0,.2,1)}
+    .modal-backdrop.open .modal{transform:translateY(0) scale(1)}
+    .modal-header{padding:20px 24px 16px;border-bottom:1px solid var(--clr-border);background:#faf9f7;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2}
+    .modal-title-wrap{display:flex;align-items:center;gap:12px}
+    .modal-icon{width:38px;height:38px;background:rgba(224,123,32,.1);border-radius:9px;display:flex;align-items:center;justify-content:center}
+    .modal-icon svg{width:18px;height:18px;stroke:var(--clr-orange);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .modal-title{font-family:'Times New Roman',Times,serif;font-size:1.1rem;font-weight:700;color:var(--clr-text)}
+    .modal-sub{font-size:.75rem;color:var(--clr-text-sub);margin-top:2px}
+    .modal-close-btn{width:28px;height:28px;border:none;background:none;cursor:pointer;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;transition:background var(--transition);color:var(--clr-gray)}
+    .modal-close-btn:hover{background:rgba(0,0,0,.06);color:var(--clr-text)}
+    .modal-close-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+    .modal-body{padding:22px 24px}
+    .modal-footer{padding:16px 24px 20px;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--clr-border);background:#faf9f7;position:sticky;bottom:0;z-index:2}
+    .btn-close-modal{padding:9px 20px;border:1px solid var(--clr-border);border-radius:var(--radius);background:var(--clr-surface);font-family:'Times New Roman',Times,serif;font-size:.84rem;color:var(--clr-gray-lt);cursor:pointer;transition:background var(--transition)}
+    .btn-close-modal:hover{background:#f0ede8}
+    .view-kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .view-kv-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--clr-text-sub);margin-bottom:4px}
+    .view-kv-val{font-size:.9rem;color:var(--clr-text);font-weight:500}
+    .modal-section-title{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--clr-orange-dk);margin:18px 0 10px;padding-bottom:5px;border-bottom:1px solid var(--clr-border)}
+    /* Pagination */
+    .pagination-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;flex-wrap:wrap;gap:10px}
+    .pg-info{font-size:.78rem;color:var(--clr-text-sub)}
+    .pg-controls{display:flex;align-items:center;gap:4px}
+    .pg-btn{min-width:32px;height:32px;padding:0 6px;border:1px solid var(--clr-border);background:var(--clr-surface);border-radius:var(--radius-sm);font-family:'Times New Roman',Times,serif;font-size:.85rem;color:var(--clr-gray-lt);cursor:pointer;transition:all var(--transition);display:flex;align-items:center;justify-content:center}
+    .pg-btn:hover:not(:disabled){background:#f0ede8;border-color:#ccc;color:var(--clr-text)}
+    .pg-btn:disabled{opacity:.35;cursor:default}
+    .pg-btn.active{background:var(--clr-orange);border-color:var(--clr-orange);color:#fff;font-weight:600}
+    .pg-numbers{display:flex;align-items:center;gap:4px}
+
+    /* ── New source badges ── */
+    .src-campaign{background:rgba(224,123,32,.12);color:#b5600e}
+    .src-tvad{background:rgba(142,68,173,.12);color:#7d3ca7}
+    .src-event-ind{background:rgba(39,174,96,.12);color:#1e8c4f}
+    .src-streetad{background:rgba(22,160,133,.12);color:#0e7a65}
+    .src-socialad{background:rgba(41,128,185,.12);color:#1f6fa0}
+        
+    /* Source detail popup (call-center style) */
+    .detail-pop{position:fixed;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:9px;box-shadow:0 4px 14px rgba(0,0,0,.08);z-index:9998;padding:14px 18px;min-width:200px;max-width:300px;display:none}
+    .detail-pop.open{display:block;animation:popIn .15s cubic-bezier(.4,0,.2,1)}
+    @keyframes popIn{from{opacity:0;transform:scale(.94) translateY(4px)}to{opacity:1;transform:scale(1) translateY(0)}}
+    .detail-pop-icon{width:28px;height:28px;border-radius:7px;background:var(--pop-bg,rgba(224,123,32,.1));display:flex;align-items:center;justify-content:center;margin-bottom:8px;flex-shrink:0}
+    .detail-pop-icon svg{width:14px;height:14px;stroke:var(--pop-accent,var(--clr-orange));fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .detail-pop-label{font-size:.6rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#000;margin-bottom:4px}
+    .detail-pop-val{font-size:.88rem;font-weight:700;color:var(--pop-accent,#2980b9)}
+    .detail-pop-type{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:12px;font-size:.67rem;font-weight:700;background:var(--pop-bg,rgba(224,123,32,.1));color:var(--pop-accent,var(--clr-orange-dk));letter-spacing:.04em}
+    .detail-pop-sub{font-size:.78rem;color:var(--clr-text-sub);margin-top:8px;padding-top:8px;border-top:1px solid var(--clr-border)}
+    .detail-pop-sub-label{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#000;margin-bottom:3px}
+    .detail-pop-sub-val{font-size:.82rem;font-weight:600;color:var(--pop-accent,var(--clr-orange-dk))}
+    .detail-pop-row{display:flex;flex-direction:column;gap:3px}
+    .detail-pop-row-label{font-size:.6rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#000}
+    .detail-pop-row-val{font-size:.9rem;font-weight:700;color:var(--pop-accent,var(--clr-orange-dk))}
+    .source-badge.clickable{cursor:pointer;transition:opacity .15s,transform .12s}
+    .source-badge.clickable:hover{opacity:.78;transform:scale(1.07)}
+
+
+    /* ══════════════════════════════════════════
+       RESPONSIVE & MOBILE STYLES
+       ══════════════════════════════════════════ */
+
+    /* ── Tablet (≤ 1100px) ── */
+    @media(max-width:1100px){
+      .kpi-grid{grid-template-columns:repeat(4,1fr) !important}
+    }
+
+    /* ── Small tablet (≤ 900px) ── */
+    @media(max-width:900px){
+      .kpi-grid{grid-template-columns:repeat(3,1fr) !important}
+      .page-title h1{font-size:1.35rem}
+    }
+
+    /* ── Large mobile (≤ 768px) ── */
+    @media(max-width:768px){
+      .page-body{padding:12px 14px}
+      .page-header{margin-top:12px;margin-bottom:10px;flex-direction:column;align-items:flex-start;gap:12px}
+      .page-header-left{gap:12px}
+      .page-icon{width:44px;height:44px}
+      .page-title h1{font-size:1.25rem}
+      .header-btns{width:100%}
+      .btn-export{width:100%;justify-content:center}
+      .kpi-grid{grid-template-columns:repeat(2,1fr) !important;gap:8px;margin-bottom:12px}
+      .kpi-card{padding:10px 12px;gap:10px}
+      .kpi-icon{width:36px;height:36px;border-radius:8px}
+      .kpi-icon svg{width:17px;height:17px}
+      .kpi-value{font-size:1.35rem}
+      .kpi-label{font-size:.66rem}
+      .search-row{gap:8px}
+      .search-wrap{flex:1 1 auto;min-width:0}
+      .search-results-hint{font-size:.72rem;white-space:nowrap;flex-shrink:0}
+      .toast-container{right:12px;left:12px}
+      .toast{min-width:0;max-width:100%}
+    }
+
+    /* ── Mobile (≤ 640px) ── */
+    @media(max-width:640px){
+      .page-body{padding:10px}
+      .kpi-grid{grid-template-columns:repeat(2,1fr) !important;gap:7px}
+      .kpi-card{padding:9px 10px;gap:8px}
+      .kpi-value{font-size:1.2rem}
+      .search-results-hint{display:none}
+      .active-filters-bar{gap:5px}
+      .afc{font-size:.7rem;padding:3px 8px}
+      .pagination-bar{padding:10px 0;gap:6px}
+      .pg-info{font-size:.72rem;width:100%;order:2}
+      .pg-controls{order:1}
+      .pg-btn{min-width:30px;height:30px;font-size:.8rem}
+      /* Modal slides up from bottom */
+      .modal{width:100%;max-width:100%;max-height:90vh;border-radius:14px 14px 0 0;position:fixed;bottom:0;left:0;right:0;top:auto;transform:translateY(100%) !important}
+      .modal-backdrop{align-items:flex-end}
+      .modal-backdrop.open .modal{transform:translateY(0) !important}
+      .modal-body{padding:16px}
+      .modal-header{padding:16px 16px 12px}
+      .modal-footer{padding:12px 16px 20px}
+      .view-kv-grid{grid-template-columns:1fr 1fr;gap:10px}
+    }
+
+    /* ── Very small mobile (≤ 380px) ── */
+    @media(max-width:380px){
+      .kpi-grid{grid-template-columns:repeat(2,1fr) !important}
+      .kpi-value{font-size:1.1rem}
+      .page-title h1{font-size:1.1rem}
+      .view-kv-grid{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+<main class="page-body">
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+      <div class="page-title"><h1>All Leads</h1><p>Complete overview of all leads across every source channel</p></div>
+    </div>
+    <div class="header-btns">
+      <button class="btn-export" id="btnExport"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Export CSV</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+    <div class="kpi-card"><div class="kpi-icon orange"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="kpi-body"><div class="kpi-value" id="kpiTotal">0</div><div class="kpi-label">Total Leads</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon blue"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.82A16 16 0 0 0 16 16.91l.84-.85a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 23.73 18z"/></svg></div><div class="kpi-body"><div class="kpi-value" id="kpiCallCenter">0</div><div class="kpi-label">Call Center</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon purple"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div class="kpi-body"><div class="kpi-value" id="kpiBroker">0</div><div class="kpi-label">Broker</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon green"><svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div><div class="kpi-body"><div class="kpi-value" id="kpiWalkin">0</div><div class="kpi-label">Walk-In</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon orange"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div><div class="kpi-body"><div class="kpi-value" id="kpiEvent">0</div><div class="kpi-label">Event</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon red"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><div class="kpi-body"><div class="kpi-value" id="kpiVip">0</div><div class="kpi-label">VIP</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon orange" style="background:rgba(181,96,14,.12)"><svg viewBox="0 0 24 24" style="stroke:#b5600e"><path d="M3 3h18v4H3z"/><path d="M3 7l2 14h14l2-14"/></svg></div><div class="kpi-body"><div class="kpi-value" id="kpiCampaign">0</div><div class="kpi-label">Campaign</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon purple" style="background:rgba(125,60,167,.12)"><svg viewBox="0 0 24 24" style="stroke:#7d3ca7"><rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/></svg></div><div class="kpi-body"><div class="kpi-value" id="kpiTvAd">0</div><div class="kpi-label">TV Ad</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon teal" style="background:rgba(14,122,101,.12)"><svg viewBox="0 0 24 24" style="stroke:#0e7a65"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><div class="kpi-body"><div class="kpi-value" id="kpiStreetAd">0</div><div class="kpi-label">Street Ad</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon blue" style="background:rgba(31,111,160,.12)"><svg viewBox="0 0 24 24" style="stroke:#1f6fa0"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg></div><div class="kpi-body"><div class="kpi-value" id="kpiSocialAd">0</div><div class="kpi-label">Social Media</div></div></div>
+    <div class="kpi-card"><div class="kpi-icon teal"><svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div><div class="kpi-body"><div class="kpi-value" id="kpiSales">0</div><div class="kpi-label">Sales</div></div></div>
+  </div>
+
+  <div class="search-row">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search by name, phone, national ID, broker, created by…" autocomplete="off">
+    </div>
+    <span class="search-results-hint" id="searchHint"></span>
+  </div>
+  <div class="active-filters-bar" id="activeFiltersBar"></div>
+
+  <div class="table-card">
+    <div class="table-scroll-wrap">
+      <table>
+        <thead><tr>
+          <th><div class="th-inner">Name
+            <button class="th-icon-btn" id="sortNameBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterNameBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Phone
+            <button class="th-icon-btn" id="filterPhoneBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">National ID
+            <button class="th-icon-btn" id="filterNationalIdBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Source
+            <button class="th-icon-btn" id="sortSourceBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterSourceBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Created By
+            <button class="th-icon-btn" id="sortCreatedByBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterCreatedByBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Team Assigned
+            <button class="th-icon-btn" id="sortTeamBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterTeamBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Assigned To
+            <button class="th-icon-btn" id="sortAssignedBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterAssignedBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Date Added
+            <button class="th-icon-btn" id="sortDateBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterDateBtn" title="Filter by Date"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Actions</div></th>
+        </tr></thead>
+        <tbody id="leadsTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <!-- Pagination -->
+  <div class="pagination-bar" id="paginationBar">
+    <span class="pg-info" id="pgInfo"></span>
+    <div class="pg-controls">
+      <button class="pg-btn" id="pgFirst" title="First page" onclick="goPage(1)">«</button>
+      <button class="pg-btn" id="pgPrev"  title="Previous"   onclick="goPage(currentPage-1)">‹</button>
+      <div class="pg-numbers" id="pgNumbers"></div>
+      <button class="pg-btn" id="pgNext"  title="Next"       onclick="goPage(currentPage+1)">›</button>
+      <button class="pg-btn" id="pgLast"  title="Last page"  onclick="goPage(totalPages)">»</button>
+    </div>
+  </div>
+</main>
+
+<!-- History Modal -->
+<div class="modal-backdrop" id="historyModal">
+  <div class="modal hist-modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon" style="background:rgba(142,68,173,.1)"><svg viewBox="0 0 24 24" style="stroke:#8e44ad;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;width:18px;height:18px"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+        <div><div class="modal-title" id="histModalTitle">Lead History</div><div class="modal-sub" id="histModalSub"></div></div>
+      </div>
+      <button class="modal-close-btn" id="histModalClose"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="histModalBody"></div>
+    <div class="modal-footer"><button class="btn-close-modal" id="histClose">Close</button></div>
+  </div>
+</div>
+
+<!-- Phone popup -->
+<div class="phone-popup" id="phonePopup">
+  <div class="phone-popup-item copy" id="phonePopupCopy">
+    <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    Copy Number
+  </div>
+  <a class="phone-popup-item wa" id="phonePopupWa" href="#" target="_blank">
+    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    Send WhatsApp
+  </a>
+</div>
+
+<!-- Filter Dropdowns -->
+<div class="filter-dropdown" id="filterNameDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Name</p><input type="text" class="filter-search" id="filterNameSearch" placeholder="Search…"></div>
+  <div class="filter-list" id="filterNameList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterNameSelectAll">Select All</button><button class="filter-btn clear-all" id="filterNameClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterPhoneDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Phone</p><input type="text" class="filter-search" id="filterPhoneSearch" placeholder="Search…"></div>
+  <div class="filter-list" id="filterPhoneList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterPhoneSelectAll">Select All</button><button class="filter-btn clear-all" id="filterPhoneClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterNationalIdDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by National ID</p><input type="text" class="filter-search" id="filterNationalIdSearch" placeholder="Search…"></div>
+  <div class="filter-list" id="filterNationalIdList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterNationalIdSelectAll">Select All</button><button class="filter-btn clear-all" id="filterNationalIdClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterSourceDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Source</p></div>
+  <div class="filter-list" id="filterSourceList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterSourceSelectAll">Select All</button><button class="filter-btn clear-all" id="filterSourceClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterCreatedByDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Created By</p><input type="text" class="filter-search" id="filterCreatedBySearch" placeholder="Search…"></div>
+  <div class="filter-list" id="filterCreatedByList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterCreatedBySelectAll">Select All</button><button class="filter-btn clear-all" id="filterCreatedByClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterTeamDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Team Assigned</p><input type="text" class="filter-search" id="filterTeamSearch" placeholder="Search…"></div>
+  <div class="filter-list" id="filterTeamList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterTeamSelectAll">Select All</button><button class="filter-btn clear-all" id="filterTeamClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterAssignedDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Assigned To</p><input type="text" class="filter-search" id="filterAssignedSearch" placeholder="Search…"></div>
+  <div class="filter-list" id="filterAssignedList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterAssignedSelectAll">Select All</button><button class="filter-btn clear-all" id="filterAssignedClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterDateDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Date Added</p></div>
+  <div class="filter-list" id="filterDateList" style="max-height:220px"></div>
+  <div class="filter-actions">
+    <button class="filter-btn select-all" id="filterDateSelectAll">Select All</button>
+    <button class="filter-btn clear-all" id="filterDateClearAll">Clear All</button>
+  </div>
+</div>
+
+<!-- View Modal -->
+<div class="modal-backdrop" id="viewModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div><div class="modal-title" id="viewModalTitle">Lead Details</div><div class="modal-sub" id="viewModalSub"></div></div>
+      </div>
+      <button class="modal-close-btn" id="viewModalClose"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="viewModalBody"></div>
+    <div class="modal-footer"><button class="btn-close-modal" id="viewClose">Close</button></div>
+  </div>
+</div>
+
+
+
+<!-- Source detail popup -->
+<div class="detail-pop" id="detailPop" onclick="event.stopPropagation()"></div>
+
+<script src="js/layout.js"></script>
+<script>
+try{ Layout.init({ activePage: 'all-leads' }); }catch(e){}
+
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const SOURCE_LABELS = {
+  callcenter:'Call Center', broker:'Broker', walkin:'Walk-In', event:'Event', vip:'VIP', sales:'Sales',
+  campaign:'Campaign', tvad:'TV Ad', streetad:'Street Ad', socialad:'Social Media'
+};
+const SOURCE_CLASSES = {
+  callcenter:'src-callcenter', broker:'src-broker', walkin:'src-walkin', event:'src-event', vip:'src-vip', sales:'src-sales',
+  campaign:'src-campaign', tvad:'src-tvad', streetad:'src-streetad', socialad:'src-socialad'
+};
+
+const _seedLeads = [
+  // Call Center leads
+  { id:'lead-001', source:'callcenter', name:'Nour El-Din Mansour',   phone:'+20 100 234 5678', email:'nour.mansour@gmail.com',    nationalId:'29501012345678', knewUsVia:'TV Ad',           brokerName:'', eventName:'', tvAdName:'Summer Campaign 2025', socialAdName:'', date:'2025-06-02', notes:'Interested in New Cairo units.',           createdBy:'Ahmed Kamal',   teamAssigned:'Sales Team A',  assignedTo:'Sara Nabil' },
+  { id:'lead-002', source:'callcenter', name:'Dina Fawzy',            phone:'+20 112 345 6789', email:'dina.fawzy@yahoo.com',      nationalId:'29803054321098', knewUsVia:'Social Media',     brokerName:'', eventName:'', tvAdName:'', socialAdName:'Facebook Ramadan Ads', date:'2025-06-03', notes:'',                                         createdBy:'Ahmed Kamal',   teamAssigned:'Sales Team A',  assignedTo:'Omar Sherif' },
+  { id:'lead-003', source:'callcenter', name:'Khaled Samir',          phone:'+20 100 456 7890', email:'',                          nationalId:'29007081234560', knewUsVia:'Friend',           brokerName:'', eventName:'',                   date:'2025-06-04', notes:'Budget around 2M EGP.',                    createdBy:'Mona Hassan',   teamAssigned:'Sales Team B',  assignedTo:'Rania Fouad' },
+  { id:'lead-014', source:'callcenter', name:'Aya Mostafa Rizk',      phone:'+20 112 567 8902', email:'',                          nationalId:'30002019900112', knewUsVia:'Google Ad',        brokerName:'', eventName:'',                   date:'2025-06-06', notes:'',                                         createdBy:'Mona Hassan',   teamAssigned:'Sales Team B',  assignedTo:'Rania Fouad' },
+  { id:'lead-016', source:'callcenter', name:'Fatma El-Zahraa',       phone:'+20 111 234 5671', email:'fatma.zahraa@gmail.com',    nationalId:'29608141122334', knewUsVia:'Radio',            brokerName:'', eventName:'',                   date:'2024-11-15', notes:'Called twice.',                            createdBy:'Ahmed Kamal',   teamAssigned:'Sales Team A',  assignedTo:'Sara Nabil' },
+  { id:'lead-cc-4', source:'callcenter', name:'Sara Ahmed Fouad',     phone:'+20 101 678 9012', email:'sara.fouad@gmail.com',      nationalId:'30106043210987', knewUsVia:'Event',            brokerName:'', eventName:'Cairo Property Expo', date:'2025-06-05', notes:'Wants 3-bedroom unit.',                    createdBy:'Ahmed Kamal',   teamAssigned:'Sales Team A',  assignedTo:'Omar Sherif' },
+  // Broker leads — createdBy shows the broker company name (synced from broker-leads page)
+  { id:'lead-004', source:'broker',     name:'Laila Abdel-Aziz',      phone:'+20 111 567 8901', email:'laila.aziz@hotmail.com',    nationalId:'29205143210987', knewUsVia:'Broker',           brokerName:'Ahmed Hassan Realty', eventName:'', date:'2025-05-20', notes:'Looking for Sheikh Zayed villa.',           createdBy:'Ahmed Hassan Realty', teamAssigned:'Broker Team',   assignedTo:'Hana Adel' },
+  { id:'lead-005', source:'broker',     name:'Omar Sherif Naguib',    phone:'+20 100 678 9012', email:'',                          nationalId:'29809257654321', knewUsVia:'Broker',           brokerName:'Ahmed Hassan Realty', eventName:'', date:'2025-05-22', notes:'',                                         createdBy:'Ahmed Hassan Realty', teamAssigned:'Broker Team',   assignedTo:'Hana Adel' },
+  { id:'lead-006', source:'broker',     name:'Yasmine Tarek',         phone:'+20 122 789 0123', email:'yasmine.t@gmail.com',       nationalId:'30001309876543', knewUsVia:'Broker',           brokerName:'Sara Mostafa',        eventName:'', date:'2025-05-28', notes:'Prefers ground floor.',                    createdBy:'Sara Mostafa',        teamAssigned:'Broker Team',   assignedTo:'Karim Adel' },
+  { id:'lead-007', source:'broker',     name:'Hany Ramadan',          phone:'+20 100 890 1234', email:'',                          nationalId:'29604221122334', knewUsVia:'Broker',           brokerName:'Cairo Realty Group',  eventName:'', date:'2025-05-15', notes:'Inquired about payment plans.',            createdBy:'Cairo Realty Group',  teamAssigned:'Broker Team',   assignedTo:'Karim Adel' },
+  { id:'lead-015', source:'broker',     name:'Mahmoud Anwar',         phone:'+20 100 678 9013', email:'mahmoud.anwar@yahoo.com',   nationalId:'29407230011223', knewUsVia:'Broker',           brokerName:'Sara Mostafa',        eventName:'', date:'2025-06-02', notes:'Interested in investment units.',          createdBy:'Sara Mostafa',        teamAssigned:'Broker Team',   assignedTo:'Hana Adel' },
+  { id:'lead-017', source:'broker',     name:'Karim Nasser',          phone:'+20 100 345 6782', email:'karim.nasser@hotmail.com',  nationalId:'29803252233445', knewUsVia:'Broker',           brokerName:'Cairo Realty Group',  eventName:'', date:'2024-12-03', notes:'',                                         createdBy:'Cairo Realty Group',  teamAssigned:'Broker Team',   assignedTo:'Karim Adel' },
+  // Walk-In leads
+  { id:'lead-010', source:'walkin',     name:'Mona Ibrahim El-Sayed', phone:'+20 111 123 4567', email:'mona.ibrahim@gmail.com',    nationalId:'29802285566778', knewUsVia:'Passing By',       brokerName:'', eventName:'',                   date:'2025-06-01', notes:'Walked in from Maadi branch.',             createdBy:'Layla Wael',    teamAssigned:'Sales Team B',  assignedTo:'Rania Fouad' },
+  { id:'lead-011', source:'walkin',     name:'Tamer Adel Khalil',     phone:'+20 100 234 5670', email:'',                          nationalId:'29506046677889', knewUsVia:'Billboard',        brokerName:'', eventName:'',                   date:'2025-06-05', notes:'',                                         createdBy:'Layla Wael',    teamAssigned:'Sales Team B',  assignedTo:'Omar Sherif' },
+  { id:'lead-018', source:'walkin',     name:'Heba Saad Fouad',       phone:'+20 122 456 7893', email:'heba.saad@outlook.com',     nationalId:'30005093344556', knewUsVia:'Passing By',       brokerName:'', eventName:'',                   date:'2024-10-22', notes:'Interested in commercial units.',          createdBy:'Layla Wael',    teamAssigned:'Sales Team C',  assignedTo:'Sara Nabil' },
+  // Event leads
+  { id:'lead-008', source:'event',      name:'Rania Hassan Fouad',    phone:'+20 112 901 2345', email:'rania.fouad@outlook.com',   nationalId:'29912083344556', knewUsVia:'Event',            brokerName:'', eventName:'Cairo Property Expo', date:'2025-06-10', notes:'Met at the July expo stand.',              createdBy:'Tarek Sami',    teamAssigned:'Sales Team A',  assignedTo:'Sara Nabil' },
+  { id:'lead-009', source:'event',      name:'Sherif Gamal',          phone:'+20 100 012 3456', email:'',                          nationalId:'29710174455667', knewUsVia:'Event',            brokerName:'', eventName:'Cairo Property Expo', date:'2025-06-10', notes:'',                                         createdBy:'Tarek Sami',    teamAssigned:'Sales Team A',  assignedTo:'Omar Sherif' },
+  { id:'ev-001',   source:'event',      name:'Sara Mahmoud',          phone:'+201001112222',    email:'sara@email.com',            nationalId:'29901011234567', knewUsVia:'Event',            brokerName:'', eventName:'Cityscape Egypt 2025', date:'2025-05-10', notes:'Interested in New Cairo.',                createdBy:'Tarek Sami',    teamAssigned:'Sales Team C',  assignedTo:'Rania Fouad' },
+  { id:'ev-002',   source:'event',      name:'Ahmed El-Sayed',        phone:'+201123334444',    email:'',                          nationalId:'',               knewUsVia:'Event',            brokerName:'', eventName:'Cityscape Egypt 2025', date:'2025-05-10', notes:'',                                         createdBy:'Tarek Sami',    teamAssigned:'Sales Team C',  assignedTo:'Rania Fouad' },
+  { id:'ev-003',   source:'event',      name:'Mona Fathy',            phone:'+201005556666',    email:'mona@gmail.com',            nationalId:'',               knewUsVia:'Event',            brokerName:'', eventName:'Real Estate Expo',    date:'2025-04-22', notes:'Budget ~3M EGP.',                          createdBy:'Tarek Sami',    teamAssigned:'Sales Team B',  assignedTo:'Omar Sherif' },
+  { id:'ev-004',   source:'event',      name:'Khaled Ibrahim',        phone:'+201157778888',    email:'',                          nationalId:'',               knewUsVia:'Event',            brokerName:'', eventName:'Real Estate Expo',    date:'2025-04-23', notes:'',                                         createdBy:'Tarek Sami',    teamAssigned:'Sales Team B',  assignedTo:'Omar Sherif' },
+  // VIP leads
+  { id:'lead-012', source:'vip',        name:'Dr. Amira Salah',       phone:'+20 122 345 6780', email:'amira.salah@corp.com',      nationalId:'29303157788990', knewUsVia:'Referral',         brokerName:'', eventName:'',                   date:'2025-05-30', notes:'High-budget client, penthouse interest.',  createdBy:'Nadia El-Masry', teamAssigned:'VIP Team',     assignedTo:'Hana Adel' },
+  { id:'lead-013', source:'vip',        name:'Eng. Wael Fouad',       phone:'+20 100 456 7891', email:'wael.fouad@gmail.com',      nationalId:'29811268899001', knewUsVia:'LinkedIn',         brokerName:'', eventName:'',                   date:'2025-06-01', notes:'Referred by existing client.',             createdBy:'Nadia El-Masry', teamAssigned:'VIP Team',     assignedTo:'Hana Adel' },
+  { id:'vip-003',  source:'vip',        name:'Mr. Tarek Mansour',     phone:'+20 111 222 3344', email:'tarek@mansourcorp.com',     nationalId:'27512159876543', knewUsVia:'Referral',         brokerName:'', eventName:'',                   date:'2025-04-15', notes:'Looking for corporate investment portfolio.', createdBy:'Nadia El-Masry', teamAssigned:'VIP Team',    assignedTo:'Karim Adel' },
+  { id:'vip-004',  source:'vip',        name:'Ms. Dina El-Rashidy',   phone:'+20 100 998 7766', email:'',                          nationalId:'30006043210987', knewUsVia:'',                 brokerName:'', eventName:'',                   date:'2025-06-03', notes:'',                                         createdBy:'Nadia El-Masry', teamAssigned:'VIP Team',     assignedTo:'Hana Adel' },
+  // Campaign leads — source='campaign', popup shows campaignName + the specific sub-source inside the campaign
+  { id:'camp-001', source:'campaign', name:'Layla Mostafa Nour',      phone:'+20 100 111 2233', email:'layla.nour@gmail.com',      nationalId:'29901011234500', knewUsVia:'Campaign', brokerName:'', campaignName:'Summer Campaign 2025', campaignType:'Event',       eventName:'Cityscape Egypt 2025',        tvAdName:'',                  streetAdName:'',                socialAdName:'',                      date:'2025-05-15', notes:'Came through the Cityscape event inside the summer campaign.',    createdBy:'Campaign Team', teamAssigned:'Sales Team A', assignedTo:'Sara Nabil' },
+  { id:'camp-002', source:'campaign', name:'Youssef Hany Ibrahim',    phone:'+20 111 222 3344', email:'youssef.hany@outlook.com',  nationalId:'29803123456700', knewUsVia:'Campaign', brokerName:'', campaignName:'Summer Campaign 2025', campaignType:'TV Ad',        eventName:'',                            tvAdName:'Nile TV Spot — Q2',  streetAdName:'',                socialAdName:'',                      date:'2025-05-16', notes:'Saw the TV slot that ran as part of the summer campaign.',         createdBy:'Campaign Team', teamAssigned:'Sales Team A', assignedTo:'Omar Sherif' },
+  { id:'camp-003', source:'campaign', name:'Nadia Karim Saleh',       phone:'+20 122 333 4455', email:'nadia.saleh@yahoo.com',     nationalId:'30002021122300', knewUsVia:'Campaign', brokerName:'', campaignName:'Ramadan Campaign 2025', campaignType:'Social Media', eventName:'',                            tvAdName:'',                  streetAdName:'',                socialAdName:'Instagram Stories — Ramadan', date:'2025-04-10', notes:'Clicked the Instagram story inside the Ramadan campaign.',       createdBy:'Campaign Team', teamAssigned:'Sales Team B', assignedTo:'Rania Fouad' },
+  { id:'camp-004', source:'campaign', name:'Tamer Samir Fouad',       phone:'+20 100 444 5566', email:'',                          nationalId:'',               knewUsVia:'Campaign', brokerName:'', campaignName:'Ramadan Campaign 2025', campaignType:'Street Ad',    eventName:'',                            tvAdName:'',                  streetAdName:'Ring Road Billboard',    socialAdName:'',                      date:'2025-04-12', notes:'Noticed the Ring Road billboard that is part of the Ramadan campaign.', createdBy:'Campaign Team', teamAssigned:'Sales Team B', assignedTo:'Tarek El-Sayed' },
+  { id:'camp-005', source:'campaign', name:'Hana Wael Mansour',       phone:'+20 112 555 6677', email:'hana.wael@gmail.com',       nationalId:'29706151234500', knewUsVia:'Campaign', brokerName:'', campaignName:'New Cairo Billboards',  campaignType:'Street Ad',    eventName:'',                            tvAdName:'',                  streetAdName:'New Cairo Ring Rd Sign', socialAdName:'',                      date:'2025-03-20', notes:'Drove past the New Cairo billboard campaign.',                   createdBy:'Campaign Team', teamAssigned:'Sales Team C', assignedTo:'Hana Mostafa' },
+  { id:'camp-006', source:'campaign', name:'Basel Emad Sharif',       phone:'+20 100 777 8899', email:'basel.emad@gmail.com',      nationalId:'29907154321000', knewUsVia:'Campaign', brokerName:'', campaignName:'Instagram & Facebook Q2', campaignType:'Social Media',eventName:'',                            tvAdName:'',                  streetAdName:'',                socialAdName:'Facebook Carousel — Q2',  date:'2025-06-01', notes:'Came from the Q2 Facebook carousel ad in the campaign.',          createdBy:'Campaign Team', teamAssigned:'Sales Team A', assignedTo:'Omar Sherif' },
+  // Independent TV Ad leads — not part of any campaign
+  { id:'tvad-001', source:'tvad',     name:'Sherif Nabil Amer',       phone:'+20 100 666 7788', email:'sherif.amer@gmail.com',     nationalId:'29508141122300', knewUsVia:'TV Ad',    brokerName:'', campaignName:'', campaignType:'', eventName:'', tvAdName:'Nile TV Spot — Q2',        streetAdName:'', socialAdName:'', date:'2025-04-05', notes:'Called after seeing the independent Nile TV spot.',   createdBy:'Media Team',    teamAssigned:'Sales Team A', assignedTo:'Sara Nabil' },
+  { id:'tvad-002', source:'tvad',     name:'Maha Adel Ragab',         phone:'+20 111 777 8899', email:'maha.ragab@hotmail.com',    nationalId:'30003141234500', knewUsVia:'TV Ad',    brokerName:'', campaignName:'', campaignType:'', eventName:'', tvAdName:'MBC Masr Prime Slot',       streetAdName:'', socialAdName:'', date:'2025-04-07', notes:'Interested in New Cairo units.',               createdBy:'Media Team',    teamAssigned:'Sales Team A', assignedTo:'Omar Sherif' },
+  { id:'tvad-003', source:'tvad',     name:'Kamal Hassan El-Din',     phone:'+20 122 888 9900', email:'',                          nationalId:'',               knewUsVia:'TV Ad',    brokerName:'', campaignName:'', campaignType:'', eventName:'', tvAdName:'ON E Evening Ad',           streetAdName:'', socialAdName:'', date:'2025-05-01', notes:'',                                            createdBy:'Media Team',    teamAssigned:'Sales Team B', assignedTo:'Rania Fouad' },
+  // Independent Street Ad leads — not part of any campaign
+  { id:'stad-001', source:'streetad', name:'Dalia Ramzy Fouad',       phone:'+20 100 999 0011', email:'dalia.ramzy@gmail.com',     nationalId:'29811231234500', knewUsVia:'Street Ad',brokerName:'', campaignName:'', campaignType:'', eventName:'', tvAdName:'', streetAdName:'Tahrir Sq Billboard',   socialAdName:'', date:'2025-05-08', notes:'Saw the standalone Tahrir billboard.',         createdBy:'Media Team',    teamAssigned:'Sales Team B', assignedTo:'Tarek El-Sayed' },
+  { id:'stad-002', source:'streetad', name:'Ahmed Mahmoud Zaki',      phone:'+20 111 001 1223', email:'ahmed.zaki@outlook.com',    nationalId:'29603251122300', knewUsVia:'Street Ad',brokerName:'', campaignName:'', campaignType:'', eventName:'', tvAdName:'', streetAdName:'Maadi Corniche Banner', socialAdName:'', date:'2025-05-10', notes:'Interested in Maadi units.',                   createdBy:'Media Team',    teamAssigned:'Sales Team C', assignedTo:'Hana Mostafa' },
+  // Independent Social Media leads — not part of any campaign
+  { id:'smad-001', source:'socialad', name:'Rana Khaled Ismail',      phone:'+20 122 112 2334', email:'rana.ismail@gmail.com',     nationalId:'30001071234500', knewUsVia:'Social Media',brokerName:'', campaignName:'', campaignType:'', eventName:'', tvAdName:'', streetAdName:'', socialAdName:'Facebook Ramadan Ads',         date:'2025-04-20', notes:'Came via the standalone Facebook ad.',          createdBy:'Digital Team',  teamAssigned:'Sales Team A', assignedTo:'Sara Nabil' },
+  { id:'smad-002', source:'socialad', name:'Mohamed Tarek Shawky',    phone:'+20 100 223 3445', email:'m.shawky@yahoo.com',        nationalId:'29909121122300', knewUsVia:'Social Media',brokerName:'', campaignName:'', campaignType:'', eventName:'', tvAdName:'', streetAdName:'', socialAdName:'Instagram Stories — New Cairo', date:'2025-04-22', notes:'Clicked from an independent Instagram story.',   createdBy:'Digital Team',  teamAssigned:'Sales Team B', assignedTo:'Rania Fouad' },
+  { id:'smad-003', source:'socialad', name:'Salma Adel Badrawy',      phone:'+20 111 334 4556', email:'salma.badrawy@gmail.com',   nationalId:'',               knewUsVia:'Social Media',brokerName:'', campaignName:'', campaignType:'', eventName:'', tvAdName:'', streetAdName:'', socialAdName:'TikTok Reach Campaign',        date:'2025-05-05', notes:'TikTok video led to inquiry.',                  createdBy:'Digital Team',  teamAssigned:'Sales Team C', assignedTo:'Hana Mostafa' },
+  // Sales leads — synced from sales-leads page
+  { id:'sl-001', source:'sales', name:'Ahmed Ramzy El-Guindy',   phone:'+20 100 112 3344', email:'ahmed.elguindy@gmail.com',    nationalId:'29801012345678', knewUsVia:'', brokerName:'', eventName:'', date:'2025-05-10', notes:'Looking for a penthouse in Sheikh Zayed.', createdBy:'Sales Team', teamAssigned:'Sales Team A', assignedTo:'Omar Khalil' },
+  { id:'sl-002', source:'sales', name:'Mariam Fouad',            phone:'+20 111 223 4455', email:'mariam.fouad@yahoo.com',      nationalId:'',               knewUsVia:'', brokerName:'', eventName:'', date:'2025-05-14', notes:'Prefers ground floor with garden.',        createdBy:'Sales Team', teamAssigned:'Sales Team A', assignedTo:'Mona Youssef' },
+  { id:'sl-003', source:'sales', name:'Hassan El-Badrawy',       phone:'+20 122 334 5566', email:'',                            nationalId:'30104087654321', knewUsVia:'', brokerName:'', eventName:'', date:'2025-05-18', notes:'First-time buyer, needs financing info.',  createdBy:'Sales Team', teamAssigned:'Sales Team B', assignedTo:'Tarek El-Sayed' },
+  { id:'sl-004', source:'sales', name:'Nadia Sameh Ismail',      phone:'+20 100 445 6677', email:'nadia.ismail@outlook.com',    nationalId:'',               knewUsVia:'', brokerName:'', eventName:'', date:'2025-05-21', notes:'Purchased a twin house in New Cairo.',    createdBy:'Sales Team', teamAssigned:'Sales Team C', assignedTo:'Hana Mostafa' },
+  { id:'sl-005', source:'sales', name:'Karim Abdel-Aziz',        phone:'+20 112 556 7788', email:'k.aziz@business.com',         nationalId:'29905234567890', knewUsVia:'', brokerName:'', eventName:'', date:'2025-05-25', notes:'Corporate purchase for investment.',       createdBy:'Sales Team', teamAssigned:'Sales Team A', assignedTo:'Sherif Naguib' },
+];
+
+function loadLeads(){
+  try{
+    const r=localStorage.getItem('prometheus_leads');
+    let existing=[];
+    if(r) existing=JSON.parse(r);
+    // Merge: seed fills in any IDs not already in storage, never overwrites
+    const existingIds=new Set(existing.map(l=>l.id));
+    const merged=[...existing];
+    _seedLeads.forEach(s=>{ if(!existingIds.has(s.id)) merged.push(s); });
+    // Normalise missing fields
+    const normalised=merged.map(l=>({nationalId:'',email:'',knewUsVia:'',brokerName:'',eventName:'',campaignName:'',campaignType:'',tvAdName:'',streetAdName:'',socialAdName:'',createdBy:'',teamAssigned:'',assignedTo:'',...l}));
+    // Re-sync sub-source fields for seed leads that were cached before this fix
+    const _seedMap=new Map(_seedLeads.map(s=>[s.id,s]));
+    normalised.forEach(l=>{
+      const seed=_seedMap.get(l.id);
+      if(!seed) return;
+      if(l.source==='campaign'){
+        if(!l.eventName    && seed.eventName)    l.eventName=seed.eventName;
+        if(!l.tvAdName     && seed.tvAdName)     l.tvAdName=seed.tvAdName;
+        if(!l.streetAdName && seed.streetAdName) l.streetAdName=seed.streetAdName;
+        if(!l.socialAdName && seed.socialAdName) l.socialAdName=seed.socialAdName;
+        if(!l.campaignType && seed.campaignType) l.campaignType=seed.campaignType;
+      }
+      if(l.source==='callcenter'){
+        if(!l.tvAdName     && seed.tvAdName)     l.tvAdName=seed.tvAdName;
+        if(!l.socialAdName && seed.socialAdName) l.socialAdName=seed.socialAdName;
+        if(!l.eventName    && seed.eventName)    l.eventName=seed.eventName;
+      }
+    });
+    // Persist the merged result so other pages also benefit
+    localStorage.setItem('prometheus_leads',JSON.stringify(normalised));
+    return normalised;
+  }catch(e){ return JSON.parse(JSON.stringify(_seedLeads)); }
+}
+function saveLeads(d){ localStorage.setItem('prometheus_leads',JSON.stringify(d)); }
+let leads = loadLeads();
+
+/* State */
+let sortCol=null, sortDir=1, searchTerm='';
+let activeNameFilters=new Set(), activePhoneFilters=new Set();
+let activeNationalIdFilters=new Set(), activeSourceFilters=new Set();
+let activeCreatedByFilters=new Set(), activeTeamFilters=new Set(), activeAssignedFilters=new Set();
+let activeDateFilters=new Set();
+const PAGE_SIZE=10;
+let currentPage=1, totalPages=1;
+
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function fmtDate(d){ if(!d) return '—'; try{ return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){ return d; } }
+function isDash(v){ return !v || v.trim()==='-' || v.trim()==='—'; }
+function hlText(text,q){
+  const safe=escHtml(text||'');
+  if(!q) return safe;
+  const safeQ=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return safe.replace(new RegExp('('+safeQ+')','gi'),'<span class="hl">$1</span>');
+}
+
+/* Phone formatting */
+function formatPhone(raw){
+  if(!raw) return '';
+  let p=(raw||'').replace(/\s/g,'');
+  if(p.startsWith('0')) p='+20'+p.slice(1);
+  else if(p.startsWith('20')&&!p.startsWith('+')) p='+'+p;
+  return p;
+}
+function getWaNumber(raw){
+  return formatPhone(raw).replace(/[^\d]/g,'');
+}
+
+/* Phone popup */
+function showPhoneMenu(e,display,waNum){
+  e.stopPropagation();
+  document.getElementById('phonePopupCopy').onclick=function(ev){
+    ev.stopPropagation();
+    navigator.clipboard.writeText(display).then(()=>showToast('success','Copied',display+' copied to clipboard.'));
+    closePhoneMenu();
+  };
+  const waEl=document.getElementById('phonePopupWa');
+  waEl.href='https://wa.me/'+waNum;
+  waEl.onclick=function(){ setTimeout(closePhoneMenu,100); };
+  const popup=document.getElementById('phonePopup');
+  const w=210;
+  let left=e.clientX, top=e.clientY+8;
+  if(left+w>window.innerWidth-8) left=window.innerWidth-w-8;
+  if(top+100>window.innerHeight) top=e.clientY-100;
+  popup.style.left=Math.max(8,left)+'px'; popup.style.top=top+'px';
+  popup.classList.add('open');
+}
+function closePhoneMenu(){ document.getElementById('phonePopup').classList.remove('open'); }
+document.addEventListener('click',()=>closePhoneMenu());
+
+/* Toast */
+function showToast(type,title,msg){
+  const c=document.getElementById('toastContainer');
+  const t=document.createElement('div'); t.className='toast '+type;
+  const icon=type==='success'?'<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+  t.innerHTML='<div class="toast-icon">'+icon+'</div><div class="toast-body"><div class="toast-title">'+title+'</div><div class="toast-msg">'+msg+'</div></div><button class="toast-dismiss" onclick="this.closest(\'.toast\').remove()">×</button>';
+  c.appendChild(t); setTimeout(()=>{ t.classList.add('toast-out'); setTimeout(()=>t.remove(),350); },3500);
+}
+
+/* KPIs */
+function updateKPIs(){
+  document.getElementById('kpiTotal').textContent=leads.length.toLocaleString();
+  document.getElementById('kpiCallCenter').textContent=leads.filter(l=>l.source==='callcenter').length.toLocaleString();
+  document.getElementById('kpiBroker').textContent=leads.filter(l=>l.source==='broker').length.toLocaleString();
+  document.getElementById('kpiWalkin').textContent=leads.filter(l=>l.source==='walkin').length.toLocaleString();
+  document.getElementById('kpiEvent').textContent=leads.filter(l=>l.source==='event').length.toLocaleString();
+  document.getElementById('kpiVip').textContent=leads.filter(l=>l.source==='vip').length.toLocaleString();
+  const kpiCampEl=document.getElementById('kpiCampaign'); if(kpiCampEl) kpiCampEl.textContent=leads.filter(l=>l.source==='campaign').length.toLocaleString();
+  const kpiTvEl=document.getElementById('kpiTvAd'); if(kpiTvEl) kpiTvEl.textContent=leads.filter(l=>l.source==='tvad').length.toLocaleString();
+  const kpiStEl=document.getElementById('kpiStreetAd'); if(kpiStEl) kpiStEl.textContent=leads.filter(l=>l.source==='streetad').length.toLocaleString();
+  const kpiSmEl=document.getElementById('kpiSocialAd'); if(kpiSmEl) kpiSmEl.textContent=leads.filter(l=>l.source==='socialad').length.toLocaleString();
+  const kpiSalesEl=document.getElementById('kpiSales'); if(kpiSalesEl) kpiSalesEl.textContent=leads.filter(l=>l.source==='sales').length.toLocaleString();
+}
+
+/* Chips */
+function renderChips(){
+  const bar=document.getElementById('activeFiltersBar');
+  const chips=[];
+  if(searchTerm) chips.push({label:'Search: "'+searchTerm+'"',fn:()=>{searchTerm='';document.getElementById('searchInput').value='';renderTable();}});
+  activeNameFilters.forEach(v=>chips.push({label:'Name: '+v,fn:()=>{activeNameFilters.delete(v);renderTable();}}));
+  activePhoneFilters.forEach(v=>chips.push({label:'Phone: '+v,fn:()=>{activePhoneFilters.delete(v);renderTable();}}));
+  activeNationalIdFilters.forEach(v=>chips.push({label:'NID: '+v,fn:()=>{activeNationalIdFilters.delete(v);renderTable();}}));
+  activeSourceFilters.forEach(v=>chips.push({label:'Source: '+(SOURCE_LABELS[v]||v),fn:()=>{activeSourceFilters.delete(v);renderTable();}}));
+  activeCreatedByFilters.forEach(v=>chips.push({label:'Created By: '+v,fn:()=>{activeCreatedByFilters.delete(v);renderTable();}}));
+  activeTeamFilters.forEach(v=>chips.push({label:'Team: '+v,fn:()=>{activeTeamFilters.delete(v);renderTable();}}));
+  activeAssignedFilters.forEach(v=>chips.push({label:'Assigned: '+v,fn:()=>{activeAssignedFilters.delete(v);renderTable();}}));
+  activeDateFilters.forEach(ym=>{
+    const [yr,mo]=ym.split('-');
+    chips.push({label:MONTH_NAMES[parseInt(mo)-1]+' '+yr,fn:()=>{activeDateFilters.delete(ym);renderTable();}});
+  });
+  window.__chipFns=chips.map(c=>c.fn);
+  bar.innerHTML=chips.map((c,i)=>'<span class="afc">'+escHtml(c.label)+'<button onclick="window.__chipFns['+i+']()" title="Remove">&#x2715;</button></span>').join('');
+  bar.classList.toggle('has-filters', chips.length>0);
+}
+
+/* Filter data */
+function getFiltered(){
+  let data=[...leads];
+  if(searchTerm){
+    const q=searchTerm.toLowerCase();
+    const qNorm=formatPhone(searchTerm).toLowerCase();
+    data=data.filter(l=>{
+      const phone=formatPhone(l.phone||'').toLowerCase();
+      return (l.name||'').toLowerCase().includes(q)||
+             phone.includes(q)||phone.includes(qNorm)||
+             (l.nationalId||'').toLowerCase().includes(q)||
+             (l.brokerName||'').toLowerCase().includes(q)||
+             (l.createdBy||'').toLowerCase().includes(q)||
+             (l.teamAssigned||'').toLowerCase().includes(q)||
+             (l.assignedTo||'').toLowerCase().includes(q);
+    });
+  }
+  if(activeNameFilters.size>0)       data=data.filter(l=>activeNameFilters.has(l.name));
+  if(activePhoneFilters.size>0)      data=data.filter(l=>activePhoneFilters.has(l.phone));
+  if(activeNationalIdFilters.size>0) data=data.filter(l=>activeNationalIdFilters.has(l.nationalId));
+  if(activeSourceFilters.size>0)     data=data.filter(l=>activeSourceFilters.has(l.source));
+  if(activeCreatedByFilters.size>0)  data=data.filter(l=>activeCreatedByFilters.has(l.createdBy));
+  if(activeTeamFilters.size>0)       data=data.filter(l=>activeTeamFilters.has(l.teamAssigned));
+  if(activeAssignedFilters.size>0)   data=data.filter(l=>activeAssignedFilters.has(l.assignedTo));
+  if(activeDateFilters.size>0){
+    data=data.filter(l=>{ if(!l.date) return false; return activeDateFilters.has(l.date.slice(0,7)); });
+  }
+  if(sortCol){
+    data.sort((a,b)=>{
+      let va=a[sortCol]||'', vb=b[sortCol]||'';
+      if(sortCol==='date'){ va=new Date(va); vb=new Date(vb); return (va-vb)*sortDir; }
+      return String(va).localeCompare(String(vb))*sortDir;
+    });
+  }
+  return data;
+}
+
+function updateFilterBtns(){
+  const map={
+    filterNameBtn:activeNameFilters.size>0, filterPhoneBtn:activePhoneFilters.size>0,
+    filterNationalIdBtn:activeNationalIdFilters.size>0, filterSourceBtn:activeSourceFilters.size>0,
+    filterCreatedByBtn:activeCreatedByFilters.size>0, filterTeamBtn:activeTeamFilters.size>0,
+    filterAssignedBtn:activeAssignedFilters.size>0, filterDateBtn:activeDateFilters.size>0
+  };
+  Object.entries(map).forEach(([id,on])=>document.getElementById(id)?.classList.toggle('active-filter',on));
+}
+
+/* Pagination */
+function goPage(p){
+  if(p<1||p>totalPages) return;
+  currentPage=p;
+  renderTable();
+}
+function renderPagination(total){
+  totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+  if(currentPage>totalPages) currentPage=totalPages;
+  const bar=document.getElementById('paginationBar');
+  bar.style.display= totalPages<=1 ? 'none' : 'flex';
+  const start=(currentPage-1)*PAGE_SIZE+1;
+  const end=Math.min(currentPage*PAGE_SIZE,total);
+  document.getElementById('pgInfo').textContent='Showing '+start+'–'+end+' of '+total+' leads';
+  document.getElementById('pgFirst').disabled=currentPage===1;
+  document.getElementById('pgPrev').disabled=currentPage===1;
+  document.getElementById('pgNext').disabled=currentPage===totalPages;
+  document.getElementById('pgLast').disabled=currentPage===totalPages;
+  // Number buttons — show up to 5 around current
+  const nums=document.getElementById('pgNumbers');
+  nums.innerHTML='';
+  let s=Math.max(1,currentPage-2), e=Math.min(totalPages,s+4);
+  s=Math.max(1,e-4);
+  if(s>1){ addPgNum(nums,1); if(s>2) nums.insertAdjacentHTML('beforeend','<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); }
+  for(let i=s;i<=e;i++) addPgNum(nums,i);
+  if(e<totalPages){ if(e<totalPages-1) nums.insertAdjacentHTML('beforeend','<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); addPgNum(nums,totalPages); }
+}
+function addPgNum(container,n){
+  const b=document.createElement('button');
+  b.className='pg-btn'+(n===currentPage?' active':'');
+  b.textContent=n;
+  b.onclick=()=>goPage(n);
+  container.appendChild(b);
+}
+
+
+/* ── Data loaders (for source detail popup) ── */
+function loadCampaigns(){
+  try{ const r=localStorage.getItem('prometheus_campaigns'); if(r){const p=JSON.parse(r);if(p&&p.length) return p;} }catch(e){}
+  return [{id:1,name:'Summer Campaign 2025'},{id:2,name:'Ramadan Campaign 2025'},{id:3,name:'New Cairo Billboards'},{id:5,name:'Instagram & Facebook Q2'}];
+}
+function loadTvAds(){
+  try{ const r=localStorage.getItem('prometheus_tv_ads'); if(r){const p=JSON.parse(r);if(p&&p.length) return p;} }catch(e){}
+  return [{id:101,name:'Nile TV Spot — Q2',campaignName:'Summer Campaign 2025'},{id:102,name:'MBC Masr Prime Slot',campaignName:'Ramadan Campaign 2025'}];
+}
+function loadSocialAds(){
+  try{ const r=localStorage.getItem('prometheus_social_media'); if(r){const p=JSON.parse(r);if(p&&p.length) return p;} }catch(e){}
+  return [{id:1,name:'Facebook Ramadan Ads'},{id:2,name:'Instagram Stories — New Cairo'},{id:3,name:'TikTok Reach Campaign'}];
+}
+
+/* ── Source colour palette for popups ── */
+const SOURCE_POPUP_COLORS = {
+  campaign:  { accent:'#b5600e', bg:'rgba(224,123,32,.12)',  shadow:'rgba(224,123,32,.22)',  border:'rgba(224,123,32,.35)'  },
+  tvad:      { accent:'#7d3ca7', bg:'rgba(142,68,173,.12)',  shadow:'rgba(142,68,173,.2)',   border:'rgba(142,68,173,.35)'  },
+  event:     { accent:'#c96a12', bg:'rgba(224,123,32,.1)',   shadow:'rgba(224,123,32,.18)',  border:'rgba(224,123,32,.3)'   },
+  'event-ind':{ accent:'#1e8c4f',bg:'rgba(39,174,96,.12)',  shadow:'rgba(39,174,96,.18)',   border:'rgba(39,174,96,.35)'   },
+  streetad:  { accent:'#0e7a65', bg:'rgba(22,160,133,.12)',  shadow:'rgba(22,160,133,.18)',  border:'rgba(22,160,133,.35)'  },
+  socialad:  { accent:'#1f6fa0', bg:'rgba(41,128,185,.12)',  shadow:'rgba(41,128,185,.18)',  border:'rgba(41,128,185,.35)'  },
+  callcenter:{ accent:'#2980b9', bg:'rgba(41,128,185,.1)',   shadow:'rgba(41,128,185,.15)',  border:'rgba(41,128,185,.3)'   },
+  broker:    { accent:'#8e44ad', bg:'rgba(142,68,173,.1)',   shadow:'rgba(142,68,173,.15)',  border:'rgba(142,68,173,.3)'   },
+};
+
+/* Returns detail info or null.
+   Campaign leads → show campaignName + the specific sub-source (event/tvad/street/social) inside it.
+   Independent leads (tvad/event/streetad/socialad) → show just their own name.
+*/
+function getSourceDetail(l){
+  const s=l.source;
+
+  if(s==='campaign' && l.campaignName){
+    // Determine which sub-source name to show based on campaignType
+    let subLabel=null, subVal=null;
+    const ct=(l.campaignType||'').toLowerCase();
+    if(ct==='event'        && l.eventName)     { subLabel='Event';          subVal=l.eventName; }
+    else if(ct==='tv ad'   && l.tvAdName)      { subLabel='TV Ad';          subVal=l.tvAdName; }
+    else if(ct==='street ad'&& l.streetAdName) { subLabel='Street Ad';      subVal=l.streetAdName; }
+    else if(ct==='social media'&&l.socialAdName){ subLabel='Social Media Ad'; subVal=l.socialAdName; }
+    // Fallback: pick whichever sub-source field is filled
+    else if(l.eventName)     { subLabel='Event';          subVal=l.eventName; }
+    else if(l.tvAdName)      { subLabel='TV Ad';          subVal=l.tvAdName; }
+    else if(l.streetAdName)  { subLabel='Street Ad';      subVal=l.streetAdName; }
+    else if(l.socialAdName)  { subLabel='Social Media Ad'; subVal=l.socialAdName; }
+
+    const d={label:'Campaign', val:l.campaignName, type:l.campaignType||null};
+    if(subLabel && subVal){ d.subLabel=subLabel; d.subVal=subVal; }
+    return d;
+  }
+
+  // Independent TV Ad — just show the ad name
+  if(s==='tvad' && l.tvAdName){
+    return {label:'TV Ad', val:l.tvAdName};
+  }
+
+  // Independent Event — just show the event name
+  if(s==='event' && l.eventName){
+    return {label:'Event', val:l.eventName};
+  }
+
+  // Independent Street Ad — just show the ad name
+  if(s==='streetad' && l.streetAdName){
+    return {label:'Street Ad', val:l.streetAdName};
+  }
+
+  // Independent Social Media Ad — just show the ad name
+  if(s==='socialad' && l.socialAdName){
+    return {label:'Social Media Ad', val:l.socialAdName};
+  }
+
+  // Broker: show broker name
+  if(s==='broker' && l.brokerName){
+    return {label:'Broker', val:l.brokerName};
+  }
+
+  // Call-center: always show a popup when knewUsVia is set
+  if(s==='callcenter' && l.knewUsVia){
+    const via=l.knewUsVia;
+    // If there's a matching named sub-source field, show it as a sub-row
+    if(via==='TV Ad'       && l.tvAdName)     return {label:'Knew Us Via', val:via, subLabel:'TV Ad',           subVal:l.tvAdName};
+    if(via==='Event'       && l.eventName)    return {label:'Knew Us Via', val:via, subLabel:'Event',           subVal:l.eventName};
+    if(via==='Social Media'&& l.socialAdName) return {label:'Knew Us Via', val:via, subLabel:'Social Media Ad', subVal:l.socialAdName};
+    if(via==='Street Ad'   && l.streetAdName) return {label:'Knew Us Via', val:via, subLabel:'Street Ad',       subVal:l.streetAdName};
+    // No named sub-source — just show the knewUsVia value
+    return {label:'Knew Us Via', val:via};
+  }
+  return null;
+}
+
+/* Source badge renderer */
+function renderSourceBadge(l){
+  const lbl=SOURCE_LABELS[l.source]||l.source||'—';
+  const cls=SOURCE_CLASSES[l.source]||'';
+  if(getSourceDetail(l)!==null){
+    return '<span class="source-badge '+cls+' clickable" data-lid="'+escHtml(l.id)+'" onclick="handleSourceBadgeClick(event,this)" title="Click for details">'+escHtml(lbl)+'</span>';
+  }
+  return '<span class="source-badge '+cls+'">'+escHtml(lbl)+'</span>';
+}
+
+/* Source badge click — colour-matched detail popup */
+function handleSourceBadgeClick(e,el){
+  e.stopPropagation();
+  const l=leads.find(x=>x.id===el.dataset.lid); if(!l) return;
+  const d=getSourceDetail(l); if(!d) return;
+  const pop=document.getElementById('detailPop');
+
+  // Pick colours matching the source badge
+  const pal=SOURCE_POPUP_COLORS[l.source]||SOURCE_POPUP_COLORS.callcenter;
+  pop.style.setProperty('--pop-color',pal.border);
+  pop.style.setProperty('--pop-shadow',pal.shadow);
+  pop.style.setProperty('--pop-bg',pal.bg);
+  pop.style.setProperty('--pop-accent',pal.accent);
+
+  // Icon SVG by source
+  const iconSvg={
+    campaign:'<path d="M3 3h18v4H3z"/><path d="M3 7l2 14h14l2-14"/>',
+    tvad:'<rect x="2" y="7" width="20" height="15" rx="2"/><polyline points="17 2 12 7 7 2"/>',
+    event:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+    streetad:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    socialad:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>',
+    callcenter:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12"/>',
+    broker:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  }[l.source]||'<circle cx="12" cy="12" r="10"/>';
+
+  let html='<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px">'
+          +'<div class="detail-pop-icon"><svg viewBox="0 0 24 24">'+iconSvg+'</svg></div>'
+          +'<div class="detail-pop-label" style="margin-bottom:0">'+escHtml(d.label)+'</div>'
+          +'</div>';
+
+  if(l.source==='campaign'){
+    // Campaign popup: show Campaign Name + sub-source name (event/tvad/street/social) both prominently
+    html+='<div class="detail-pop-row">'
+         +'<div class="detail-pop-row-label">Campaign Name</div>'
+         +'<div class="detail-pop-row-val">'+escHtml(d.val)+'</div>'
+         +'</div>';
+    if(d.subLabel && d.subVal){
+      html+='<div class="detail-pop-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--clr-border)">'
+           +'<div class="detail-pop-row-label">'+escHtml(d.subLabel)+'</div>'
+           +'<div class="detail-pop-row-val">'+escHtml(d.subVal)+'</div>'
+           +'</div>';
+    } else if(d.type){
+      html+='<div style="margin-top:10px"><span class="detail-pop-type">'+escHtml(d.type)+'</span></div>';
+    }
+  } else if(l.source==='callcenter'){
+    // Call-center popup: show How They Knew Us + optional named sub-source
+    html+='<div class="detail-pop-row">'
+         +'<div class="detail-pop-row-label">How They Knew Us</div>'
+         +'<div class="detail-pop-row-val">'+escHtml(d.val)+'</div>'
+         +'</div>';
+    if(d.subLabel && d.subVal){
+      html+='<div class="detail-pop-row" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--clr-border)">'
+           +'<div class="detail-pop-row-label">'+escHtml(d.subLabel)+'</div>'
+           +'<div class="detail-pop-row-val">'+escHtml(d.subVal)+'</div>'
+           +'</div>';
+    }
+  } else {
+    // Independent source popup: just show the name clearly
+    html+='<div class="detail-pop-row">'
+         +'<div class="detail-pop-row-label">'+escHtml(d.label)+' Name</div>'
+         +'<div class="detail-pop-row-val">'+escHtml(d.val)+'</div>'
+         +'</div>';
+  }
+
+  pop.innerHTML=html;
+  const w=280;
+  let left=e.clientX, top=e.clientY+8;
+  if(left+w>window.innerWidth-8) left=window.innerWidth-w-8;
+  if(top+150>window.innerHeight) top=e.clientY-155;
+  pop.style.left=Math.max(8,left)+'px'; pop.style.top=top+'px';
+  pop.classList.add('open');
+}
+function closeDetailPop(){ document.getElementById('detailPop').classList.remove('open'); }
+document.addEventListener('click',()=>closeDetailPop());
+
+/* Render table */
+function renderTable(){
+  updateKPIs(); renderChips(); updateFilterBtns();
+  const data=getFiltered();
+  const hasFilter=searchTerm||activeNameFilters.size||activePhoneFilters.size||activeNationalIdFilters.size||activeSourceFilters.size||activeCreatedByFilters.size||activeTeamFilters.size||activeAssignedFilters.size||activeDateFilters.size;
+  document.getElementById('searchHint').textContent=hasFilter?data.length+' of '+leads.length+' leads':leads.length+' lead'+(leads.length!==1?'s':'');
+  renderPagination(data.length);
+  const pageData=data.slice((currentPage-1)*PAGE_SIZE, currentPage*PAGE_SIZE);
+  const tbody=document.getElementById('leadsTableBody');
+  if(!data.length){ tbody.innerHTML='<tr class="no-results-row"><td colspan="9"><div style="display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--clr-text-sub)"><svg viewBox="0 0 24 24" style="width:36px;height:36px;stroke:var(--clr-border);fill:none;stroke-width:1.4"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>No leads found</div></td></tr>'; return; }
+  const q=searchTerm;
+  tbody.innerHTML=pageData.map(l=>{
+    const srcLabel=SOURCE_LABELS[l.source]||l.source||'—';
+    const srcClass=SOURCE_CLASSES[l.source]||'';
+    const rawPhone=l.phone||'';
+    const displayPhone=formatPhone(rawPhone);
+    const waNum=getWaNumber(rawPhone);
+    const phoneCell=rawPhone
+      ? '<span class="phone-cell" onclick="showPhoneMenu(event,\''+escHtml(displayPhone).replace(/'/g,'&#39;')+'\',\''+waNum+'\')" title="Click for options">'+hlText(displayPhone,q)+'</span>'
+      : '—';
+    const createdBy=l.createdBy||'—';
+    const team=l.teamAssigned||'—';
+    const assigned=l.assignedTo||'—';
+    return '<tr>'
+      +'<td><span class="lead-name-text">'+hlText(l.name||'—',q)+'</span></td>'
+      +'<td>'+phoneCell+'</td>'
+      +'<td style="font-family:monospace;font-size:.82rem;letter-spacing:.03em;color:var(--clr-gray-lt)">'+hlText(l.nationalId||'—',q)+'</td>'
+      +'<td>'+renderSourceBadge(l)+'</td>'
+      +'<td>'+hlText(createdBy,q)+'</td>'
+      +'<td>'+hlText(team,q)+'</td>'
+      +'<td>'+hlText(assigned,q)+'</td>'
+      +'<td>'+fmtDate(l.date)+'</td>'
+      +'<td><div class="action-btns">'
+        +'<button class="action-btn view" onclick="viewLead(\''+l.id+'\')" title="View"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>'
+        +'<button class="action-btn history" onclick="viewHistory(\''+l.id+'\')" title="Lead History"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></button>'
+        +'<button class="action-btn delete" onclick="deleteLead(\''+l.id+'\')" title="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>'
+      +'</div></td>'
+    +'</tr>';
+  }).join('');
+}
+
+/* Sort */
+const SORT_BTNS={sortNameBtn:'name',sortSourceBtn:'source',sortCreatedByBtn:'createdBy',sortTeamBtn:'teamAssigned',sortAssignedBtn:'assignedTo',sortDateBtn:'date'};
+function applySort(field,btnId){
+  if(sortCol===field) sortDir*=-1; else{ sortCol=field; sortDir=1; }
+  Object.keys(SORT_BTNS).forEach(id=>{ const b=document.getElementById(id); if(!b) return; b.classList.remove('active-sort'); b.querySelector('svg').innerHTML='<path d="M3 6h18M7 12h10M11 18h2"/>'; });
+  const ab=document.getElementById(btnId);
+  if(ab){ ab.classList.add('active-sort'); ab.querySelector('svg').innerHTML=sortDir===1?'<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 4 20 7 17 10" style="stroke-width:1.8"/>':'<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 14 20 17 17 20" style="stroke-width:1.8"/>'; }
+  renderTable();
+}
+Object.entries(SORT_BTNS).forEach(([btnId,field])=>document.getElementById(btnId)?.addEventListener('click',()=>applySort(field,btnId)));
+
+/* Dropdown manager */
+const ALL_DDS=['filterNameDropdown','filterPhoneDropdown','filterNationalIdDropdown','filterSourceDropdown','filterCreatedByDropdown','filterTeamDropdown','filterAssignedDropdown','filterDateDropdown'];
+let openDd=null;
+function closeAllFilters(){ openDd=null; ALL_DDS.forEach(id=>document.getElementById(id)?.classList.remove('open')); }
+function positionDd(ddId,btnId){
+  const dd=document.getElementById(ddId), btn=document.getElementById(btnId);
+  const r=btn.getBoundingClientRect();
+  const w=ddId==='filterDateDropdown'?240:250;
+  let left=r.left; if(left+w>window.innerWidth-8) left=window.innerWidth-w-8;
+  dd.style.top=(r.bottom+4)+'px'; dd.style.left=Math.max(8,left)+'px';
+  dd.classList.add('open');
+}
+function toggleDd(ddId,btnId){ const was=openDd===ddId; closeAllFilters(); if(!was){ openDd=ddId; positionDd(ddId,btnId); } }
+
+/* Generic list */
+function renderList(listId,items,activeSet){
+  document.getElementById(listId).innerHTML=items.map(v=>'<label class="filter-item"><input type="checkbox" '+(activeSet.has(v)?'checked':'')+' onchange="window.__toggleSet(\''+listId+'\',\''+escHtml(v).replace(/'/g,'&#39;')+'\',this.checked)"><span style="font-size:.83rem;color:var(--clr-text)">'+escHtml(v||'(empty)')+'</span></label>').join('')||'<div style="padding:12px 14px;font-size:.8rem;color:var(--clr-gray)">No results</div>';
+}
+window.__setMap={
+  filterNameList:()=>activeNameFilters,
+  filterPhoneList:()=>activePhoneFilters,
+  filterNationalIdList:()=>activeNationalIdFilters,
+  filterCreatedByList:()=>activeCreatedByFilters,
+  filterTeamList:()=>activeTeamFilters,
+  filterAssignedList:()=>activeAssignedFilters
+};
+window.__toggleSet=(listId,val,checked)=>{ const s=window.__setMap[listId](); if(checked) s.add(val); else s.delete(val); renderTable(); };
+
+function filteredItems(field,searchQ){
+  const all=[...new Set(leads.map(l=>l[field]).filter(Boolean))].sort();
+  return searchQ?all.filter(v=>v.toLowerCase().includes(searchQ.toLowerCase())):all;
+}
+
+/* Wire up each filter */
+function wireFilter(btnId,ddId,listId,searchId,selectAllId,clearAllId,activeSet,field){
+  document.getElementById(btnId).addEventListener('click',e=>{ e.stopPropagation(); toggleDd(ddId,btnId); renderList(listId,filteredItems(field,''),activeSet); if(searchId){ document.getElementById(searchId).value=''; document.getElementById(searchId).focus(); } });
+  if(searchId) document.getElementById(searchId).addEventListener('input',e=>renderList(listId,filteredItems(field,e.target.value),activeSet));
+  document.getElementById(selectAllId).addEventListener('click',e=>{ e.stopPropagation(); leads.forEach(l=>{ if(l[field]) activeSet.add(l[field]); }); renderList(listId,filteredItems(field,''),activeSet); renderTable(); });
+  document.getElementById(clearAllId).addEventListener('click',e=>{ e.stopPropagation(); activeSet.clear(); renderList(listId,filteredItems(field,''),activeSet); renderTable(); });
+}
+wireFilter('filterNameBtn','filterNameDropdown','filterNameList','filterNameSearch','filterNameSelectAll','filterNameClearAll',activeNameFilters,'name');
+wireFilter('filterPhoneBtn','filterPhoneDropdown','filterPhoneList','filterPhoneSearch','filterPhoneSelectAll','filterPhoneClearAll',activePhoneFilters,'phone');
+wireFilter('filterNationalIdBtn','filterNationalIdDropdown','filterNationalIdList','filterNationalIdSearch','filterNationalIdSelectAll','filterNationalIdClearAll',activeNationalIdFilters,'nationalId');
+wireFilter('filterCreatedByBtn','filterCreatedByDropdown','filterCreatedByList','filterCreatedBySearch','filterCreatedBySelectAll','filterCreatedByClearAll',activeCreatedByFilters,'createdBy');
+wireFilter('filterTeamBtn','filterTeamDropdown','filterTeamList','filterTeamSearch','filterTeamSelectAll','filterTeamClearAll',activeTeamFilters,'teamAssigned');
+wireFilter('filterAssignedBtn','filterAssignedDropdown','filterAssignedList','filterAssignedSearch','filterAssignedSelectAll','filterAssignedClearAll',activeAssignedFilters,'assignedTo');
+
+/* Source filter */
+function renderSourceList(){
+  document.getElementById('filterSourceList').innerHTML=[...new Set(leads.map(l=>l.source).filter(Boolean))].sort().map(s=>'<label class="filter-item"><input type="checkbox" '+(activeSourceFilters.has(s)?'checked':'')+' onchange="if(this.checked)activeSourceFilters.add(\''+s+'\');else activeSourceFilters.delete(\''+s+'\');renderTable()"><span style="font-size:.83rem;color:var(--clr-text)">'+escHtml(SOURCE_LABELS[s]||s)+'</span></label>').join('');
+}
+document.getElementById('filterSourceBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterSourceDropdown','filterSourceBtn'); renderSourceList(); });
+document.getElementById('filterSourceSelectAll').addEventListener('click',e=>{ e.stopPropagation(); leads.forEach(l=>{ if(l.source) activeSourceFilters.add(l.source); }); renderSourceList(); renderTable(); });
+document.getElementById('filterSourceClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeSourceFilters.clear(); renderSourceList(); renderTable(); });
+
+/* Date tree filter */
+const _dateTreeOpen=new Set();
+const _MONTH_NAMES_FULL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function buildDateTree(){
+  const map={};
+  leads.forEach(l=>{ const d=l.date||''; if(!d) return; const year=d.slice(0,4), month=d.slice(0,7); if(!map[year]) map[year]=new Set(); map[year].add(month); });
+  return map;
+}
+function renderDateFilter(){
+  const container=document.getElementById('filterDateList');
+  const tree=buildDateTree();
+  container.innerHTML='';
+  Object.keys(tree).sort().reverse().forEach(year=>{
+    const months=[...tree[year]].sort();
+    const allChecked=months.every(m=>activeDateFilters.has(m));
+    const someChecked=months.some(m=>activeDateFilters.has(m));
+    const isOpen=_dateTreeOpen.has(year);
+    const wrapper=document.createElement('div');
+    const yearRow=document.createElement('div'); yearRow.className='date-tree-year';
+    const lbl=document.createElement('label'); lbl.style.cssText='display:flex;align-items:center;gap:8px;cursor:pointer;flex:1'; lbl.onclick=e=>e.stopPropagation();
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.style.accentColor='var(--clr-orange)'; cb.checked=allChecked; cb.indeterminate=!allChecked&&someChecked;
+    cb.onchange=()=>{ months.forEach(m=>{ if(cb.checked) activeDateFilters.add(m); else activeDateFilters.delete(m); }); renderDateFilter(); renderTable(); };
+    const yearSpan=document.createElement('span'); yearSpan.textContent=year;
+    lbl.appendChild(cb); lbl.appendChild(yearSpan);
+    const chevron=document.createElement('span'); chevron.className='date-tree-chevron'+(isOpen?' open':''); chevron.innerHTML='&#9658;';
+    yearRow.appendChild(lbl); yearRow.appendChild(chevron);
+    yearRow.onclick=()=>{ if(_dateTreeOpen.has(year)) _dateTreeOpen.delete(year); else _dateTreeOpen.add(year); monthsDiv.classList.toggle('open',_dateTreeOpen.has(year)); chevron.classList.toggle('open',_dateTreeOpen.has(year)); };
+    const monthsDiv=document.createElement('div'); monthsDiv.className='date-tree-months'+(isOpen?' open':'');
+    months.forEach(ym=>{
+      const mIdx=parseInt(ym.slice(5))-1;
+      const mLabel=document.createElement('label'); mLabel.className='filter-item';
+      const mCb=document.createElement('input'); mCb.type='checkbox'; mCb.style.accentColor='var(--clr-orange)'; mCb.checked=activeDateFilters.has(ym);
+      mCb.onchange=()=>{ if(mCb.checked) activeDateFilters.add(ym); else activeDateFilters.delete(ym); cb.checked=months.every(m=>activeDateFilters.has(m)); cb.indeterminate=!cb.checked&&months.some(m=>activeDateFilters.has(m)); renderTable(); };
+      const mSpan=document.createElement('span'); mSpan.style.cssText='font-size:.83rem;color:var(--clr-text)'; mSpan.textContent=_MONTH_NAMES_FULL[mIdx]||ym;
+      mLabel.appendChild(mCb); mLabel.appendChild(mSpan); monthsDiv.appendChild(mLabel);
+    });
+    wrapper.appendChild(yearRow); wrapper.appendChild(monthsDiv); container.appendChild(wrapper);
+  });
+  if(!Object.keys(tree).length) container.innerHTML='<div style="padding:10px 14px;font-size:.82rem;color:var(--clr-text-sub)">No dates available</div>';
+}
+document.getElementById('filterDateBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterDateDropdown','filterDateBtn'); renderDateFilter(); });
+document.getElementById('filterDateSelectAll').addEventListener('click',e=>{ e.stopPropagation(); const t=buildDateTree(); Object.values(t).forEach(s=>s.forEach(m=>activeDateFilters.add(m))); renderDateFilter(); renderTable(); });
+document.getElementById('filterDateClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeDateFilters.clear(); renderDateFilter(); renderTable(); });
+
+/* Outside click */
+document.addEventListener('click',e=>{ if(!e.target.closest('.filter-dropdown')) closeAllFilters(); });
+
+/* Search */
+document.getElementById('searchInput').addEventListener('input',e=>{ searchTerm=e.target.value; currentPage=1; renderTable(); });
+
+/* View */
+function viewLead(id){
+  const l=leads.find(x=>x.id===id); if(!l) return;
+  document.getElementById('viewModalTitle').textContent=l.name||'Lead Details';
+  const srcSubLabel = SOURCE_LABELS[l.source]||l.source||'';
+  let subDetail = l.campaignName||l.tvAdName||l.eventName||l.streetAdName||l.socialAdName||'';
+  if(l.source==='campaign' && l.campaignName && l.campaignType){
+    subDetail = l.campaignName + ' · ' + l.campaignType;
+  }
+  document.getElementById('viewModalSub').textContent = subDetail ? srcSubLabel + ' — ' + subDetail : srcSubLabel;
+
+  // Build modal rows — skip any dash values
+  const kv=(label,val)=>{
+    if(isDash(val)) return '';
+    return '<div><div class="view-kv-label">'+label+'</div><div class="view-kv-val">'+escHtml(val)+'</div></div>';
+  };
+
+  const rawPhone=l.phone||'';
+  const displayPhone=formatPhone(rawPhone);
+  const waNum=getWaNumber(rawPhone);
+  const phoneKv=rawPhone ? '<div><div class="view-kv-label">Phone</div><div class="view-kv-val"><span class="phone-cell" onclick="showPhoneMenu(event,\''+escHtml(displayPhone).replace(/'/g,'&#39;')+'\',\''+waNum+'\')" title="Click for options">'+escHtml(displayPhone)+'</span></div></div>' : '';
+
+  let html='<div class="view-kv-grid">';
+  html+=kv('Name',l.name);
+  html+=phoneKv;
+  if(!isDash(l.email)) html+=kv('Email',l.email);
+  if(!isDash(l.nationalId)) html+=kv('National ID',l.nationalId);
+  html+=kv('Source',SOURCE_LABELS[l.source]||l.source);
+
+  if(!isDash(l.brokerName)) html+=kv('Broker',l.brokerName);
+  if(!isDash(l.campaignName)) html+=kv('Campaign',l.campaignName);
+  if(!isDash(l.campaignType)) html+=kv('Campaign Type',l.campaignType);
+  if(!isDash(l.eventName)) html+=kv('Event',l.eventName);
+  if(!isDash(l.tvAdName)) html+=kv('TV Ad',l.tvAdName);
+  if(!isDash(l.streetAdName)) html+=kv('Street Ad',l.streetAdName);
+  if(!isDash(l.socialAdName)) html+=kv('Social Media Ad',l.socialAdName);
+  if(!isDash(l.knewUsVia)) html+=kv('Knew Us Via',l.knewUsVia);
+  html+=kv('Date Added',fmtDate(l.date));
+  html+='</div>';
+
+  // Assignment section
+  const hasAssign=!isDash(l.createdBy)||!isDash(l.teamAssigned)||!isDash(l.assignedTo);
+  if(hasAssign){
+    html+='<div class="modal-section-title">Assignment</div><div class="view-kv-grid">';
+    if(!isDash(l.createdBy)) html+=kv('Created By',l.createdBy);
+    if(!isDash(l.teamAssigned)) html+=kv('Team Assigned',l.teamAssigned);
+    if(!isDash(l.assignedTo)) html+=kv('Assigned To',l.assignedTo);
+    html+='</div>';
+  }
+
+  if(l.notes&&!isDash(l.notes)) html+='<div style="margin-top:14px"><div class="view-kv-label">Notes</div><div class="view-kv-val" style="white-space:pre-wrap;line-height:1.5">'+escHtml(l.notes)+'</div></div>';
+  document.getElementById('viewModalBody').innerHTML=html;
+  document.getElementById('viewModal').classList.add('open');
+}
+document.getElementById('viewModalClose').addEventListener('click',()=>document.getElementById('viewModal').classList.remove('open'));
+document.getElementById('viewClose').addEventListener('click',()=>document.getElementById('viewModal').classList.remove('open'));
+document.getElementById('viewModal').addEventListener('click',e=>{ if(e.target===e.currentTarget) document.getElementById('viewModal').classList.remove('open'); });
+
+/* Delete */
+function deleteLead(id){
+  const idx=leads.findIndex(x=>x.id===id); if(idx<0) return;
+  const l=leads[idx];
+  Swal.fire({title:'Delete Lead?',html:'Delete <strong>'+escHtml(l.name)+'</strong>? This cannot be undone.',icon:'question',showCancelButton:true,confirmButtonText:'Yes, delete',cancelButtonText:'Cancel',reverseButtons:true,focusCancel:true})
+  .then(r=>{ if(r.isConfirmed){ leads.splice(idx,1); saveLeads(leads); renderTable(); showToast('success','Lead Deleted','"'+l.name+'" removed.'); } });
+}
+
+/* Export CSV */
+document.getElementById('btnExport').addEventListener('click',()=>{
+  const data=getFiltered();
+  if(!data.length){ showToast('error','No Data','No leads to export.'); return; }
+  const headers=['#','Name','Phone','Email','National ID','Source','Knew Us Via','Broker Name','Event','Date Added','Created By','Team Assigned','Assigned To','Notes'];
+  const rows=data.map((l,i)=>[i+1,l.name,formatPhone(l.phone||''),l.email,l.nationalId,SOURCE_LABELS[l.source]||l.source,l.knewUsVia,l.brokerName,l.eventName,l.date,l.createdBy,l.teamAssigned,l.assignedTo,l.notes].map(v=>'"'+(v||'').replace(/"/g,'""')+'"'));
+  const csv=[headers.join(','),...rows.map(r=>r.join(','))].join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a'); a.href=url; a.download='prometheus-all-leads.csv';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast('success','Exported',data.length+' leads exported to CSV.');
+});
+
+
+/* ═══════════════════════════════════════════
+   LEAD HISTORY
+═══════════════════════════════════════════ */
+function loadCalls(){
+  try{ const r=localStorage.getItem('prometheus_calls'); if(r) return JSON.parse(r); }catch(e){}
+  return [
+    { id:'c-001', leadId:'sl-001', leadName:'Ahmed Ramzy El-Guindy', salesRep:'Omar Khalil',    callDate:'2025-05-10T10:30', callDuration:'00:12', callResult:'Interested',     interestLevel:'Warm', notInterestedReason:'', followUpNotes:'Waiting salary transfer', feedback:'Client very interested in Palm Hills, asked about payment plan.', nextAction:'Follow Up', followUpDate:'2025-05-17', meetingDate:'', createdAt:'2025-05-10' },
+    { id:'c-002', leadId:'sl-002', leadName:'Mariam Fouad',           salesRep:'Mona Youssef',   callDate:'2025-05-12T14:00', callDuration:'00:08', callResult:'Not Interested', interestLevel:'',     notInterestedReason:'Location Far Away', followUpNotes:'', feedback:'Lead said North Coast is too far from her work location.', nextAction:'Follow Up', followUpDate:'', meetingDate:'', createdAt:'2025-05-12' },
+    { id:'c-003', leadId:'sl-003', leadName:'Hassan El-Badrawy',      salesRep:'Tarek El-Sayed', callDate:'2025-05-14T09:15', callDuration:'00:20', callResult:'Interested',     interestLevel:'Hot',  notInterestedReason:'', followUpNotes:'', feedback:'Very enthusiastic about Hyde Park, requested a site visit ASAP.', nextAction:'Meeting', followUpDate:'', meetingDate:'2025-05-21', createdAt:'2025-05-14' },
+    { id:'c-004', leadId:'sl-004', leadName:'Nadia Sameh Ismail',     salesRep:'Hana Mostafa',   callDate:'2025-05-15T11:00', callDuration:'00:05', callResult:'No Answer',      interestLevel:'',     notInterestedReason:'', followUpNotes:'', feedback:'No answer, will try again later.', nextAction:'Follow Up', followUpDate:'', meetingDate:'', createdAt:'2025-05-15' },
+    { id:'c-005', leadId:'sl-005', leadName:'Karim Abdel-Aziz',       salesRep:'Sherif Naguib',  callDate:'2025-05-16T16:30', callDuration:'00:15', callResult:'Interested',     interestLevel:'Hot',  notInterestedReason:'', followUpNotes:'Discussing with family', feedback:'Corporate client, plans to buy 2 units for investment portfolio.', nextAction:'Meeting', followUpDate:'', meetingDate:'2025-05-23', createdAt:'2025-05-16' },
+  ];
+}
+function loadMeetingsHist(){
+  try{ const r=localStorage.getItem('prometheus_meetings'); if(r) return JSON.parse(r); }catch(e){}
+  return [
+    { id:'m-001', leadId:'sl-003', leadName:'Hassan El-Badrawy', salesRep:'Tarek El-Sayed', meetingDate:'2026-06-05', meetingTime:'11:00', location:'Hyde Park Sales Office', locationType:'office', status:'Scheduled', outcome:'', meetingNotes:'', feedback:'Client requested a site visit after the call. Very enthusiastic about villa units.', nextAction:'Follow Up', followUpDate:'2026-06-12', createdAt:'2026-05-20' },
+    { id:'m-002', leadId:'sl-005', leadName:'Karim Abdel-Aziz',  salesRep:'Sherif Naguib',  meetingDate:'2026-06-10', meetingTime:'14:00', location:'Zoom Meeting',           locationType:'online',  status:'Scheduled', outcome:'', meetingNotes:'', feedback:'Corporate investor prefers an online intro before committing to a site visit.', nextAction:'Follow Up', followUpDate:'', createdAt:'2026-05-25' },
+  ];
+}
+function loadFollowUpsHist(){
+  try{ const r=localStorage.getItem('prometheus_followups'); if(r) return JSON.parse(r); }catch(e){}
+  return [
+    { id:'fu-001', leadId:'sl-001', leadName:'Ahmed Ramzy El-Guindy', salesRep:'Omar Khalil',    followUpDate:'2026-06-10', followUpTime:'10:00', status:'Pending', notes:'Waiting for salary transfer — call back next week.', source:'Call',    createdAt:'2026-06-07' },
+    { id:'fu-002', leadId:'sl-002', leadName:'Mariam Fouad',           salesRep:'Mona Youssef',   followUpDate:'2026-06-12', followUpTime:'14:00', status:'Pending', notes:'Client reconsidering, may visit another location.', source:'Call',    createdAt:'2026-06-07' },
+    { id:'fu-003', leadId:'sl-003', leadName:'Hassan El-Badrawy',      salesRep:'Tarek El-Sayed', followUpDate:'2026-06-12', followUpTime:'10:00', status:'Pending', notes:'Post-meeting follow up — confirm site visit details.', source:'Meeting', createdAt:'2026-06-07' },
+  ];
+}
+
+function fmtHistDate(d){
+  if(!d) return '—';
+  try{ return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){ return d; }
+}
+function fmtHistDatetime(d){
+  if(!d) return '—';
+  try{
+    const dt=new Date(d);
+    return dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})+' · '+dt.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+  }catch(e){ return d; }
+}
+
+let _histActiveTab='all';
+
+function viewHistory(id){
+  const l=leads.find(x=>x.id===id); if(!l) return;
+  document.getElementById('histModalTitle').textContent=l.name||'Lead History';
+  document.getElementById('histModalSub').textContent=(SOURCE_LABELS[l.source]||l.source||'')+' · Added '+fmtDate(l.date);
+  _histActiveTab='all';
+  _renderHistBody(id);
+  document.getElementById('historyModal').classList.add('open');
+}
+
+function _renderHistBody(leadId){
+  const allCalls=loadCalls().filter(c=>c.leadId===leadId);
+  const allMeetings=loadMeetingsHist().filter(m=>m.leadId===leadId);
+  const allFollowUps=loadFollowUpsHist().filter(f=>f.leadId===leadId);
+
+  const totalItems=allCalls.length+allMeetings.length+allFollowUps.length;
+  const lead=leads.find(x=>x.id===leadId);
+  const isSales=(lead&&lead.source==='sales');
+
+  const body=document.getElementById('histModalBody');
+
+  if(!isSales && totalItems===0){
+    // Non-sales lead with no history yet
+    body.innerHTML='<div class="hist-empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>No history yet for this lead.<br><span style="font-size:.78rem;margin-top:6px;display:inline-block">History will appear here once calls, meetings, or follow-ups are logged.</span></div>';
+    return;
+  }
+  if(isSales && totalItems===0){
+    // Sales lead but nothing yet stored (edge case)
+    body.innerHTML='<div class="hist-empty"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>No history recorded yet.<br><span style="font-size:.78rem;margin-top:6px;display:inline-block">Calls, meetings, and follow-ups will appear here as they are logged.</span></div>';
+    return;
+  }
+
+  // Tabs
+  let tabsHtml='<div class="hist-tabs">';
+  tabsHtml+=tabBtn('all','All',totalItems);
+  if(allCalls.length)    tabsHtml+=tabBtn('calls','Calls',allCalls.length);
+  if(allMeetings.length) tabsHtml+=tabBtn('meetings','Meetings',allMeetings.length);
+  if(allFollowUps.length)tabsHtml+=tabBtn('followups','Follow-Ups',allFollowUps.length);
+  tabsHtml+='</div>';
+
+  // Summary strip
+  const interested=allCalls.filter(c=>c.callResult==='Interested').length;
+  const notInterested=allCalls.filter(c=>c.callResult==='Not Interested').length;
+  const noAnswer=allCalls.filter(c=>c.callResult==='No Answer').length;
+  let summaryHtml='<div class="hist-summary-strip">';
+  if(allCalls.length)    summaryHtml+='<div class="hist-stat"><div class="hist-stat-val" style="color:#2980b9">'+allCalls.length+'</div><div class="hist-stat-label">Calls</div></div>';
+  if(allMeetings.length) summaryHtml+='<div class="hist-stat"><div class="hist-stat-val" style="color:var(--clr-orange)">'+allMeetings.length+'</div><div class="hist-stat-label">Meetings</div></div>';
+  if(allFollowUps.length)summaryHtml+='<div class="hist-stat"><div class="hist-stat-val" style="color:#8e44ad">'+allFollowUps.length+'</div><div class="hist-stat-label">Follow-Ups</div></div>';
+  if(interested)         summaryHtml+='<div class="hist-stat"><div class="hist-stat-val" style="color:#27ae60">'+interested+'</div><div class="hist-stat-label">Interested</div></div>';
+  if(notInterested)      summaryHtml+='<div class="hist-stat"><div class="hist-stat-val" style="color:#c0392b">'+notInterested+'</div><div class="hist-stat-label">Not Interested</div></div>';
+  if(noAnswer)           summaryHtml+='<div class="hist-stat"><div class="hist-stat-val" style="color:var(--clr-gray)">'+noAnswer+'</div><div class="hist-stat-label">No Answer</div></div>';
+  summaryHtml+='</div>';
+
+  // Build timeline items
+  let items=[];
+  allCalls.forEach(c=>items.push({type:'call',date:c.callDate||c.createdAt||'',data:c}));
+  allMeetings.forEach(m=>items.push({type:'meeting',date:(m.meetingDate||m.createdAt||''),data:m}));
+  allFollowUps.forEach(f=>items.push({type:'followup',date:(f.followUpDate||f.createdAt||''),data:f}));
+  items.sort((a,b)=>new Date(b.date)-new Date(a.date));
+
+  const tab=_histActiveTab;
+  const filtered=tab==='all'?items:items.filter(i=>i.type===(tab==='calls'?'call':tab==='meetings'?'meeting':'followup'));
+
+  let timelineHtml='<div class="hist-timeline">';
+  if(!filtered.length){
+    timelineHtml='<div class="hist-empty" style="padding:24px 0"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>No items in this category.</div>';
+  } else {
+    filtered.forEach(item=>{
+      if(item.type==='call')        timelineHtml+=renderCallItem(item.data);
+      else if(item.type==='meeting')timelineHtml+=renderMeetingItem(item.data);
+      else                          timelineHtml+=renderFollowUpItem(item.data);
+    });
+    timelineHtml+='</div>';
+  }
+
+  body.innerHTML=tabsHtml+summaryHtml+timelineHtml;
+
+  // Wire tab clicks
+  body.querySelectorAll('.hist-tab').forEach(btn=>{
+    btn.addEventListener('click',()=>{ _histActiveTab=btn.dataset.tab; _renderHistBody(leadId); });
+  });
+}
+
+function tabBtn(key,label,count){
+  return '<button class="hist-tab'+(key===_histActiveTab?' active':'')+'" data-tab="'+key+'">'+label+'<span class="hist-tab-count">'+count+'</span></button>';
+}
+
+function resultBadgeHist(r){
+  if(!r) return '';
+  const m={'Interested':'background:rgba(39,174,96,.12);color:#1e8449','Not Interested':'background:rgba(192,57,43,.12);color:#922b21','No Answer':'background:rgba(154,149,143,.15);color:#5a554f'};
+  const style=m[r]||'background:rgba(224,123,32,.12);color:#b5600e';
+  return '<span style="display:inline-block;padding:2px 9px;border-radius:12px;font-size:.68rem;font-weight:600;'+style+'">'+escHtml(r)+'</span>';
+}
+function levelBadgeHist(l){
+  if(!l) return '';
+  const m={'Cold':'background:rgba(41,128,185,.12);color:#1f5f8b','Warm':'background:rgba(243,156,18,.13);color:#b7770d','Hot':'background:rgba(192,57,43,.12);color:#922b21'};
+  const style=m[l]||'background:rgba(224,123,32,.12);color:#b5600e';
+  return '<span style="display:inline-block;padding:2px 9px;border-radius:12px;font-size:.68rem;font-weight:600;'+style+'">'+escHtml(l)+'</span>';
+}
+function statusBadgeHist(s){
+  if(!s) return '';
+  const m={'Scheduled':'background:rgba(41,128,185,.12);color:#1f5f8b','Completed':'background:rgba(39,174,96,.12);color:#1e8449','Cancelled':'background:rgba(192,57,43,.12);color:#922b21','Pending':'background:rgba(243,156,18,.13);color:#b7770d','Done':'background:rgba(39,174,96,.12);color:#1e8449','No Show':'background:rgba(154,149,143,.15);color:#5a554f'};
+  const style=m[s]||'background:rgba(154,149,143,.15);color:#5a554f';
+  return '<span style="display:inline-block;padding:2px 9px;border-radius:12px;font-size:.68rem;font-weight:600;'+style+'">'+escHtml(s)+'</span>';
+}
+
+function renderCallItem(c){
+  let html='<div class="hist-item"><div class="hist-dot call"></div>';
+  html+='<div class="hist-item-head"><div class="hist-item-type call-type"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 1.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.82A16 16 0 0 0 16 16.91l.84-.85a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 23.73 18z"/></svg>Sales Call</div><div class="hist-item-date">'+fmtHistDatetime(c.callDate)+'</div></div>';
+  html+='<div class="hist-badges">'+resultBadgeHist(c.callResult)+levelBadgeHist(c.interestLevel)+'</div>';
+  html+='<div class="hist-kv-row">';
+  if(c.salesRep) html+='<div class="hist-kv"><div class="hist-kv-label">Sales Rep</div><div class="hist-kv-val">'+escHtml(c.salesRep)+'</div></div>';
+  if(c.callDuration) html+='<div class="hist-kv"><div class="hist-kv-label">Duration</div><div class="hist-kv-val">'+escHtml(c.callDuration)+' min</div></div>';
+  if(c.nextAction) html+='<div class="hist-kv"><div class="hist-kv-label">Next Action</div><div class="hist-kv-val">'+escHtml(c.nextAction)+'</div></div>';
+  if(c.followUpDate) html+='<div class="hist-kv"><div class="hist-kv-label">Follow-Up</div><div class="hist-kv-val">'+fmtHistDate(c.followUpDate)+'</div></div>';
+  if(c.meetingDate) html+='<div class="hist-kv"><div class="hist-kv-label">Meeting Scheduled</div><div class="hist-kv-val">'+fmtHistDate(c.meetingDate)+'</div></div>';
+  html+='</div>';
+  if(c.notInterestedReason) html+='<div class="hist-feedback"><strong>Reason Not Interested:</strong> '+escHtml(c.notInterestedReason)+'</div>';
+  if(c.feedback) html+='<div class="hist-feedback"><strong>Feedback:</strong> '+escHtml(c.feedback)+'</div>';
+  if(c.followUpNotes) html+='<div class="hist-feedback"><strong>Follow-Up Notes:</strong> '+escHtml(c.followUpNotes)+'</div>';
+  return html+'</div>';
+}
+
+function renderMeetingItem(m){
+  let html='<div class="hist-item"><div class="hist-dot meeting"></div>';
+  html+='<div class="hist-item-head"><div class="hist-item-type meeting-type"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Meeting</div><div class="hist-item-date">'+fmtHistDate(m.meetingDate)+(m.meetingTime?' · '+m.meetingTime:'')+'</div></div>';
+  html+='<div class="hist-badges">'+statusBadgeHist(m.status)+(m.outcome?resultBadgeHist(m.outcome):'')+'</div>';
+  html+='<div class="hist-kv-row">';
+  if(m.salesRep)   html+='<div class="hist-kv"><div class="hist-kv-label">Sales Rep</div><div class="hist-kv-val">'+escHtml(m.salesRep)+'</div></div>';
+  if(m.location)   html+='<div class="hist-kv"><div class="hist-kv-label">Location</div><div class="hist-kv-val">'+escHtml(m.location)+'</div></div>';
+  if(m.locationType)html+='<div class="hist-kv"><div class="hist-kv-label">Type</div><div class="hist-kv-val" style="text-transform:capitalize">'+escHtml(m.locationType)+'</div></div>';
+  if(m.nextAction) html+='<div class="hist-kv"><div class="hist-kv-label">Next Action</div><div class="hist-kv-val">'+escHtml(m.nextAction)+'</div></div>';
+  if(m.followUpDate)html+='<div class="hist-kv"><div class="hist-kv-label">Follow-Up</div><div class="hist-kv-val">'+fmtHistDate(m.followUpDate)+'</div></div>';
+  html+='</div>';
+  if(m.feedback)      html+='<div class="hist-feedback"><strong>Feedback:</strong> '+escHtml(m.feedback)+'</div>';
+  if(m.meetingNotes)  html+='<div class="hist-feedback"><strong>Notes:</strong> '+escHtml(m.meetingNotes)+'</div>';
+  return html+'</div>';
+}
+
+function renderFollowUpItem(f){
+  let html='<div class="hist-item"><div class="hist-dot followup"></div>';
+  html+='<div class="hist-item-head"><div class="hist-item-type followup-type"><svg viewBox="0 0 24 24"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>Follow-Up</div><div class="hist-item-date">'+fmtHistDate(f.followUpDate)+(f.followUpTime?' · '+f.followUpTime:'')+'</div></div>';
+  html+='<div class="hist-badges">'+statusBadgeHist(f.status)+(f.source?'<span style="display:inline-block;padding:2px 9px;border-radius:12px;font-size:.68rem;font-weight:600;background:rgba(142,68,173,.1);color:#6c3483">from '+escHtml(f.source)+'</span>':'')+'</div>';
+  html+='<div class="hist-kv-row">';
+  if(f.salesRep)html+='<div class="hist-kv"><div class="hist-kv-label">Sales Rep</div><div class="hist-kv-val">'+escHtml(f.salesRep)+'</div></div>';
+  html+='</div>';
+  if(f.notes) html+='<div class="hist-feedback"><strong>Notes:</strong> '+escHtml(f.notes)+'</div>';
+  return html+'</div>';
+}
+
+document.getElementById('histModalClose').addEventListener('click',()=>document.getElementById('historyModal').classList.remove('open'));
+document.getElementById('histClose').addEventListener('click',()=>document.getElementById('historyModal').classList.remove('open'));
+document.getElementById('historyModal').addEventListener('click',e=>{ if(e.target===e.currentTarget) document.getElementById('historyModal').classList.remove('open'); });
+
+/* Cross-tab sync */
+window.addEventListener('storage',e=>{ if(e.key==='prometheus_leads'){ leads=loadLeads(); renderTable(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ leads=loadLeads(); renderTable(); } });
+window.addEventListener('focus',()=>{ leads=loadLeads(); renderTable(); });
+
+if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',renderTable); } else { renderTable(); }
+</script>
+</body>
+</html>

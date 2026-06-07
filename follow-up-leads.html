@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Follow Ups Management — Prometheus CRM</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--header-h:64px;--clr-orange:#e07b20;--clr-orange-dk:#c96a12;--clr-text:#1e1c1a;--clr-text-sub:#7a7570;--clr-surface:#ffffff;--clr-bg:#f5f3f0;--clr-border:#e0ddd8;--clr-gray:#9a958f;--clr-gray-lt:#5a554f;--radius:7px;--radius-sm:5px;--shadow:0 8px 32px rgba(0,0,0,.12);--transition:.18s ease}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Times New Roman',Times,serif;background:var(--clr-bg);color:var(--clr-text);overflow-x:hidden}
+    .page-body{margin-top:var(--header-h);padding:16px 24px}
+
+    /* ── Page Header ── */
+    .page-header{display:flex;align-items:center;justify-content:space-between;margin-top:20px;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+    .page-header-left{display:flex;align-items:center;gap:16px}
+    .page-icon{width:52px;height:52px;background:linear-gradient(135deg,rgba(224,123,32,.12),rgba(224,123,32,.06));border:1.5px solid rgba(224,123,32,.25);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .page-icon svg{width:26px;height:26px;stroke:var(--clr-orange);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .page-title h1{font-family:'Times New Roman',Times,serif;font-size:1.65rem;font-weight:700;color:var(--clr-text);letter-spacing:.01em;line-height:1.1}
+    .page-title p{font-size:.8rem;color:var(--clr-text-sub);margin-top:3px;letter-spacing:.02em}
+    .btn-create{display:flex;align-items:center;gap:8px;background:var(--clr-orange);color:#fff;border:none;padding:10px 20px;border-radius:var(--radius);font-family:'Times New Roman',Times,serif;font-size:.85rem;font-weight:500;cursor:pointer;letter-spacing:.03em;transition:background var(--transition),box-shadow var(--transition),transform var(--transition);box-shadow:0 2px 10px rgba(224,123,32,.3)}
+    .btn-create:hover{background:var(--clr-orange-dk);box-shadow:0 4px 16px rgba(224,123,32,.4);transform:translateY(-1px)}
+    .btn-create svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+    /* ── KPIs ── */
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+    .kpi-card{background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;transition:box-shadow var(--transition),border-color var(--transition)}
+    .kpi-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.07);border-color:rgba(224,123,32,.2)}
+    .kpi-icon{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .kpi-icon svg{width:20px;height:20px;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .kpi-icon.blue{background:rgba(41,128,185,.1)}.kpi-icon.blue svg{stroke:#2980b9;fill:none}
+    .kpi-icon.green{background:rgba(39,174,96,.1)}.kpi-icon.green svg{stroke:#27ae60;fill:none}
+    .kpi-icon.orange{background:rgba(224,123,32,.1)}.kpi-icon.orange svg{stroke:var(--clr-orange);fill:none}
+    .kpi-icon.purple{background:rgba(142,68,173,.1)}.kpi-icon.purple svg{stroke:#8e44ad;fill:none}
+    .kpi-value{font-family:'Times New Roman',Times,serif;font-size:1.6rem;font-weight:700;color:var(--clr-text);line-height:1}
+    .kpi-label{font-size:.72rem;color:var(--clr-text-sub);letter-spacing:.05em;text-transform:uppercase;margin-top:4px;font-weight:500}
+
+    /* ── Search ── */
+    .search-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+    .search-wrap{position:relative;flex:0 0 400px}
+    .search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--clr-gray);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+    .search-input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--clr-border);border-radius:var(--radius);background:var(--clr-surface);font-family:'Times New Roman',Times,serif;font-size:.84rem;color:var(--clr-text);outline:none;transition:border-color var(--transition),box-shadow var(--transition)}
+    .search-input::placeholder{color:var(--clr-gray)}
+    .search-input:focus{border-color:var(--clr-orange);box-shadow:0 0 0 3px rgba(224,123,32,.1)}
+    .search-results-hint{font-size:.78rem;color:var(--clr-text-sub)}
+
+    /* ── Active filter chips ── */
+    .active-filters-bar{display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+    .active-filters-bar.has-filters{display:flex}
+    .afc{display:inline-flex;align-items:center;gap:5px;background:rgba(224,123,32,.1);border:1px solid rgba(224,123,32,.25);color:var(--clr-orange-dk);border-radius:20px;padding:3px 10px;font-size:.73rem;font-weight:500}
+    .afc button{border:none;background:none;cursor:pointer;color:var(--clr-orange-dk);font-size:1rem;line-height:1;padding:0 0 0 2px;display:flex;align-items:center;opacity:.7}
+    .afc button:hover{opacity:1}
+
+    /* ── Table ── */
+    .table-card{background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:10px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+    .table-scroll-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{width:100%;border-collapse:collapse;min-width:1050px}
+    thead tr{background:#faf9f7;border-bottom:1.5px solid var(--clr-border)}
+    thead th{padding:9px 12px;text-align:center;font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--clr-text-sub);white-space:nowrap}
+    .th-inner{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+    .th-icon-btn{width:22px;height:22px;border:none;background:none;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;color:var(--clr-gray);padding:0}
+    .th-icon-btn:hover{background:rgba(224,123,32,.1);color:var(--clr-orange)}
+    .th-icon-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .th-icon-btn.active-sort,.th-icon-btn.active-filter{color:var(--clr-orange);background:rgba(224,123,32,.1)}
+    tbody tr{border-bottom:1px solid var(--clr-border);transition:background var(--transition)}
+    tbody tr:last-child{border-bottom:none}
+    tbody tr:hover{background:#faf9f7}
+    tbody td{padding:9px 12px;font-size:.87rem;color:var(--clr-text);white-space:nowrap;text-align:center;vertical-align:middle}
+    thead th:first-child,tbody td:first-child{position:sticky;left:0;z-index:3;background:var(--clr-surface)}
+    thead th:first-child{background:#faf9f7;z-index:4}
+    tbody tr:hover td:first-child{background:#faf9f7}
+    .no-results-row td{text-align:center;padding:40px 18px;color:var(--clr-text-sub);font-size:.85rem}
+    .hl{background:rgba(224,123,32,.2);border-radius:2px}
+
+    /* ── Source badge ── */
+    .source-badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:.68rem;font-weight:600}
+    .source-meeting{background:rgba(41,128,185,.12);color:#1f5f8b}
+    .source-call{background:rgba(142,68,173,.12);color:#6c3483}
+
+    /* ── Status badge ── */
+    .badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:.68rem;font-weight:600;transition:transform .15s}
+    .badge:hover{transform:scale(1.07)}
+    .badge-pending{background:rgba(243,156,18,.13);color:#b7770d}
+    .badge-done{background:rgba(39,174,96,.12);color:#1e8449}
+    .badge-overdue{background:rgba(192,57,43,.12);color:#922b21}
+    .badge-today{background:rgba(224,123,32,.13);color:var(--clr-orange-dk)}
+    .assigned-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.72rem;font-weight:600;background:rgba(224,123,32,.13);color:var(--clr-orange-dk);border:1px solid rgba(224,123,32,.25);letter-spacing:.02em;transition:transform .15s}
+    .assigned-badge:hover{transform:scale(1.07)}
+
+    /* ── Lead name ── */
+    .lead-name-link{font-weight:500;cursor:pointer;color:var(--clr-text);transition:color .15s}
+    .lead-name-link:hover{color:var(--clr-orange);text-decoration:underline;text-underline-offset:2px}
+
+    /* ── Action buttons ── */
+    .action-btns{display:flex;align-items:center;justify-content:center;gap:6px}
+    .action-btn{width:32px;height:32px;border:1px solid var(--clr-border);background:var(--clr-surface);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--transition),border-color var(--transition)}
+    .action-btn svg{width:14px;height:14px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    .action-btn.view svg{stroke:var(--clr-gray-lt)}.action-btn.view:hover{background:rgba(41,128,185,.08);border-color:rgba(41,128,185,.3)}.action-btn.view:hover svg{stroke:#2980b9}
+    .action-btn.edit svg{stroke:var(--clr-gray-lt)}.action-btn.edit:hover{background:rgba(224,123,32,.08);border-color:rgba(224,123,32,.3)}.action-btn.edit:hover svg{stroke:var(--clr-orange)}
+    .action-btn.done svg{stroke:var(--clr-gray-lt)}.action-btn.done:hover{background:rgba(39,174,96,.08);border-color:rgba(39,174,96,.3)}.action-btn.done:hover svg{stroke:#27ae60}
+    .action-btn.delete svg{stroke:var(--clr-gray-lt)}.action-btn.delete:hover{background:rgba(192,57,43,.07);border-color:rgba(192,57,43,.3)}.action-btn.delete:hover svg{stroke:#c0392b}
+
+    /* ── Filter dropdowns ── */
+    .filter-dropdown{position:fixed;width:250px;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:8px;box-shadow:var(--shadow);z-index:9999;overflow:hidden;display:none}
+    .filter-dropdown.open{display:block}
+    .filter-dd-head{padding:10px 14px 8px;border-bottom:1px solid var(--clr-border);background:#faf9f7}
+    .filter-dd-head p{font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--clr-text-sub);margin-bottom:8px}
+    .filter-search{width:100%;padding:7px 10px;border:1px solid var(--clr-border);border-radius:var(--radius-sm);font-family:'Times New Roman',Times,serif;font-size:.8rem;color:var(--clr-text);outline:none}
+    .filter-search:focus{border-color:var(--clr-orange)}
+    .filter-list{max-height:200px;overflow-y:auto;padding:6px 0;scrollbar-width:thin;scrollbar-color:var(--clr-border) transparent}
+    .filter-item{display:flex;align-items:center;gap:9px;padding:7px 14px;cursor:pointer;transition:background .12s}
+    .filter-item:hover{background:#f7f3ee}
+    .filter-item input[type="checkbox"]{accent-color:var(--clr-orange);width:14px;height:14px;cursor:pointer;flex-shrink:0}
+    .filter-actions{display:flex;gap:8px;padding:8px 14px 10px;border-top:1px solid var(--clr-border)}
+    .filter-btn{flex:1;padding:7px 0;font-family:'Times New Roman',Times,serif;font-size:.76rem;font-weight:500;border-radius:var(--radius-sm);cursor:pointer;letter-spacing:.03em;border:none;transition:background .15s}
+    .filter-btn.select-all{background:var(--clr-orange);color:#fff}.filter-btn.select-all:hover{background:var(--clr-orange-dk)}
+    .filter-btn.clear-all{background:#e8e5e0;color:var(--clr-gray-lt)}.filter-btn.clear-all:hover{background:#d8d4ce}
+
+    /* ── Date tree ── */
+    .date-tree-year{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;cursor:pointer;font-size:.83rem;font-weight:600;color:var(--clr-text);transition:background .12s;user-select:none}
+    .date-tree-year:hover{background:#f7f3ee}
+    .date-tree-chevron{transition:transform .18s;font-size:.7rem;color:var(--clr-gray)}
+    .date-tree-chevron.open{transform:rotate(90deg)}
+    .date-tree-months{display:none;padding:0 0 4px 18px}
+    .date-tree-months.open{display:block}
+
+    /* ── Pagination ── */
+    .pagination-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;flex-wrap:wrap;gap:10px}
+    .pg-info{font-size:.78rem;color:var(--clr-text-sub)}
+    .pg-controls{display:flex;align-items:center;gap:4px}
+    .pg-btn{min-width:32px;height:32px;padding:0 6px;border:1px solid var(--clr-border);background:var(--clr-surface);border-radius:var(--radius-sm);font-family:'Times New Roman',Times,serif;font-size:.85rem;color:var(--clr-gray-lt);cursor:pointer;transition:all var(--transition);display:flex;align-items:center;justify-content:center}
+    .pg-btn:hover:not(:disabled){background:#f0ede8;border-color:#ccc;color:var(--clr-text)}
+    .pg-btn:disabled{opacity:.35;cursor:default}
+    .pg-btn.active{background:var(--clr-orange);border-color:var(--clr-orange);color:#fff;font-weight:600}
+    .pg-numbers{display:flex;align-items:center;gap:4px}
+
+    /* ── Toast ── */
+    .toast-container{position:fixed;top:calc(var(--header-h)+16px);right:24px;display:flex;flex-direction:column;gap:10px;z-index:99999;pointer-events:none}
+    .toast{display:flex;align-items:flex-start;gap:12px;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:9px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,.13);min-width:280px;max-width:360px;pointer-events:all;animation:toastIn .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+    .toast::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+    .toast.success::before{background:#27ae60}.toast.error::before{background:#c0392b}
+    .toast-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .toast.success .toast-icon{background:rgba(39,174,96,.1)}.toast.error .toast-icon{background:rgba(192,57,43,.1)}
+    .toast-icon svg{width:14px;height:14px;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    .toast.success .toast-icon svg{stroke:#27ae60}.toast.error .toast-icon svg{stroke:#c0392b}
+    .toast-body{flex:1}.toast-title{font-size:.83rem;font-weight:600;color:var(--clr-text)}.toast-msg{font-size:.77rem;color:var(--clr-text-sub);margin-top:3px;line-height:1.4}
+    .toast-dismiss{border:none;background:none;cursor:pointer;color:var(--clr-gray);padding:0;line-height:1;font-size:1rem}.toast-dismiss:hover{color:var(--clr-text)}
+    .toast-out{animation:toastOut .3s cubic-bezier(.4,0,.2,1) forwards}
+    @keyframes toastIn{from{opacity:0;transform:translateX(32px) scale(.96)}to{opacity:1;transform:translateX(0) scale(1)}}
+    @keyframes toastOut{from{opacity:1;transform:translateX(0) scale(1)}to{opacity:0;transform:translateX(32px) scale(.96)}}
+
+    /* ── Modal ── */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(30,28,26,.35);backdrop-filter:blur(3px);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+    .modal-backdrop.open{opacity:1;visibility:visible}
+    .modal{background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:12px;width:600px;max-width:calc(100vw - 32px);max-height:calc(100vh - 48px);overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.18);transform:translateY(-16px) scale(.97);transition:transform .22s cubic-bezier(.4,0,.2,1)}
+    .modal-backdrop.open .modal{transform:translateY(0) scale(1)}
+    .modal-header{padding:20px 24px 16px;border-bottom:1px solid var(--clr-border);background:#faf9f7;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2}
+    .modal-title-wrap{display:flex;align-items:center;gap:12px}
+    .modal-icon{width:38px;height:38px;background:rgba(224,123,32,.1);border-radius:9px;display:flex;align-items:center;justify-content:center}
+    .modal-icon svg{width:18px;height:18px;stroke:var(--clr-orange);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .modal-icon.blue-icon{background:rgba(41,128,185,.1)}.modal-icon.blue-icon svg{stroke:#2980b9}
+    .modal-title{font-family:'Times New Roman',Times,serif;font-size:1.1rem;font-weight:700;color:var(--clr-text)}
+    .modal-sub{font-size:.75rem;color:var(--clr-text-sub);margin-top:2px}
+    .modal-close-btn{width:28px;height:28px;border:none;background:none;cursor:pointer;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;transition:background var(--transition);color:var(--clr-gray)}
+    .modal-close-btn:hover{background:rgba(0,0,0,.06);color:var(--clr-text)}
+    .modal-close-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+    .modal-body{padding:22px 24px}
+    .modal-footer{padding:16px 24px 20px;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--clr-border);background:#faf9f7;position:sticky;bottom:0;z-index:2}
+
+    /* ── Form ── */
+    .form-section{margin-bottom:22px}
+    .form-section-title{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--clr-orange);border-bottom:1px solid rgba(224,123,32,.2);padding-bottom:7px;margin-bottom:16px}
+    .form-group{margin-bottom:16px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+    .form-label{display:block;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);margin-bottom:7px}
+    .form-input,.form-textarea,.form-select{width:100%;padding:10px 14px;border:1px solid var(--clr-border);border-radius:var(--radius);background:var(--clr-bg);font-family:'Times New Roman',Times,serif;font-size:.88rem;color:var(--clr-text);outline:none;transition:border-color var(--transition),box-shadow var(--transition),background var(--transition)}
+    .form-textarea{resize:vertical;min-height:80px}
+    .form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239a958f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;cursor:pointer}
+    .form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--clr-orange);box-shadow:0 0 0 3px rgba(224,123,32,.1);background:var(--clr-surface)}
+    .form-input.error,.form-select.error,.form-textarea.error{border-color:#c0392b;box-shadow:0 0 0 2px rgba(192,57,43,.08)}
+    .btn-cancel{padding:9px 20px;border:1px solid var(--clr-border);border-radius:var(--radius);background:var(--clr-surface);font-family:'Times New Roman',Times,serif;font-size:.84rem;color:var(--clr-gray-lt);cursor:pointer;transition:background var(--transition)}
+    .btn-cancel:hover{background:#f0ede8;border-color:#ccc}
+    .btn-save{padding:9px 22px;border:none;border-radius:var(--radius);background:var(--clr-orange);color:#fff;font-family:'Times New Roman',Times,serif;font-size:.84rem;font-weight:500;cursor:pointer;transition:background var(--transition),box-shadow var(--transition);box-shadow:0 2px 8px rgba(224,123,32,.3)}
+    .btn-save:hover{background:var(--clr-orange-dk);box-shadow:0 3px 12px rgba(224,123,32,.4)}
+
+    /* ── Lead info box in form ── */
+    .lead-info-box{background:rgba(224,123,32,.05);border:1px solid rgba(224,123,32,.2);border-radius:8px;padding:12px 16px;margin-bottom:16px}
+    .lead-info-row{display:flex;gap:24px;flex-wrap:wrap}
+    .lead-info-item .lik{font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--clr-text-sub)}
+    .lead-info-item .liv{font-size:.87rem;color:var(--clr-text);font-weight:500;margin-top:3px}
+
+    /* ── Searchable dropdown ── */
+    .searchable-wrap{position:relative}
+    .searchable-input{width:100%;padding:10px 36px 10px 14px;border:1px solid var(--clr-border);border-radius:var(--radius);background:var(--clr-bg);font-family:'Times New Roman',Times,serif;font-size:.88rem;color:var(--clr-text);outline:none;transition:border-color var(--transition),box-shadow var(--transition);cursor:pointer}
+    .searchable-input:focus,.searchable-input.active{border-color:var(--clr-orange);box-shadow:0 0 0 3px rgba(224,123,32,.1);background:var(--clr-surface)}
+    .searchable-input.error{border-color:#c0392b}
+    .searchable-arrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;width:12px;height:12px;stroke:var(--clr-gray);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .searchable-dd{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:8px;box-shadow:var(--shadow);z-index:600;display:none;overflow:hidden}
+    .searchable-dd.open{display:block}
+    .searchable-dd-search{padding:8px 10px;border-bottom:1px solid var(--clr-border)}
+    .searchable-dd-search input{width:100%;padding:7px 10px;border:1px solid var(--clr-border);border-radius:var(--radius-sm);font-family:'Times New Roman',Times,serif;font-size:.82rem;color:var(--clr-text);outline:none}
+    .searchable-dd-search input:focus{border-color:var(--clr-orange)}
+    .searchable-dd-list{max-height:180px;overflow-y:auto;padding:4px 0;scrollbar-width:thin;scrollbar-color:var(--clr-border) transparent}
+    .searchable-dd-item{padding:8px 14px;font-size:.85rem;color:var(--clr-text);cursor:pointer;transition:background .12s}
+    .searchable-dd-item:hover{background:#f7f3ee}
+    .searchable-dd-item.selected{background:rgba(224,123,32,.08);color:var(--clr-orange-dk);font-weight:600}
+    .searchable-dd-empty{padding:12px 14px;font-size:.82rem;color:var(--clr-text-sub);text-align:center}
+
+    /* ── View modal kv ── */
+    .view-section{margin-bottom:20px}
+    .view-section-title{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--clr-orange);border-bottom:1px solid rgba(224,123,32,.2);padding-bottom:7px;margin-bottom:14px}
+    .view-kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .view-kv-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--clr-text-sub);margin-bottom:4px}
+    .view-kv-val{font-size:.9rem;color:var(--clr-text);font-weight:500}
+
+    /* ── Lead popup ── */
+    .lead-popup{position:fixed;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:10px;box-shadow:var(--shadow);z-index:99999;width:280px;overflow:hidden;display:none}
+    .lead-popup.open{display:block}
+    .lead-popup-header{background:linear-gradient(135deg,rgba(224,123,32,.1),rgba(224,123,32,.05));border-bottom:1px solid var(--clr-border);padding:12px 14px 10px;display:flex;align-items:center;gap:10px}
+    .lead-popup-avatar{width:36px;height:36px;border-radius:50%;background:var(--clr-orange);color:#fff;font-size:.9rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Times New Roman',Times,serif}
+    .lead-popup-name{font-size:.88rem;font-weight:700;color:var(--clr-text);line-height:1.2}
+    .lead-popup-sub{font-size:.72rem;color:var(--clr-text-sub);margin-top:2px}
+    .lead-popup-body{padding:10px 14px 12px}
+    .lead-popup-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--clr-border)}
+    .lead-popup-row:last-child{border-bottom:none}
+    .lead-popup-row svg{width:13px;height:13px;stroke:var(--clr-orange);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .lead-popup-lbl{font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);min-width:56px;flex-shrink:0}
+    .lead-popup-val{font-size:.82rem;color:var(--clr-text);font-weight:500}
+
+    /* ── Phone popup ── */
+    .phone-popup{position:fixed;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:10px;box-shadow:var(--shadow);z-index:999999;width:220px;overflow:hidden;display:none}
+    .phone-popup.open{display:block}
+    .phone-popup-header{background:linear-gradient(135deg,rgba(39,174,96,.1),rgba(39,174,96,.05));border-bottom:1px solid var(--clr-border);padding:10px 14px;font-size:.78rem;font-weight:600;color:var(--clr-text-sub);letter-spacing:.06em;text-transform:uppercase}
+    .phone-popup-num{padding:8px 14px;font-size:.95rem;font-weight:700;color:var(--clr-text);border-bottom:1px solid var(--clr-border)}
+    .phone-popup-action{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .13s;font-size:.84rem;color:var(--clr-text);font-weight:500;text-decoration:none}
+    .phone-popup-action:hover{background:#f7f3ee}
+    .phone-popup-action svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .phone-popup-action.copy svg{stroke:#2980b9}
+    .phone-popup-action.whatsapp svg{stroke:#27ae60}
+    .phone-popup-action+.phone-popup-action{border-top:1px solid var(--clr-border)}
+    .phone-link{cursor:pointer;color:var(--clr-text);font-weight:500;border-bottom:1px dashed var(--clr-border);transition:color .15s}
+    .phone-link:hover{color:var(--clr-orange)}
+
+    @media(max-width:640px){.form-row{grid-template-columns:1fr}.page-body{padding:16px 12px}.kpi-grid{grid-template-columns:repeat(2,1fr)}.search-wrap{flex:1 1 auto;min-width:0}}
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<main class="page-body">
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-icon">
+        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      </div>
+      <div class="page-title">
+        <h1>Follow Ups Management</h1>
+        <p>Track and manage all follow ups from meetings and sales calls</p>
+      </div>
+    </div>
+    <button class="btn-create" id="btnAddFollowUp">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add Follow Up
+    </button>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon orange"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+      <div><div class="kpi-value" id="kpiTotal">0</div><div class="kpi-label">Total Follow Ups</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div><div class="kpi-value" id="kpiPending">0</div><div class="kpi-label">Pending</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon orange"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="16" y2="14"/></svg></div>
+      <div><div class="kpi-value" id="kpiToday">0</div><div class="kpi-label">Due Today</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon green"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div><div class="kpi-value" id="kpiDone">0</div><div class="kpi-label">Completed</div></div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-row">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search by lead, rep, notes…">
+    </div>
+    <span class="search-results-hint" id="searchHint"></span>
+  </div>
+
+  <div class="active-filters-bar" id="activeFiltersBar"></div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-scroll-wrap">
+      <table>
+        <thead><tr>
+          <th><div class="th-inner">Lead Name
+            <button class="th-icon-btn" id="sortLeadBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterLeadBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Sales Representative
+            <button class="th-icon-btn" id="sortRepBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterRepBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Follow Up Date
+            <button class="th-icon-btn" id="sortDateBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterDateBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Source
+            <button class="th-icon-btn" id="filterSourceBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Status
+            <button class="th-icon-btn" id="filterStatusBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Created At
+            <button class="th-icon-btn" id="sortCreatedBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterCreatedBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Actions</div></th>
+        </tr></thead>
+        <tbody id="followUpsTableBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination-bar" id="paginationBar" style="display:none">
+      <span class="pg-info" id="pgInfo"></span>
+      <div class="pg-controls">
+        <button class="pg-btn" id="pgFirst">&#171;</button>
+        <button class="pg-btn" id="pgPrev">&#8249;</button>
+        <div class="pg-numbers" id="pgNumbers"></div>
+        <button class="pg-btn" id="pgNext">&#8250;</button>
+        <button class="pg-btn" id="pgLast">&#187;</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Filter dropdowns -->
+<div class="filter-dropdown" id="filterLeadDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Lead</p><input type="text" class="filter-search" id="filterLeadSearch" placeholder="Search…"></div>
+  <div class="filter-list" id="filterLeadList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterLeadSelectAll">Select All</button><button class="filter-btn clear-all" id="filterLeadClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterRepDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Sales Rep</p><input type="text" class="filter-search" id="filterRepSearch" placeholder="Search…"></div>
+  <div class="filter-list" id="filterRepList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterRepSelectAll">Select All</button><button class="filter-btn clear-all" id="filterRepClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterSourceDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Source</p></div>
+  <div class="filter-list" id="filterSourceList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterSourceSelectAll">Select All</button><button class="filter-btn clear-all" id="filterSourceClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterStatusDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Status</p></div>
+  <div class="filter-list" id="filterStatusList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterStatusSelectAll">Select All</button><button class="filter-btn clear-all" id="filterStatusClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterDateDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Follow Up Date</p></div>
+  <div class="filter-list" id="filterDateList" style="max-height:220px"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterDateSelectAll">Select All</button><button class="filter-btn clear-all" id="filterDateClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterCreatedDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Created Date</p></div>
+  <div class="filter-list" id="filterCreatedList" style="max-height:220px"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterCreatedSelectAll">Select All</button><button class="filter-btn clear-all" id="filterCreatedClearAll">Clear All</button></div>
+</div>
+
+<!-- Lead Info Popup -->
+<div class="lead-popup" id="leadPopup" onclick="event.stopPropagation()">
+  <div class="lead-popup-header">
+    <div class="lead-popup-avatar" id="lpAvatar">A</div>
+    <div><div class="lead-popup-name" id="lpName">—</div><div class="lead-popup-sub">Sales Team</div></div>
+  </div>
+  <div class="lead-popup-body" id="lpBody"></div>
+</div>
+
+<!-- Phone Popup -->
+<div class="phone-popup" id="phonePopup" onclick="event.stopPropagation()">
+  <div class="phone-popup-header">Contact Options</div>
+  <div class="phone-popup-num" id="phonePopupNum">—</div>
+  <a class="phone-popup-action copy" href="#" onclick="copyPhone(event)">
+    <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy Number
+  </a>
+  <a class="phone-popup-action whatsapp" id="phonePopupWA" href="#" target="_blank" onclick="closePhonePopup()">
+    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>Send WhatsApp
+  </a>
+</div>
+
+<!-- Add / Edit Follow Up Modal -->
+<div class="modal-backdrop" id="formModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon"><svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+        <div><div class="modal-title" id="formModalTitle">Add Follow Up</div><div class="modal-sub">Sales Team · Follow Ups Management</div></div>
+      </div>
+      <button class="modal-close-btn" id="formModalClose"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Lead selection -->
+      <div class="form-section">
+        <div class="form-section-title">Lead</div>
+        <div class="form-group">
+          <label class="form-label">Lead *</label>
+          <div class="searchable-wrap" id="leadSearchableWrap">
+            <input type="text" class="searchable-input" id="fLeadDisplay" placeholder="Search and select a lead…" autocomplete="off" readonly>
+            <svg class="searchable-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            <div class="searchable-dd" id="leadDropdown">
+              <div class="searchable-dd-search"><input type="text" id="leadSearchInput" placeholder="Type to search leads…"></div>
+              <div class="searchable-dd-list" id="leadDropdownList"></div>
+            </div>
+          </div>
+          <input type="hidden" id="fLeadId">
+          <input type="hidden" id="fLeadPhone">
+          <input type="hidden" id="fLeadProject">
+        </div>
+        <div class="lead-info-box" id="leadInfoBox" style="display:none">
+          <div class="lead-info-row">
+            <div class="lead-info-item"><div class="lik">Lead</div><div class="liv" id="fLiName">—</div></div>
+            <div class="lead-info-item" id="fLiPhoneWrap"><div class="lik">Mobile</div><div class="liv" id="fLiPhone">—</div></div>
+            <div class="lead-info-item" id="fLiProjectWrap"><div class="lik">Project</div><div class="liv" id="fLiProject">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Follow Up Details -->
+      <div class="form-section">
+        <div class="form-section-title">Follow Up Details</div>
+        <div class="form-row">
+          <div><label class="form-label">Follow Up Date *</label><input type="date" class="form-input" id="fFollowUpDate"></div>
+          <div><label class="form-label">Follow Up Time</label><input type="time" class="form-input" id="fFollowUpTime"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Sales Representative *</label>
+          <select class="form-select" id="fSalesRep"><option value="">— Select rep —</option></select>
+        </div>
+        <input type="hidden" id="fStatus" value="Pending">
+        <div class="form-group">
+          <label class="form-label">Notes <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.7rem">(optional)</span></label>
+          <textarea class="form-textarea" id="fNotes" placeholder="e.g. Called but no answer, will try again tomorrow…"></textarea>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="formCancel">Cancel</button>
+      <button class="btn-save" id="formSave">Save Follow Up</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Follow Up Modal -->
+<div class="modal-backdrop" id="viewModal">
+  <div class="modal" style="width:520px">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon blue-icon"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div><div class="modal-title">Follow Up Details</div><div class="modal-sub" id="viewModalSub">Follow Ups Management</div></div>
+      </div>
+      <button class="modal-close-btn" id="viewModalClose"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="viewModalBody"></div>
+    <div class="modal-footer"><button class="btn-cancel" id="viewClose">Close</button></div>
+  </div>
+</div>
+
+<script src="js/layout.js"></script>
+<script>
+if(typeof Layout !== 'undefined') Layout.init({ activePage: 'follow-ups-management' });
+
+/* ══════════════════════════════════════════════
+   CONSTANTS
+══════════════════════════════════════════════ */
+const MONTH_NAMES      = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_NAMES_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+const LEADS_DATA = [
+  { id:'sl-001', name:'Ahmed Ramzy El-Guindy', phone:'+20 100 112 3344', project:'Palm Hills October',  age:38, email:'ahmed.elguindy@gmail.com', nationalId:'29801012345678' },
+  { id:'sl-002', name:'Mariam Fouad',           phone:'+20 111 223 4455', project:'Marassi North Coast', age:31, email:'mariam.fouad@yahoo.com',    nationalId:'' },
+  { id:'sl-003', name:'Hassan El-Badrawy',      phone:'+20 122 334 5566', project:'Hyde Park New Cairo', age:44, email:'',                          nationalId:'30104087654321' },
+  { id:'sl-004', name:'Nadia Sameh Ismail',     phone:'+20 100 445 6677', project:'Compound 90 Avenue', age:29, email:'nadia.ismail@outlook.com',   nationalId:'' },
+  { id:'sl-005', name:'Karim Abdel-Aziz',       phone:'+20 112 556 7788', project:'Sodic West',         age:52, email:'k.aziz@business.com',        nationalId:'29905234567890' },
+];
+
+/* ══════════════════════════════════════════════
+   LOAD FOLLOW-UP ELIGIBLE LEADS FROM BOTH SOURCES
+══════════════════════════════════════════════ */
+function getFollowUpLeads(){
+  const leads = [];
+  const seenKey = new Set(); // leadId+salesRep dedup for dropdown only
+
+  // ── From meetings (nextAction === 'Follow Up') ──
+  try {
+    const raw = localStorage.getItem('prometheus_meetings');
+    const meetings = raw ? JSON.parse(raw) : [];
+    meetings.filter(m => m.nextAction === 'Follow Up').forEach(m => {
+      const ld = LEADS_DATA.find(l => l.id === m.leadId) || {};
+      const key = m.leadId + '|' + m.salesRep;
+      if (!seenKey.has(key)) {
+        seenKey.add(key);
+        leads.push({
+          id: m.leadId, name: m.leadName || ld.name || '',
+          phone: ld.phone || '—', project: ld.project || '—',
+          age: ld.age || null, email: ld.email || '', nationalId: ld.nationalId || '',
+          salesRep: m.salesRep || '',
+          source: 'Meeting',
+          sourceRef: m.id,
+        });
+      }
+    });
+  } catch(e){}
+
+  // ── From calls (nextAction === 'Follow Up') ──
+  try {
+    const raw = localStorage.getItem('prometheus_calls');
+    const calls = raw ? JSON.parse(raw) : [];
+    calls.filter(c => c.nextAction === 'Follow Up').forEach(c => {
+      const ld = LEADS_DATA.find(l => l.id === c.leadId) || {};
+      const key = c.leadId + '|' + c.salesRep;
+      if (!seenKey.has(key)) {
+        seenKey.add(key);
+        leads.push({
+          id: c.leadId, name: c.leadName || ld.name || '',
+          phone: ld.phone || '—', project: ld.project || '—',
+          age: ld.age || null, email: ld.email || '', nationalId: ld.nationalId || '',
+          salesRep: c.salesRep || '',
+          source: 'Call',
+          sourceRef: c.id,
+        });
+      }
+    });
+  } catch(e){}
+
+  // Fallback seed if both storages empty
+  if (!leads.length) {
+    [
+      { id:'sl-001', name:'Ahmed Ramzy El-Guindy', salesRep:'Omar Khalil',    source:'Call'    },
+      { id:'sl-002', name:'Mariam Fouad',           salesRep:'Mona Youssef',   source:'Call'    },
+      { id:'sl-004', name:'Nadia Sameh Ismail',     salesRep:'Hana Mostafa',   source:'Call'    },
+    ].forEach(s => {
+      const ld = LEADS_DATA.find(l => l.id === s.id) || {};
+      leads.push({ ...ld, ...s });
+    });
+  }
+
+  return leads;
+}
+
+/* ══════════════════════════════════════════════
+   SEED + STORAGE
+══════════════════════════════════════════════ */
+const FOLLOWUPS_SEED = [
+  { id:'fu-001', leadId:'sl-001', leadName:'Ahmed Ramzy El-Guindy', salesRep:'Omar Khalil',    followUpDate:'2026-06-10', followUpTime:'10:00', status:'Pending', notes:'Waiting for salary transfer — call back next week.', source:'Call',    createdAt:'2026-06-07' },
+  { id:'fu-002', leadId:'sl-002', leadName:'Mariam Fouad',           salesRep:'Mona Youssef',   followUpDate:'2026-06-12', followUpTime:'14:00', status:'Pending', notes:'Client reconsidering, may visit another location.', source:'Call',    createdAt:'2026-06-07' },
+  { id:'fu-003', leadId:'sl-003', leadName:'Hassan El-Badrawy',      salesRep:'Tarek El-Sayed', followUpDate:'2026-06-12', followUpTime:'10:00', status:'Pending', notes:'Post-meeting follow up — confirm site visit details.', source:'Meeting', createdAt:'2026-06-07' },
+];
+
+function loadFollowUps(){
+  try{ const r=localStorage.getItem('prometheus_followups'); if(r) return JSON.parse(r); localStorage.setItem('prometheus_followups',JSON.stringify(FOLLOWUPS_SEED)); return JSON.parse(JSON.stringify(FOLLOWUPS_SEED)); }
+  catch(e){ return JSON.parse(JSON.stringify(FOLLOWUPS_SEED)); }
+}
+function saveFollowUps(d){ localStorage.setItem('prometheus_followups',JSON.stringify(d)); }
+
+let allFollowUps = loadFollowUps();
+let editId = null;
+let sortCol = null, sortDir = 1, searchTerm = '';
+let activeLeadFilters=new Set(), activeRepFilters=new Set(), activeSourceFilters=new Set();
+let activeStatusFilters=new Set(), activeDateFilters=new Set(), activeCreatedFilters=new Set();
+const PAGE_SIZE = 10;
+let currentPage = 1, totalPages = 1;
+
+/* ══════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════ */
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(d){ if(!d)return'—'; try{ return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){return d;} }
+function fmtDateTime(d,t){ if(!d)return'—'; const base=fmtDate(d); if(!t)return base; try{ const [h,m]=t.split(':').map(Number); const ampm=h>=12?'PM':'AM',h12=h%12||12; return base+' at '+h12+':'+(m<10?'0'+m:m)+' '+ampm; }catch(e){ return base+' at '+t; } }
+function hlText(t,q){ const s=escHtml(t||''); if(!q)return s; return s.replace(new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'),'<span class="hl">$1</span>'); }
+
+function statusBadge(s){
+  const today_str=today();
+  if(s==='Done') return '<span class="badge badge-done">Done</span>';
+  // Pending but overdue?
+  return '<span class="badge badge-pending">Pending</span>';
+}
+function computedStatusBadge(fu){
+  if(fu.status==='Done') return '<span class="badge badge-done">Done</span>';
+  if(!fu.followUpDate) return '<span class="badge badge-pending">Pending</span>';
+  const t=today(); const d=fu.followUpDate;
+  if(d < t) return '<span class="badge badge-overdue">Overdue</span>';
+  if(d === t) return '<span class="badge badge-today">Today</span>';
+  return '<span class="badge badge-pending">Pending</span>';
+}
+function sourceBadge(s){ return s==='Meeting'?'<span class="source-badge source-meeting">Meeting</span>':'<span class="source-badge source-call">Call</span>'; }
+
+/* ══════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════ */
+function showToast(type,title,msg){
+  const c=document.getElementById('toastContainer'),t=document.createElement('div'); t.className='toast '+type;
+  const icon=type==='success'?'<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+  t.innerHTML='<div class="toast-icon">'+icon+'</div><div class="toast-body"><div class="toast-title">'+escHtml(title)+'</div><div class="toast-msg">'+escHtml(msg)+'</div></div><button class="toast-dismiss" onclick="this.closest(\'.toast\').remove()">×</button>';
+  c.appendChild(t); setTimeout(()=>{ t.classList.add('toast-out'); setTimeout(()=>t.remove(),350); },3500);
+}
+
+/* ══════════════════════════════════════════════
+   KPI
+══════════════════════════════════════════════ */
+function updateKPIs(){
+  const t=today();
+  document.getElementById('kpiTotal').textContent=allFollowUps.length.toLocaleString();
+  document.getElementById('kpiPending').textContent=allFollowUps.filter(f=>f.status!=='Done').length.toLocaleString();
+  document.getElementById('kpiToday').textContent=allFollowUps.filter(f=>f.followUpDate===t&&f.status!=='Done').length.toLocaleString();
+  document.getElementById('kpiDone').textContent=allFollowUps.filter(f=>f.status==='Done').length.toLocaleString();
+}
+
+/* ══════════════════════════════════════════════
+   FILTER CHIPS
+══════════════════════════════════════════════ */
+function renderChips(){
+  const bar=document.getElementById('activeFiltersBar'); const chips=[];
+  if(searchTerm) chips.push({label:'Search: "'+searchTerm+'"',fn:()=>{searchTerm='';document.getElementById('searchInput').value='';currentPage=1;renderTable();}});
+  activeLeadFilters.forEach(v=>chips.push({label:'Lead: '+v,fn:()=>{activeLeadFilters.delete(v);currentPage=1;renderTable();}}));
+  activeRepFilters.forEach(v=>chips.push({label:'Rep: '+v,fn:()=>{activeRepFilters.delete(v);currentPage=1;renderTable();}}));
+  activeSourceFilters.forEach(v=>chips.push({label:'Source: '+v,fn:()=>{activeSourceFilters.delete(v);currentPage=1;renderTable();}}));
+  activeStatusFilters.forEach(v=>chips.push({label:'Status: '+v,fn:()=>{activeStatusFilters.delete(v);currentPage=1;renderTable();}}));
+  activeDateFilters.forEach(ym=>{ const [yr,mo]=ym.split('-'); chips.push({label:'Date: '+MONTH_NAMES[parseInt(mo)-1]+' '+yr,fn:()=>{activeDateFilters.delete(ym);currentPage=1;renderTable();}}); });
+  activeCreatedFilters.forEach(ym=>{ const [yr,mo]=ym.split('-'); chips.push({label:'Created: '+MONTH_NAMES[parseInt(mo)-1]+' '+yr,fn:()=>{activeCreatedFilters.delete(ym);currentPage=1;renderTable();}}); });
+  window.__chipFns=chips.map(c=>c.fn);
+  bar.innerHTML=chips.map((c,i)=>'<span class="afc">'+escHtml(c.label)+'<button onclick="window.__chipFns['+i+']()" title="Remove">&#x2715;</button></span>').join('');
+  bar.classList.toggle('has-filters',chips.length>0);
+}
+
+/* ══════════════════════════════════════════════
+   FILTER & SORT
+══════════════════════════════════════════════ */
+function getFiltered(){
+  let data=[...allFollowUps];
+  if(searchTerm){
+    const q=searchTerm.toLowerCase();
+    data=data.filter(f=>(f.leadName||'').toLowerCase().includes(q)||(f.salesRep||'').toLowerCase().includes(q)||(f.notes||'').toLowerCase().includes(q)||(f.source||'').toLowerCase().includes(q));
+  }
+  if(activeLeadFilters.size>0)   data=data.filter(f=>activeLeadFilters.has(f.leadName));
+  if(activeRepFilters.size>0)    data=data.filter(f=>activeRepFilters.has(f.salesRep));
+  if(activeSourceFilters.size>0) data=data.filter(f=>activeSourceFilters.has(f.source));
+  if(activeStatusFilters.size>0) data=data.filter(f=>{
+    // match computed status
+    if(activeStatusFilters.has('Done')&&f.status==='Done') return true;
+    if(activeStatusFilters.has('Overdue')&&f.status!=='Done'&&f.followUpDate&&f.followUpDate<today()) return true;
+    if(activeStatusFilters.has('Today')&&f.status!=='Done'&&f.followUpDate===today()) return true;
+    if(activeStatusFilters.has('Pending')&&f.status!=='Done'&&(!f.followUpDate||f.followUpDate>today())) return true;
+    return false;
+  });
+  if(activeDateFilters.size>0)   data=data.filter(f=>f.followUpDate&&activeDateFilters.has(f.followUpDate.slice(0,7)));
+  if(activeCreatedFilters.size>0)data=data.filter(f=>f.createdAt&&activeCreatedFilters.has(f.createdAt.slice(0,7)));
+  if(sortCol){
+    data.sort((a,b)=>{
+      let va=a[sortCol]||'', vb=b[sortCol]||'';
+      if(sortCol==='followUpDate'||sortCol==='createdAt'){va=new Date(va);vb=new Date(vb);return(va-vb)*sortDir;}
+      return String(va).localeCompare(String(vb))*sortDir;
+    });
+  }
+  return data;
+}
+
+/* ══════════════════════════════════════════════
+   RENDER TABLE
+══════════════════════════════════════════════ */
+function renderTable(){
+  updateKPIs(); renderChips();
+  const q=searchTerm.toLowerCase();
+  const filtered=getFiltered();
+  totalPages=Math.max(1,Math.ceil(filtered.length/PAGE_SIZE));
+  if(currentPage>totalPages) currentPage=totalPages;
+  const page=filtered.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);
+  const tbody=document.getElementById('followUpsTableBody');
+
+  // Update filter button highlights
+  const map={filterLeadBtn:activeLeadFilters.size>0,filterRepBtn:activeRepFilters.size>0,filterSourceBtn:activeSourceFilters.size>0,filterStatusBtn:activeStatusFilters.size>0,filterDateBtn:activeDateFilters.size>0,filterCreatedBtn:activeCreatedFilters.size>0};
+  Object.entries(map).forEach(([id,active])=>{ const b=document.getElementById(id); if(b) b.classList.toggle('active-filter',active); });
+
+  if(!page.length){
+    tbody.innerHTML='<tr class="no-results-row"><td colspan="7">No follow ups found.</td></tr>';
+    document.getElementById('paginationBar').style.display='none';
+    document.getElementById('searchHint').textContent='';
+    return;
+  }
+  document.getElementById('searchHint').textContent=filtered.length+' result'+(filtered.length!==1?'s':'');
+
+  tbody.innerHTML=page.map(f=>`
+    <tr>
+      <td><span class="lead-name-link" onclick="showLeadPopup(event,'${f.leadId}','${escHtml(f.leadName)}')">${hlText(f.leadName,q)}</span></td>
+      <td><span class="assigned-badge">${hlText(f.salesRep,q)}</span></td>
+      <td>${fmtDateTime(f.followUpDate,f.followUpTime)}</td>
+      <td>${sourceBadge(f.source)}</td>
+      <td>${computedStatusBadge(f)}</td>
+      <td>${fmtDate(f.createdAt)}</td>
+      <td><div class="action-btns">
+        <button class="action-btn view" onclick="viewFollowUp('${f.id}')" title="View"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="action-btn edit" onclick="openFormModal('edit','${f.id}')" title="Edit"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        ${f.status!=='Done'?`<button class="action-btn done" onclick="markDone('${f.id}')" title="Mark Done"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></button>`:''}
+        <button class="action-btn delete" onclick="deleteFollowUp('${f.id}')" title="Delete"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg></button>
+      </div></td>
+    </tr>`).join('');
+
+  renderPagination(filtered.length);
+}
+
+/* ══════════════════════════════════════════════
+   PAGINATION
+══════════════════════════════════════════════ */
+function renderPagination(total){
+  const bar=document.getElementById('paginationBar');
+  bar.style.display=totalPages<=1?'none':'flex';
+  document.getElementById('pgInfo').textContent=`Showing ${(currentPage-1)*PAGE_SIZE+1}–${Math.min(currentPage*PAGE_SIZE,total)} of ${total}`;
+  document.getElementById('pgFirst').disabled=currentPage===1;
+  document.getElementById('pgPrev').disabled=currentPage===1;
+  document.getElementById('pgNext').disabled=currentPage===totalPages;
+  document.getElementById('pgLast').disabled=currentPage===totalPages;
+  const nums=document.getElementById('pgNumbers'); nums.innerHTML='';
+  function addBtn(p){ const b=document.createElement('button'); b.className='pg-btn'+(p===currentPage?' active':''); b.textContent=p; b.onclick=()=>goPage(p); nums.appendChild(b); }
+  let s=Math.max(1,currentPage-2),e=Math.min(totalPages,s+4); s=Math.max(1,e-4);
+  if(s>1){ addBtn(1); if(s>2) nums.insertAdjacentHTML('beforeend','<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); }
+  for(let p=s;p<=e;p++) addBtn(p);
+  if(e<totalPages){ if(e<totalPages-1) nums.insertAdjacentHTML('beforeend','<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); addBtn(totalPages); }
+}
+function goPage(p){ if(p<1||p>totalPages)return; currentPage=p; renderTable(); }
+document.getElementById('pgFirst').onclick=()=>goPage(1);
+document.getElementById('pgPrev').onclick=()=>goPage(currentPage-1);
+document.getElementById('pgNext').onclick=()=>goPage(currentPage+1);
+document.getElementById('pgLast').onclick=()=>goPage(totalPages);
+
+/* ══════════════════════════════════════════════
+   PHONE POPUP
+══════════════════════════════════════════════ */
+let _currentPhone='';
+function showPhonePopup(e,phone){ e.stopPropagation(); _currentPhone=phone; document.getElementById('phonePopupNum').textContent=phone; document.getElementById('phonePopupWA').href='https://wa.me/'+phone.replace(/[\s\-\(\)\+]/g,''); const p=document.getElementById('phonePopup'); let left=e.clientX+10,top=e.clientY+8; if(left+220>window.innerWidth-8)left=e.clientX-224; if(top+130>window.innerHeight)top=e.clientY-130; p.style.left=Math.max(8,left)+'px'; p.style.top=Math.max(8,top)+'px'; p.classList.add('open'); }
+function closePhonePopup(){ document.getElementById('phonePopup').classList.remove('open'); }
+function copyPhone(e){ e.preventDefault(); navigator.clipboard.writeText(_currentPhone).catch(()=>{}); showToast('success','Copied!','Phone number copied.'); closePhonePopup(); }
+document.addEventListener('click',()=>closePhonePopup());
+
+/* ══════════════════════════════════════════════
+   LEAD POPUP
+══════════════════════════════════════════════ */
+function showLeadPopup(e,leadId,leadName){
+  e.stopPropagation();
+  const l=LEADS_DATA.find(x=>x.id===leadId)||{id:leadId,name:leadName,phone:'—',project:'—',age:null,email:'',nationalId:''};
+  const initials=(l.name||'').split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+  document.getElementById('lpAvatar').textContent=initials;
+  document.getElementById('lpName').textContent=l.name||leadName;
+  const rows=[
+    {icon:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.35 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.7a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',label:'Phone',val:l.phone||'—',isPhone:true},
+    {icon:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',label:'Age',val:l.age?l.age+' yrs':'—'},
+    {icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',label:'Project',val:l.project||'—'},
+    {icon:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',label:'Email',val:l.email||'—'},
+  ];
+  if(l.nationalId) rows.push({icon:'<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',label:'NID',val:l.nationalId});
+  document.getElementById('lpBody').innerHTML=rows.filter(r=>r.val&&r.val!=='—'&&r.val!=='').map(r=>`<div class="lead-popup-row"><svg viewBox="0 0 24 24">${r.icon}</svg><span class="lead-popup-lbl">${r.label}</span>${r.isPhone?`<span class="lead-popup-val phone-link" onclick="showPhonePopup(event,'${escHtml(r.val)}')">${escHtml(r.val)}</span>`:`<span class="lead-popup-val">${escHtml(r.val)}</span>`}</div>`).join('');
+  const popup=document.getElementById('leadPopup'); const w=280;
+  const rect=e.currentTarget.getBoundingClientRect();
+  let left=rect.right+8, top=rect.top;
+  if(left+w>window.innerWidth-8) left=rect.left-w-8;
+  if(top+260>window.innerHeight-8) top=window.innerHeight-260-8;
+  popup.style.left=Math.max(8,left)+'px'; popup.style.top=Math.max(8,top)+'px';
+  popup.classList.add('open');
+}
+document.addEventListener('click',()=>document.getElementById('leadPopup').classList.remove('open'));
+
+/* ══════════════════════════════════════════════
+   SORT
+══════════════════════════════════════════════ */
+const SORT_BTNS={sortLeadBtn:'leadName',sortRepBtn:'salesRep',sortDateBtn:'followUpDate',sortCreatedBtn:'createdAt'};
+function applySort(field,btnId){
+  if(sortCol===field) sortDir*=-1; else{ sortCol=field; sortDir=1; }
+  currentPage=1;
+  Object.keys(SORT_BTNS).forEach(id=>{ const b=document.getElementById(id); if(!b)return; b.classList.remove('active-sort'); b.querySelector('svg').innerHTML='<path d="M3 6h18M7 12h10M11 18h2"/>'; });
+  const ab=document.getElementById(btnId);
+  if(ab){ ab.classList.add('active-sort'); ab.querySelector('svg').innerHTML=sortDir===1?'<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 4 20 7 17 10" style="stroke-width:1.8"/>':'<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 14 20 17 17 20" style="stroke-width:1.8"/>'; }
+  renderTable();
+}
+Object.entries(SORT_BTNS).forEach(([btnId,field])=>document.getElementById(btnId)?.addEventListener('click',()=>applySort(field,btnId)));
+
+/* ══════════════════════════════════════════════
+   DROPDOWN MANAGER
+══════════════════════════════════════════════ */
+const ALL_DDS=['filterLeadDropdown','filterRepDropdown','filterSourceDropdown','filterStatusDropdown','filterDateDropdown','filterCreatedDropdown'];
+let openDd=null;
+function closeAllFilters(){ openDd=null; ALL_DDS.forEach(id=>document.getElementById(id)?.classList.remove('open')); }
+function positionDd(ddId,btnId){
+  const dd=document.getElementById(ddId),btn=document.getElementById(btnId);
+  const r=btn.getBoundingClientRect(); const w=250;
+  let left=r.left; if(left+w>window.innerWidth-8) left=window.innerWidth-w-8;
+  let top=r.bottom+4; if(top+260>window.innerHeight) top=r.top-264;
+  dd.style.left=Math.max(4,left)+'px'; dd.style.top=Math.max(4,top)+'px';
+}
+function toggleDd(ddId,btnId){ if(openDd===ddId){ closeAllFilters(); return; } closeAllFilters(); openDd=ddId; positionDd(ddId,btnId); document.getElementById(ddId).classList.add('open'); }
+document.addEventListener('click',e=>{ if(!e.target.closest('.filter-dropdown')&&!e.target.closest('.th-icon-btn')) closeAllFilters(); });
+window.addEventListener('scroll',closeAllFilters,true);
+
+/* ══════════════════════════════════════════════
+   GENERIC FILTER RENDERER
+══════════════════════════════════════════════ */
+function filteredItems(field,searchQ){ const all=[...new Set(allFollowUps.map(f=>f[field]).filter(Boolean))].sort(); return searchQ?all.filter(v=>v.toLowerCase().includes(searchQ.toLowerCase())):all; }
+const __setMap={ filterLeadList:()=>activeLeadFilters, filterRepList:()=>activeRepFilters };
+window.__toggleSet=(listId,val,checked)=>{ const s=__setMap[listId](); if(checked)s.add(val); else s.delete(val); currentPage=1; renderTable(); };
+function renderList(listId,items,activeSet){ document.getElementById(listId).innerHTML=items.map(v=>'<label class="filter-item"><input type="checkbox" '+(activeSet.has(v)?'checked':'')+' onchange="window.__toggleSet(\''+listId+'\',\''+escHtml(v).replace(/'/g,'&#39;')+'\',this.checked)"><span style="font-size:.83rem;color:var(--clr-text)">'+escHtml(v)+'</span></label>').join('')||'<div style="padding:12px 14px;font-size:.8rem;color:var(--clr-gray)">No results</div>'; }
+
+/* Lead filter */
+document.getElementById('filterLeadBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterLeadDropdown','filterLeadBtn'); renderList('filterLeadList',filteredItems('leadName',''),activeLeadFilters); document.getElementById('filterLeadSearch').value=''; });
+document.getElementById('filterLeadSearch').addEventListener('input',e=>renderList('filterLeadList',filteredItems('leadName',e.target.value),activeLeadFilters));
+document.getElementById('filterLeadSelectAll').addEventListener('click',e=>{ e.stopPropagation(); allFollowUps.forEach(f=>{if(f.leadName)activeLeadFilters.add(f.leadName);}); renderList('filterLeadList',filteredItems('leadName',''),activeLeadFilters); currentPage=1; renderTable(); });
+document.getElementById('filterLeadClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeLeadFilters.clear(); renderList('filterLeadList',filteredItems('leadName',''),activeLeadFilters); currentPage=1; renderTable(); });
+
+/* Rep filter */
+document.getElementById('filterRepBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterRepDropdown','filterRepBtn'); renderList('filterRepList',filteredItems('salesRep',''),activeRepFilters); document.getElementById('filterRepSearch').value=''; });
+document.getElementById('filterRepSearch').addEventListener('input',e=>renderList('filterRepList',filteredItems('salesRep',e.target.value),activeRepFilters));
+document.getElementById('filterRepSelectAll').addEventListener('click',e=>{ e.stopPropagation(); allFollowUps.forEach(f=>{if(f.salesRep)activeRepFilters.add(f.salesRep);}); renderList('filterRepList',filteredItems('salesRep',''),activeRepFilters); currentPage=1; renderTable(); });
+document.getElementById('filterRepClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeRepFilters.clear(); renderList('filterRepList',filteredItems('salesRep',''),activeRepFilters); currentPage=1; renderTable(); });
+
+/* Source filter */
+const SOURCE_OPTIONS=['Meeting','Call'];
+function renderSourceList(){ document.getElementById('filterSourceList').innerHTML=SOURCE_OPTIONS.map(v=>'<label class="filter-item"><input type="checkbox" '+(activeSourceFilters.has(v)?'checked':'')+' onchange="toggleSource(\''+v+'\',this.checked)" style="accent-color:var(--clr-orange);width:14px;height:14px"><span style="font-size:.83rem;color:var(--clr-text)">'+v+'</span></label>').join(''); }
+window.toggleSource=(v,c)=>{ if(c)activeSourceFilters.add(v); else activeSourceFilters.delete(v); currentPage=1; renderTable(); };
+document.getElementById('filterSourceBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterSourceDropdown','filterSourceBtn'); renderSourceList(); });
+document.getElementById('filterSourceSelectAll').addEventListener('click',e=>{ e.stopPropagation(); SOURCE_OPTIONS.forEach(v=>activeSourceFilters.add(v)); renderSourceList(); currentPage=1; renderTable(); });
+document.getElementById('filterSourceClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeSourceFilters.clear(); renderSourceList(); currentPage=1; renderTable(); });
+
+/* Status filter */
+const STATUS_OPTIONS=['Pending','Today','Overdue','Done'];
+function renderStatusList(){ document.getElementById('filterStatusList').innerHTML=STATUS_OPTIONS.map(v=>'<label class="filter-item"><input type="checkbox" '+(activeStatusFilters.has(v)?'checked':'')+' onchange="toggleStatus(\''+v+'\',this.checked)" style="accent-color:var(--clr-orange);width:14px;height:14px"><span style="font-size:.83rem;color:var(--clr-text)">'+v+'</span></label>').join(''); }
+window.toggleStatus=(v,c)=>{ if(c)activeStatusFilters.add(v); else activeStatusFilters.delete(v); currentPage=1; renderTable(); };
+document.getElementById('filterStatusBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterStatusDropdown','filterStatusBtn'); renderStatusList(); });
+document.getElementById('filterStatusSelectAll').addEventListener('click',e=>{ e.stopPropagation(); STATUS_OPTIONS.forEach(v=>activeStatusFilters.add(v)); renderStatusList(); currentPage=1; renderTable(); });
+document.getElementById('filterStatusClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeStatusFilters.clear(); renderStatusList(); currentPage=1; renderTable(); });
+
+/* Date filter — tree style */
+const _dateTreeOpen=new Set();
+function buildDateTree(field){ const map={}; allFollowUps.forEach(f=>{ const d=(f[field]||'').slice(0,10); if(!d)return; const yr=d.slice(0,4),mo=d.slice(0,7); if(!map[yr])map[yr]=new Set(); map[yr].add(mo); }); return map; }
+function renderTreeFilter(containerId,field,activeSet,onchange){
+  const container=document.getElementById(containerId); const tree=buildDateTree(field); container.innerHTML='';
+  const treeOpen = field==='followUpDate'?_dateTreeOpen:_createdTreeOpen;
+  Object.keys(tree).sort().reverse().forEach(year=>{
+    const months=[...tree[year]].sort(); const allChecked=months.every(m=>activeSet.has(m)); const someChecked=months.some(m=>activeSet.has(m)); const isOpen=treeOpen.has(year);
+    const wrapper=document.createElement('div');
+    const yearRow=document.createElement('div'); yearRow.className='date-tree-year';
+    const lbl=document.createElement('label'); lbl.style.cssText='display:flex;align-items:center;gap:8px;cursor:pointer;flex:1'; lbl.onclick=e=>e.stopPropagation();
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.style.accentColor='var(--clr-orange)'; cb.checked=allChecked; cb.indeterminate=!allChecked&&someChecked;
+    cb.onchange=()=>{ months.forEach(m=>{ if(cb.checked)activeSet.add(m); else activeSet.delete(m); }); onchange(); currentPage=1; renderTable(); };
+    const yearSpan=document.createElement('span'); yearSpan.textContent=year;
+    lbl.appendChild(cb); lbl.appendChild(yearSpan);
+    const chevron=document.createElement('span'); chevron.className='date-tree-chevron'+(isOpen?' open':''); chevron.innerHTML='&#9658;';
+    yearRow.appendChild(lbl); yearRow.appendChild(chevron);
+    const monthsDiv=document.createElement('div'); monthsDiv.className='date-tree-months'+(isOpen?' open':'');
+    yearRow.onclick=()=>{ if(treeOpen.has(year))treeOpen.delete(year); else treeOpen.add(year); monthsDiv.classList.toggle('open',treeOpen.has(year)); chevron.classList.toggle('open',treeOpen.has(year)); };
+    months.forEach(ym=>{ const mIdx=parseInt(ym.slice(5))-1; const mLabel=document.createElement('label'); mLabel.className='filter-item'; const mCb=document.createElement('input'); mCb.type='checkbox'; mCb.style.accentColor='var(--clr-orange)'; mCb.checked=activeSet.has(ym); mCb.onchange=()=>{ if(mCb.checked)activeSet.add(ym); else activeSet.delete(ym); cb.checked=months.every(m=>activeSet.has(m)); cb.indeterminate=!cb.checked&&months.some(m=>activeSet.has(m)); currentPage=1; renderTable(); }; const mSpan=document.createElement('span'); mSpan.style.cssText='font-size:.83rem;color:var(--clr-text)'; mSpan.textContent=MONTH_NAMES_FULL[mIdx]||ym; mLabel.appendChild(mCb); mLabel.appendChild(mSpan); monthsDiv.appendChild(mLabel); });
+    wrapper.appendChild(yearRow); wrapper.appendChild(monthsDiv); container.appendChild(wrapper);
+  });
+  if(!Object.keys(tree).length) container.innerHTML='<div style="padding:10px 14px;font-size:.82rem;color:var(--clr-text-sub)">No dates available</div>';
+}
+const _createdTreeOpen=new Set();
+document.getElementById('filterDateBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterDateDropdown','filterDateBtn'); renderTreeFilter('filterDateList','followUpDate',activeDateFilters,()=>renderTreeFilter('filterDateList','followUpDate',activeDateFilters,()=>{})); });
+document.getElementById('filterDateSelectAll').addEventListener('click',e=>{ e.stopPropagation(); const t=buildDateTree('followUpDate'); Object.values(t).forEach(s=>s.forEach(m=>activeDateFilters.add(m))); renderTreeFilter('filterDateList','followUpDate',activeDateFilters,()=>{}); currentPage=1; renderTable(); });
+document.getElementById('filterDateClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeDateFilters.clear(); renderTreeFilter('filterDateList','followUpDate',activeDateFilters,()=>{}); currentPage=1; renderTable(); });
+document.getElementById('filterCreatedBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterCreatedDropdown','filterCreatedBtn'); renderTreeFilter('filterCreatedList','createdAt',activeCreatedFilters,()=>renderTreeFilter('filterCreatedList','createdAt',activeCreatedFilters,()=>{})); });
+document.getElementById('filterCreatedSelectAll').addEventListener('click',e=>{ e.stopPropagation(); const t=buildDateTree('createdAt'); Object.values(t).forEach(s=>s.forEach(m=>activeCreatedFilters.add(m))); renderTreeFilter('filterCreatedList','createdAt',activeCreatedFilters,()=>{}); currentPage=1; renderTable(); });
+document.getElementById('filterCreatedClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeCreatedFilters.clear(); renderTreeFilter('filterCreatedList','createdAt',activeCreatedFilters,()=>{}); currentPage=1; renderTable(); });
+
+/* Search */
+document.getElementById('searchInput').addEventListener('input',e=>{ searchTerm=e.target.value; currentPage=1; renderTable(); });
+
+/* ══════════════════════════════════════════════
+   SEARCHABLE LEAD DROPDOWN
+══════════════════════════════════════════════ */
+let selectedLead=null;
+function populateLeadDropdown(q=''){
+  const leads=getFollowUpLeads();
+  const filtered=leads.filter(l=>l.name.toLowerCase().includes(q.toLowerCase()));
+  const list=document.getElementById('leadDropdownList');
+  if(!filtered.length){ list.innerHTML='<div class="searchable-dd-empty">No leads with Follow Up found</div>'; return; }
+  list.innerHTML=filtered.map(l=>`<div class="searchable-dd-item${selectedLead&&selectedLead.id===l.id?' selected':''}" onclick="selectLead('${l.id}','${escHtml(l.source)}')">${escHtml(l.name)}<br><span style="font-size:.75rem;color:var(--clr-text-sub)">${escHtml(l.phone||'—')} · ${escHtml(l.source)}</span></div>`).join('');
+}
+function selectLead(id, preferSource){
+  const leads=getFollowUpLeads();
+  // prefer the entry matching source if multiple entries for same lead
+  const l=leads.find(x=>x.id===id&&x.source===preferSource)||leads.find(x=>x.id===id);
+  if(!l) return;
+  selectedLead=l;
+  document.getElementById('fLeadId').value=l.id;
+  document.getElementById('fLeadPhone').value=l.phone||'';
+  document.getElementById('fLeadProject').value=l.project||'';
+  document.getElementById('fLeadDisplay').value=l.name;
+  document.getElementById('fLeadDisplay').classList.remove('error');
+  document.getElementById('fLiName').textContent=l.name;
+  if(l.phone&&l.phone!=='—'){ document.getElementById('fLiPhone').textContent=l.phone; document.getElementById('fLiPhoneWrap').style.display=''; }
+  else document.getElementById('fLiPhoneWrap').style.display='none';
+  if(l.project&&l.project!=='—'){ document.getElementById('fLiProject').textContent=l.project; document.getElementById('fLiProjectWrap').style.display=''; }
+  else document.getElementById('fLiProjectWrap').style.display='none';
+  document.getElementById('leadInfoBox').style.display='block';
+  document.getElementById('leadDropdown').classList.remove('open');
+  document.getElementById('fLeadDisplay').classList.remove('active');
+  // Auto-fill sales rep
+  populateSalesRepDropdown(l.salesRep||'');
+}
+document.getElementById('fLeadDisplay').addEventListener('click',()=>{
+  const dd=document.getElementById('leadDropdown');
+  if(dd.classList.contains('open')){ dd.classList.remove('open'); document.getElementById('fLeadDisplay').classList.remove('active'); }
+  else{ dd.classList.add('open'); document.getElementById('fLeadDisplay').classList.add('active'); document.getElementById('leadSearchInput').value=''; populateLeadDropdown(); document.getElementById('leadSearchInput').focus(); }
+});
+document.getElementById('leadSearchInput').addEventListener('input',function(){ populateLeadDropdown(this.value); });
+document.addEventListener('click',function(e){ if(!document.getElementById('leadSearchableWrap').contains(e.target)){ document.getElementById('leadDropdown').classList.remove('open'); document.getElementById('fLeadDisplay').classList.remove('active'); } });
+
+/* ══════════════════════════════════════════════
+   SALES REP DROPDOWN
+══════════════════════════════════════════════ */
+function populateSalesRepDropdown(selectedVal){
+  const leads=getFollowUpLeads();
+  const reps=[...new Set(leads.map(l=>l.salesRep).filter(Boolean))].sort();
+  const sel=document.getElementById('fSalesRep');
+  sel.innerHTML='<option value="">— Select rep —</option>'+reps.map(r=>`<option value="${escHtml(r)}"${selectedVal===r?' selected':''}>${escHtml(r)}</option>`).join('');
+}
+
+/* ══════════════════════════════════════════════
+   OPEN / CLOSE FORM MODAL
+══════════════════════════════════════════════ */
+function resetForm(){
+  selectedLead=null;
+  document.getElementById('fLeadId').value=''; document.getElementById('fLeadDisplay').value=''; document.getElementById('fLeadPhone').value=''; document.getElementById('fLeadProject').value='';
+  document.getElementById('fLeadDisplay').classList.remove('error','active');
+  document.getElementById('leadInfoBox').style.display='none';
+  ['fFollowUpDate','fFollowUpTime','fSalesRep','fNotes'].forEach(id=>{ const el=document.getElementById(id); if(el){el.value='';el.classList.remove('error');} });
+  document.getElementById('fStatus').value='Pending';
+  populateSalesRepDropdown('');
+}
+
+function openFormModal(mode,id){
+  editId=null; resetForm();
+  if(mode==='edit'&&id){
+    const f=allFollowUps.find(x=>x.id===id); if(!f) return;
+    editId=id;
+    document.getElementById('formModalTitle').textContent='Edit Follow Up';
+    document.getElementById('fLeadId').value=f.leadId;
+    document.getElementById('fLeadDisplay').value=f.leadName;
+    // Restore lead info box
+    const ld=LEADS_DATA.find(l=>l.id===f.leadId)||{};
+    document.getElementById('fLiName').textContent=f.leadName;
+    if(ld.phone){ document.getElementById('fLiPhone').textContent=ld.phone; document.getElementById('fLiPhoneWrap').style.display=''; }
+    else document.getElementById('fLiPhoneWrap').style.display='none';
+    if(ld.project){ document.getElementById('fLiProject').textContent=ld.project; document.getElementById('fLiProjectWrap').style.display=''; }
+    else document.getElementById('fLiProjectWrap').style.display='none';
+    document.getElementById('leadInfoBox').style.display='block';
+    populateSalesRepDropdown(f.salesRep||'');
+    document.getElementById('fFollowUpDate').value=f.followUpDate||'';
+    document.getElementById('fFollowUpTime').value=f.followUpTime||'';
+    document.getElementById('fSalesRep').value=f.salesRep||'';
+    document.getElementById('fStatus').value=f.status||'Pending';
+    document.getElementById('fNotes').value=f.notes||'';
+  } else {
+    document.getElementById('formModalTitle').textContent='Add Follow Up';
+  }
+  document.getElementById('formModal').classList.add('open');
+}
+function closeFormModal(){ document.getElementById('formModal').classList.remove('open'); editId=null; }
+document.getElementById('btnAddFollowUp').addEventListener('click',()=>openFormModal('create'));
+document.getElementById('formModalClose').addEventListener('click',closeFormModal);
+document.getElementById('formCancel').addEventListener('click',closeFormModal);
+document.getElementById('formModal').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeFormModal(); });
+
+/* ══════════════════════════════════════════════
+   SAVE FOLLOW UP
+══════════════════════════════════════════════ */
+function highlight(id){ const el=document.getElementById(id); if(!el)return; el.classList.add('error'); el.focus(); setTimeout(()=>el.classList.remove('error'),1600); }
+
+document.getElementById('formSave').addEventListener('click',()=>{
+  const leadId=document.getElementById('fLeadId').value;
+  const leadName=document.getElementById('fLeadDisplay').value.trim();
+  const followUpDate=document.getElementById('fFollowUpDate').value;
+  const salesRep=document.getElementById('fSalesRep').value;
+  const status = editId ? (document.getElementById('fStatus').value || 'Pending') : 'Pending';
+
+  if(!leadId||!leadName){ highlight('fLeadDisplay'); showToast('error','Required','Please select a lead.'); return; }
+  if(!followUpDate){ highlight('fFollowUpDate'); showToast('error','Required','Follow Up Date is required.'); return; }
+  if(!salesRep){ highlight('fSalesRep'); showToast('error','Required','Sales Representative is required.'); return; }
+
+  // Determine source from selected lead or existing record
+  let source='Call';
+  if(editId){ source=(allFollowUps.find(x=>x.id===editId)||{}).source||'Call'; }
+  else if(selectedLead){ source=selectedLead.source||'Call'; }
+
+  const record={
+    id: editId||'fu-'+Date.now(),
+    leadId, leadName, salesRep,
+    followUpDate,
+    followUpTime: document.getElementById('fFollowUpTime').value,
+    status,
+    notes: document.getElementById('fNotes').value.trim(),
+    source,
+    createdAt: editId?(allFollowUps.find(x=>x.id===editId)||{createdAt:today()}).createdAt:today(),
+  };
+
+  if(editId){ const idx=allFollowUps.findIndex(x=>x.id===editId); if(idx>=0) allFollowUps[idx]=record; }
+  else allFollowUps.push(record);
+  saveFollowUps(allFollowUps); closeFormModal(); renderTable();
+  showToast('success',editId?'Follow Up Updated':'Follow Up Added',`Follow up for "${record.leadName}" saved.`);
+});
+
+/* ══════════════════════════════════════════════
+   MARK DONE
+══════════════════════════════════════════════ */
+function markDone(id){
+  const f=allFollowUps.find(x=>x.id===id); if(!f) return;
+  Swal.fire({title:'Mark as Done?',html:`Mark follow up for <strong>${escHtml(f.leadName)}</strong> as completed?`,confirmButtonColor:'#27ae60',icon:'question',showCancelButton:true,confirmButtonText:'Yes, mark done',cancelButtonText:'Cancel',reverseButtons:true,focusCancel:true})
+  .then(r=>{ if(r.isConfirmed){ f.status='Done'; saveFollowUps(allFollowUps); renderTable(); showToast('success','Marked Done',`Follow up for "${f.leadName}" completed.`); } });
+}
+
+/* ══════════════════════════════════════════════
+   VIEW FOLLOW UP MODAL
+══════════════════════════════════════════════ */
+function viewFollowUp(id){
+  const f=allFollowUps.find(x=>x.id===id); if(!f) return;
+  document.getElementById('viewModalSub').textContent='Follow up with '+f.leadName;
+  const ld=LEADS_DATA.find(x=>x.id===f.leadId)||{};
+  function kv(label,val){ return (val&&val!=='—'&&val!=='')?`<div><div class="view-kv-label">${label}</div><div class="view-kv-val">${val}</div></div>`:''; }
+  document.getElementById('viewModalBody').innerHTML=`
+    <div class="view-section">
+      <div class="view-section-title">Lead Information</div>
+      <div class="view-kv-grid">
+        ${kv('Lead Name',escHtml(f.leadName))}
+        ${ld.phone&&ld.phone!=='—'?`<div><div class="view-kv-label">Mobile Number</div><div class="view-kv-val"><span class="phone-link" onclick="showPhonePopup(event,'${escHtml(ld.phone)}')">${escHtml(ld.phone)}</span></div></div>`:''}
+        <div><div class="view-kv-label">Source</div><div class="view-kv-val">${sourceBadge(f.source)}</div></div>
+        ${kv('Interested Project',escHtml(ld.project||''))}
+      </div>
+    </div>
+    <div class="view-section">
+      <div class="view-section-title">Follow Up Details</div>
+      <div class="view-kv-grid">
+        ${kv('Follow Up Date & Time',fmtDateTime(f.followUpDate,f.followUpTime))}
+        ${kv('Sales Representative',escHtml(f.salesRep))}
+        <div><div class="view-kv-label">Status</div><div class="view-kv-val">${computedStatusBadge(f)}</div></div>
+        ${kv('Created At',fmtDate(f.createdAt))}
+      </div>
+    </div>
+    ${f.notes?`<div class="view-section" style="margin-bottom:0"><div class="view-section-title">Notes</div><div style="font-size:.9rem;color:var(--clr-text);line-height:1.6;background:var(--clr-bg);border:1px solid var(--clr-border);border-radius:8px;padding:12px 14px">${escHtml(f.notes)}</div></div>`:''}`;
+  document.getElementById('viewModal').classList.add('open');
+}
+document.getElementById('viewModalClose').addEventListener('click',()=>document.getElementById('viewModal').classList.remove('open'));
+document.getElementById('viewClose').addEventListener('click',()=>document.getElementById('viewModal').classList.remove('open'));
+document.getElementById('viewModal').addEventListener('click',e=>{ if(e.target===e.currentTarget) document.getElementById('viewModal').classList.remove('open'); });
+
+/* ══════════════════════════════════════════════
+   DELETE
+══════════════════════════════════════════════ */
+function deleteFollowUp(id){
+  const f=allFollowUps.find(x=>x.id===id); if(!f) return;
+  Swal.fire({title:'Delete Follow Up?',html:`Delete follow up for <strong>${escHtml(f.leadName)}</strong>?`,confirmButtonColor:'#e07b20',icon:'question',showCancelButton:true,confirmButtonText:'Yes, delete',cancelButtonText:'Cancel',reverseButtons:true,focusCancel:true})
+  .then(r=>{ if(r.isConfirmed){ allFollowUps=allFollowUps.filter(x=>x.id!==id); saveFollowUps(allFollowUps); renderTable(); showToast('success','Deleted','Follow up removed.'); } });
+}
+
+/* ── Sync across tabs ── */
+window.addEventListener('storage',e=>{ if(e.key==='prometheus_followups'){ allFollowUps=loadFollowUps(); renderTable(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ allFollowUps=loadFollowUps(); renderTable(); } });
+
+renderTable();
+</script>
+</body>
+</html>

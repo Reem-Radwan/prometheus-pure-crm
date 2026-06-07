@@ -1,0 +1,1336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Meetings Management — Prometheus CRM</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/sweetalert2/11.10.5/sweetalert2.all.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--header-h:64px;--clr-orange:#e07b20;--clr-orange-dk:#c96a12;--clr-text:#1e1c1a;--clr-text-sub:#7a7570;--clr-surface:#ffffff;--clr-bg:#f5f3f0;--clr-border:#e0ddd8;--clr-gray:#9a958f;--clr-gray-lt:#5a554f;--radius:7px;--radius-sm:5px;--shadow:0 8px 32px rgba(0,0,0,.12);--transition:.18s ease}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Times New Roman',Times,serif;background:var(--clr-bg);color:var(--clr-text);overflow-x:hidden}
+    .page-body{margin-top:var(--header-h);padding:16px 24px}
+
+    /* ── Page Header ── */
+    .page-header{display:flex;align-items:center;justify-content:space-between;margin-top:20px;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+    .page-header-left{display:flex;align-items:center;gap:16px}
+    .page-icon{width:52px;height:52px;background:linear-gradient(135deg,rgba(224,123,32,.12),rgba(224,123,32,.06));border:1.5px solid rgba(224,123,32,.25);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .page-icon svg{width:26px;height:26px;stroke:var(--clr-orange);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+    .page-title h1{font-family:'Times New Roman',Times,serif;font-size:1.65rem;font-weight:700;color:var(--clr-text);letter-spacing:.01em;line-height:1.1}
+    .page-title p{font-size:.8rem;color:var(--clr-text-sub);margin-top:3px;letter-spacing:.02em}
+    .btn-create{display:flex;align-items:center;gap:8px;background:var(--clr-orange);color:#fff;border:none;padding:10px 20px;border-radius:var(--radius);font-family:'Times New Roman',Times,serif;font-size:.85rem;font-weight:500;cursor:pointer;letter-spacing:.03em;transition:background var(--transition),box-shadow var(--transition),transform var(--transition);box-shadow:0 2px 10px rgba(224,123,32,.3)}
+    .btn-create:hover{background:var(--clr-orange-dk);box-shadow:0 4px 16px rgba(224,123,32,.4);transform:translateY(-1px)}
+    .btn-create svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+    /* ── KPIs ── */
+    .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+    .kpi-card{background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;transition:box-shadow var(--transition),border-color var(--transition)}
+    .kpi-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.07);border-color:rgba(224,123,32,.2)}
+    .kpi-icon{width:42px;height:42px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .kpi-icon svg{width:20px;height:20px;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .kpi-icon.blue{background:rgba(41,128,185,.1)}.kpi-icon.blue svg{stroke:#2980b9;fill:none}
+    .kpi-icon.green{background:rgba(39,174,96,.1)}.kpi-icon.green svg{stroke:#27ae60;fill:none}
+    .kpi-icon.orange{background:rgba(224,123,32,.1)}.kpi-icon.orange svg{stroke:var(--clr-orange);fill:none}
+    .kpi-icon.purple{background:rgba(142,68,173,.1)}.kpi-icon.purple svg{stroke:#8e44ad;fill:none}
+    .kpi-value{font-family:'Times New Roman',Times,serif;font-size:1.6rem;font-weight:700;color:var(--clr-text);line-height:1}
+    .kpi-label{font-size:.72rem;color:var(--clr-text-sub);letter-spacing:.05em;text-transform:uppercase;margin-top:4px;font-weight:500}
+
+    /* ── Search ── */
+    .search-row{display:flex;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+    .search-wrap{position:relative;flex:0 0 400px}
+    .search-wrap svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--clr-gray);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+    .search-input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--clr-border);border-radius:var(--radius);background:var(--clr-surface);font-family:'Times New Roman',Times,serif;font-size:.84rem;color:var(--clr-text);outline:none;transition:border-color var(--transition),box-shadow var(--transition)}
+    .search-input::placeholder{color:var(--clr-gray)}
+    .search-input:focus{border-color:var(--clr-orange);box-shadow:0 0 0 3px rgba(224,123,32,.1)}
+    .search-results-hint{font-size:.78rem;color:var(--clr-text-sub)}
+
+    /* ── Active filter chips ── */
+    .active-filters-bar{display:none;flex-wrap:wrap;gap:6px;margin-bottom:8px;align-items:center}
+    .active-filters-bar.has-filters{display:flex}
+    .afc{display:inline-flex;align-items:center;gap:5px;background:rgba(224,123,32,.1);border:1px solid rgba(224,123,32,.25);color:var(--clr-orange-dk);border-radius:20px;padding:3px 10px;font-size:.73rem;font-weight:500}
+    .afc button{border:none;background:none;cursor:pointer;color:var(--clr-orange-dk);font-size:1rem;line-height:1;padding:0 0 0 2px;display:flex;align-items:center;opacity:.7}
+    .afc button:hover{opacity:1}
+
+    /* ── Table ── */
+    .table-card{background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:10px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+    .table-scroll-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{width:100%;border-collapse:collapse;min-width:1000px}
+    thead tr{background:#faf9f7;border-bottom:1.5px solid var(--clr-border)}
+    thead th{padding:9px 12px;text-align:center;font-size:.68rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--clr-text-sub);white-space:nowrap}
+    .th-inner{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+    .th-icon-btn{width:22px;height:22px;border:none;background:none;cursor:pointer;border-radius:4px;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;color:var(--clr-gray);padding:0}
+    .th-icon-btn:hover{background:rgba(224,123,32,.1);color:var(--clr-orange)}
+    .th-icon-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .th-icon-btn.active-sort,.th-icon-btn.active-filter{color:var(--clr-orange);background:rgba(224,123,32,.1)}
+    tbody tr{border-bottom:1px solid var(--clr-border);transition:background var(--transition)}
+    tbody tr:last-child{border-bottom:none}
+    tbody tr:hover{background:#faf9f7}
+    tbody td{padding:9px 12px;font-size:.87rem;color:var(--clr-text);white-space:nowrap;text-align:center;vertical-align:middle}
+    thead th:first-child,tbody td:first-child{position:sticky;left:0;z-index:3;background:var(--clr-surface)}
+    thead th:first-child{background:#faf9f7;z-index:4}
+    tbody tr:hover td:first-child{background:#faf9f7}
+    .no-results-row td{text-align:center;padding:40px 18px;color:var(--clr-text-sub);font-size:.85rem}
+    .hl{background:rgba(224,123,32,.2);border-radius:2px}
+
+    /* ── Badges ── */
+    .badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:.68rem;font-weight:600;transition:transform .15s}
+    .badge:hover{transform:scale(1.07)}
+    .badge-scheduled{background:rgba(41,128,185,.12);color:#1f5f8b}
+    .badge-completed{background:rgba(39,174,96,.12);color:#1e8449}
+    .badge-cancelled{background:rgba(192,57,43,.12);color:#922b21}
+    .badge-no-show{background:rgba(154,149,143,.12);color:#5a554f}
+    .badge-rescheduled{background:rgba(243,156,18,.13);color:#b7770d}
+    .badge-interested{background:rgba(41,128,185,.12);color:#1f5f8b}
+    .badge-not-interested{background:rgba(192,57,43,.12);color:#922b21}
+    .badge-cold{background:rgba(41,128,185,.12);color:#1f5f8b}
+    .badge-warm{background:rgba(243,156,18,.13);color:#b7770d}
+    .badge-hot{background:rgba(192,57,43,.12);color:#922b21}
+    .badge-follow-up{background:rgba(142,68,173,.12);color:#6c3483}
+    .badge-pending{background:rgba(243,156,18,.13);color:#b7770d}
+    .badge-another-meeting{background:rgba(41,128,185,.12);color:#1f5f8b}
+    .badge-close-deal{background:rgba(39,174,96,.12);color:#1e8449}
+    .badge-no-action{background:rgba(154,149,143,.12);color:#5a554f}
+    .assigned-badge{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.72rem;font-weight:600;background:rgba(224,123,32,.13);color:var(--clr-orange-dk);border:1px solid rgba(224,123,32,.25);letter-spacing:.02em;transition:transform .15s}
+    .assigned-badge:hover{transform:scale(1.07)}
+
+    /* ── Lead name clickable ── */
+    .lead-name-link{font-weight:500;cursor:pointer;color:var(--clr-text);transition:color .15s}
+    .lead-name-link:hover{color:var(--clr-orange);text-decoration:underline;text-underline-offset:2px}
+
+    /* ── Lead popup ── */
+    .lead-popup{position:fixed;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:10px;box-shadow:var(--shadow);z-index:99999;width:280px;overflow:hidden;display:none}
+    .lead-popup.open{display:block}
+    .lead-popup-header{background:linear-gradient(135deg,rgba(224,123,32,.1),rgba(224,123,32,.05));border-bottom:1px solid var(--clr-border);padding:12px 14px 10px;display:flex;align-items:center;gap:10px}
+    .lead-popup-avatar{width:36px;height:36px;border-radius:50%;background:var(--clr-orange);color:#fff;font-size:.9rem;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Times New Roman',Times,serif}
+    .lead-popup-name{font-size:.88rem;font-weight:700;color:var(--clr-text);line-height:1.2}
+    .lead-popup-sub{font-size:.72rem;color:var(--clr-text-sub);margin-top:2px}
+    .lead-popup-body{padding:10px 14px 12px}
+    .lead-popup-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--clr-border)}
+    .lead-popup-row:last-child{border-bottom:none}
+    .lead-popup-row svg{width:13px;height:13px;stroke:var(--clr-orange);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .lead-popup-lbl{font-size:.68rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);min-width:56px;flex-shrink:0}
+    .lead-popup-val{font-size:.82rem;color:var(--clr-text);font-weight:500}
+
+    /* ── Action buttons ── */
+    .action-btns{display:flex;align-items:center;justify-content:center;gap:6px}
+    .action-btn{width:32px;height:32px;border:1px solid var(--clr-border);background:var(--clr-surface);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--transition),border-color var(--transition)}
+    .action-btn svg{width:14px;height:14px;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    .action-btn.view svg{stroke:var(--clr-gray-lt)}.action-btn.view:hover{background:rgba(41,128,185,.08);border-color:rgba(41,128,185,.3)}.action-btn.view:hover svg{stroke:#2980b9}
+    .action-btn.edit svg{stroke:var(--clr-gray-lt)}.action-btn.edit:hover{background:rgba(224,123,32,.08);border-color:rgba(224,123,32,.3)}.action-btn.edit:hover svg{stroke:var(--clr-orange)}
+    .action-btn.delete svg{stroke:var(--clr-gray-lt)}.action-btn.delete:hover{background:rgba(192,57,43,.07);border-color:rgba(192,57,43,.3)}.action-btn.delete:hover svg{stroke:#c0392b}
+
+    /* ── Filter dropdowns ── */
+    .filter-dropdown{position:fixed;width:250px;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:8px;box-shadow:var(--shadow);z-index:9999;overflow:hidden;display:none}
+    .filter-dropdown.open{display:block}
+    .filter-dd-head{padding:10px 14px 8px;border-bottom:1px solid var(--clr-border);background:#faf9f7}
+    .filter-dd-head p{font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--clr-text-sub);margin-bottom:8px}
+    .filter-search{width:100%;padding:7px 10px;border:1px solid var(--clr-border);border-radius:var(--radius-sm);font-family:'Times New Roman',Times,serif;font-size:.8rem;color:var(--clr-text);outline:none}
+    .filter-search:focus{border-color:var(--clr-orange)}
+    .filter-list{max-height:200px;overflow-y:auto;padding:6px 0;scrollbar-width:thin;scrollbar-color:var(--clr-border) transparent}
+    .filter-item{display:flex;align-items:center;gap:9px;padding:7px 14px;cursor:pointer;transition:background .12s}
+    .filter-item:hover{background:#f7f3ee}
+    .filter-item input[type="checkbox"]{accent-color:var(--clr-orange);width:14px;height:14px;cursor:pointer;flex-shrink:0}
+    .filter-actions{display:flex;gap:8px;padding:8px 14px 10px;border-top:1px solid var(--clr-border)}
+    .filter-btn{flex:1;padding:7px 0;font-family:'Times New Roman',Times,serif;font-size:.76rem;font-weight:500;border-radius:var(--radius-sm);cursor:pointer;letter-spacing:.03em;border:none;transition:background .15s}
+    .filter-btn.select-all{background:var(--clr-orange);color:#fff}.filter-btn.select-all:hover{background:var(--clr-orange-dk)}
+    .filter-btn.clear-all{background:#e8e5e0;color:var(--clr-gray-lt)}.filter-btn.clear-all:hover{background:#d8d4ce}
+
+    /* ── Date tree ── */
+    .date-tree-year{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;cursor:pointer;font-size:.83rem;font-weight:600;color:var(--clr-text);transition:background .12s;user-select:none}
+    .date-tree-year:hover{background:#f7f3ee}
+    .date-tree-chevron{transition:transform .18s;font-size:.7rem;color:var(--clr-gray)}
+    .date-tree-chevron.open{transform:rotate(90deg)}
+    .date-tree-months{display:none;padding:0 0 4px 18px}
+    .date-tree-months.open{display:block}
+
+    /* ── Pagination ── */
+    .pagination-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 4px;flex-wrap:wrap;gap:10px}
+    .pg-info{font-size:.78rem;color:var(--clr-text-sub)}
+    .pg-controls{display:flex;align-items:center;gap:4px}
+    .pg-btn{min-width:32px;height:32px;padding:0 6px;border:1px solid var(--clr-border);background:var(--clr-surface);border-radius:var(--radius-sm);font-family:'Times New Roman',Times,serif;font-size:.85rem;color:var(--clr-gray-lt);cursor:pointer;transition:all var(--transition);display:flex;align-items:center;justify-content:center}
+    .pg-btn:hover:not(:disabled){background:#f0ede8;border-color:#ccc;color:var(--clr-text)}
+    .pg-btn:disabled{opacity:.35;cursor:default}
+    .pg-btn.active{background:var(--clr-orange);border-color:var(--clr-orange);color:#fff;font-weight:600}
+    .pg-numbers{display:flex;align-items:center;gap:4px}
+
+    /* ── Toast ── */
+    .toast-container{position:fixed;top:calc(var(--header-h)+16px);right:24px;display:flex;flex-direction:column;gap:10px;z-index:99999;pointer-events:none}
+    .toast{display:flex;align-items:flex-start;gap:12px;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:9px;padding:14px 18px;box-shadow:0 8px 32px rgba(0,0,0,.13);min-width:280px;max-width:360px;pointer-events:all;animation:toastIn .3s cubic-bezier(.4,0,.2,1);position:relative;overflow:hidden}
+    .toast::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+    .toast.success::before{background:#27ae60}.toast.error::before{background:#c0392b}
+    .toast-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .toast.success .toast-icon{background:rgba(39,174,96,.1)}.toast.error .toast-icon{background:rgba(192,57,43,.1)}
+    .toast-icon svg{width:14px;height:14px;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;fill:none}
+    .toast.success .toast-icon svg{stroke:#27ae60}.toast.error .toast-icon svg{stroke:#c0392b}
+    .toast-body{flex:1}.toast-title{font-size:.83rem;font-weight:600;color:var(--clr-text)}.toast-msg{font-size:.77rem;color:var(--clr-text-sub);margin-top:3px;line-height:1.4}
+    .toast-dismiss{border:none;background:none;cursor:pointer;color:var(--clr-gray);padding:0;line-height:1;font-size:1rem}.toast-dismiss:hover{color:var(--clr-text)}
+    .toast-out{animation:toastOut .3s cubic-bezier(.4,0,.2,1) forwards}
+    @keyframes toastIn{from{opacity:0;transform:translateX(32px) scale(.96)}to{opacity:1;transform:translateX(0) scale(1)}}
+    @keyframes toastOut{from{opacity:1;transform:translateX(0) scale(1)}to{opacity:0;transform:translateX(32px) scale(.96)}}
+
+    /* ── Modal ── */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(30,28,26,.35);backdrop-filter:blur(3px);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:opacity .22s,visibility .22s}
+    .modal-backdrop.open{opacity:1;visibility:visible}
+    .modal{background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:12px;width:620px;max-width:calc(100vw - 32px);max-height:calc(100vh - 48px);overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.18);transform:translateY(-16px) scale(.97);transition:transform .22s cubic-bezier(.4,0,.2,1)}
+    .modal-backdrop.open .modal{transform:translateY(0) scale(1)}
+    .modal-header{padding:20px 24px 16px;border-bottom:1px solid var(--clr-border);background:#faf9f7;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2}
+    .modal-title-wrap{display:flex;align-items:center;gap:12px}
+    .modal-icon{width:38px;height:38px;background:rgba(224,123,32,.1);border-radius:9px;display:flex;align-items:center;justify-content:center}
+    .modal-icon svg{width:18px;height:18px;stroke:var(--clr-orange);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+    .modal-icon.blue-icon{background:rgba(41,128,185,.1)}.modal-icon.blue-icon svg{stroke:#2980b9}
+    .modal-title{font-family:'Times New Roman',Times,serif;font-size:1.1rem;font-weight:700;color:var(--clr-text)}
+    .modal-sub{font-size:.75rem;color:var(--clr-text-sub);margin-top:2px}
+    .modal-close-btn{width:28px;height:28px;border:none;background:none;cursor:pointer;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;transition:background var(--transition);color:var(--clr-gray)}
+    .modal-close-btn:hover{background:rgba(0,0,0,.06);color:var(--clr-text)}
+    .modal-close-btn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+    .modal-body{padding:22px 24px}
+    .modal-footer{padding:16px 24px 20px;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--clr-border);background:#faf9f7;position:sticky;bottom:0;z-index:2}
+
+    /* ── Form ── */
+    .form-section{margin-bottom:22px}
+    .form-section-title{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--clr-orange);border-bottom:1px solid rgba(224,123,32,.2);padding-bottom:7px;margin-bottom:16px}
+    .form-group{margin-bottom:16px}
+    .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+    .form-label{display:block;font-size:.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--clr-text-sub);margin-bottom:7px}
+    .form-input,.form-textarea,.form-select{width:100%;padding:10px 14px;border:1px solid var(--clr-border);border-radius:var(--radius);background:var(--clr-bg);font-family:'Times New Roman',Times,serif;font-size:.88rem;color:var(--clr-text);outline:none;transition:border-color var(--transition),box-shadow var(--transition),background var(--transition)}
+    .form-textarea{resize:vertical;min-height:80px}
+    .form-select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239a958f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:36px;cursor:pointer}
+    .form-input:focus,.form-textarea:focus,.form-select:focus{border-color:var(--clr-orange);box-shadow:0 0 0 3px rgba(224,123,32,.1);background:var(--clr-surface)}
+    .form-input.error,.form-select.error,.form-textarea.error{border-color:#c0392b;box-shadow:0 0 0 2px rgba(192,57,43,.08)}
+    .btn-cancel{padding:9px 20px;border:1px solid var(--clr-border);border-radius:var(--radius);background:var(--clr-surface);font-family:'Times New Roman',Times,serif;font-size:.84rem;color:var(--clr-gray-lt);cursor:pointer;transition:background var(--transition)}
+    .btn-cancel:hover{background:#f0ede8;border-color:#ccc}
+    .btn-save{padding:9px 22px;border:none;border-radius:var(--radius);background:var(--clr-orange);color:#fff;font-family:'Times New Roman',Times,serif;font-size:.84rem;font-weight:500;cursor:pointer;transition:background var(--transition),box-shadow var(--transition);box-shadow:0 2px 8px rgba(224,123,32,.3)}
+    .btn-save:hover{background:var(--clr-orange-dk);box-shadow:0 3px 12px rgba(224,123,32,.4)}
+
+    /* ── Lead preview in form ── */
+    .lead-preview{background:rgba(224,123,32,.05);border:1px solid rgba(224,123,32,.2);border-radius:8px;padding:12px 16px;margin-top:10px;display:none}
+    .lead-preview.show{display:block}
+
+    /* ── Autofill highlight ── */
+    @keyframes autofillPulse{0%{background:rgba(224,123,32,.18);border-color:var(--clr-orange);box-shadow:0 0 0 3px rgba(224,123,32,.15)}60%{background:rgba(224,123,32,.09);border-color:var(--clr-orange)}100%{background:var(--clr-bg);border-color:var(--clr-border);box-shadow:none}}
+    .autofilled{animation:autofillPulse 1.4s ease forwards}
+    .autofill-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(224,123,32,.12);border:1px solid rgba(224,123,32,.3);color:var(--clr-orange-dk);border-radius:20px;padding:2px 8px;font-size:.65rem;font-weight:600;letter-spacing:.05em;margin-left:8px;vertical-align:middle;opacity:0;transition:opacity .3s}
+    .autofill-badge.show{opacity:1}
+    .autofill-badge svg{width:9px;height:9px;stroke:currentColor;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+    .lead-preview-row{display:flex;gap:24px;flex-wrap:wrap}
+    .lead-preview-item .lpk{font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--clr-text-sub)}
+    .lead-preview-item .lpv{font-size:.87rem;color:var(--clr-text);font-weight:500;margin-top:3px}
+
+    /* ── Cond groups ── */
+    .cond-group{display:none}.cond-group.show{display:block}
+
+    /* ── View modal kv ── */
+    .view-section{margin-bottom:20px}
+    .view-section-title{font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--clr-orange);border-bottom:1px solid rgba(224,123,32,.2);padding-bottom:7px;margin-bottom:14px}
+    .view-kv-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .view-kv-label{font-size:.7rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--clr-text-sub);margin-bottom:4px}
+    .view-kv-val{font-size:.9rem;color:var(--clr-text);font-weight:500}
+
+    /* ── Searchable dropdown ── */
+    .searchable-wrap{position:relative}
+    .searchable-input{width:100%;padding:10px 36px 10px 14px;border:1px solid var(--clr-border);border-radius:var(--radius);background:var(--clr-bg);font-family:'Times New Roman',Times,serif;font-size:.88rem;color:var(--clr-text);outline:none;transition:border-color var(--transition),box-shadow var(--transition);cursor:pointer}
+    .searchable-input:focus,.searchable-input.active{border-color:var(--clr-orange);box-shadow:0 0 0 3px rgba(224,123,32,.1);background:var(--clr-surface)}
+    .searchable-input.error{border-color:#c0392b}
+    .searchable-arrow{position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;width:12px;height:12px;stroke:var(--clr-gray);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .searchable-dd{position:absolute;top:calc(100% + 4px);left:0;right:0;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:8px;box-shadow:var(--shadow);z-index:600;display:none;overflow:hidden}
+    .searchable-dd.open{display:block}
+    .searchable-dd-search{padding:8px 10px;border-bottom:1px solid var(--clr-border)}
+    .searchable-dd-search input{width:100%;padding:7px 10px;border:1px solid var(--clr-border);border-radius:var(--radius-sm);font-family:'Times New Roman',Times,serif;font-size:.82rem;color:var(--clr-text);outline:none}
+    .searchable-dd-search input:focus{border-color:var(--clr-orange)}
+    .searchable-dd-list{max-height:180px;overflow-y:auto;padding:4px 0;scrollbar-width:thin;scrollbar-color:var(--clr-border) transparent}
+    .searchable-dd-item{padding:8px 14px;font-size:.85rem;color:var(--clr-text);cursor:pointer;transition:background .12s}
+    .searchable-dd-item:hover{background:#f7f3ee}
+    .searchable-dd-item.selected{background:rgba(224,123,32,.08);color:var(--clr-orange-dk);font-weight:600}
+    .searchable-dd-empty{padding:12px 14px;font-size:.82rem;color:var(--clr-text-sub);text-align:center}
+
+    /* ── Outcome conditional info boxes ── */
+    .outcome-info{border-radius:8px;padding:11px 16px;display:flex;align-items:center;gap:10px;font-size:.85rem;font-weight:500;margin-top:8px}
+    .outcome-info svg{width:16px;height:16px;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .outcome-info.green{background:rgba(39,174,96,.07);border:1px solid rgba(39,174,96,.25);color:#1e8449}.outcome-info.green svg{stroke:#27ae60}
+    .outcome-info.purple{background:rgba(142,68,173,.07);border:1px solid rgba(142,68,173,.2);color:#6c3483}.outcome-info.purple svg{stroke:#8e44ad}
+
+    /* ── Meeting type badges ── */
+    .badge-office{background:rgba(41,128,185,.12);color:#1f5f8b}
+    .badge-online{background:rgba(142,68,173,.12);color:#6c3483}
+
+    /* ── Phone action popup ── */
+    .phone-popup{position:fixed;background:var(--clr-surface);border:1px solid var(--clr-border);border-radius:10px;box-shadow:var(--shadow);z-index:999999;width:220px;overflow:hidden;display:none}
+    .phone-popup.open{display:block}
+    .phone-popup-header{background:linear-gradient(135deg,rgba(39,174,96,.1),rgba(39,174,96,.05));border-bottom:1px solid var(--clr-border);padding:10px 14px;font-size:.78rem;font-weight:600;color:var(--clr-text-sub);letter-spacing:.06em;text-transform:uppercase}
+    .phone-popup-num{padding:8px 14px;font-size:.95rem;font-weight:700;color:var(--clr-text);border-bottom:1px solid var(--clr-border)}
+    .phone-popup-action{display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;transition:background .13s;font-size:.84rem;color:var(--clr-text);font-weight:500;text-decoration:none}
+    .phone-popup-action:hover{background:#f7f3ee}
+    .phone-popup-action svg{width:16px;height:16px;flex-shrink:0;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .phone-popup-action.copy svg{stroke:#2980b9}
+    .phone-popup-action.whatsapp svg{stroke:#27ae60}
+    .phone-popup-action + .phone-popup-action{border-top:1px solid var(--clr-border)}
+    .phone-link{cursor:pointer;color:var(--clr-text);font-weight:500;border-bottom:1px dashed var(--clr-border);transition:color .15s}
+    .phone-link:hover{color:var(--clr-orange)}
+
+    @media(max-width:640px){.form-row{grid-template-columns:1fr}.page-body{padding:16px 12px}.kpi-grid{grid-template-columns:repeat(2,1fr)}.search-wrap{flex:1 1 auto;min-width:0}}
+  </style>
+</head>
+<body>
+<div class="toast-container" id="toastContainer"></div>
+
+<main class="page-body">
+  <div class="page-header">
+    <div class="page-header-left">
+      <div class="page-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="14"/><line x1="12" y1="14" x2="12" y2="14"/><line x1="16" y1="14" x2="16" y2="14"/></svg>
+      </div>
+      <div class="page-title">
+        <h1>Meetings Management</h1>
+        <p>Track and manage all scheduled meetings with leads</p>
+      </div>
+    </div>
+    <button class="btn-create" id="btnAddMeeting">
+      <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add New Meeting
+    </button>
+  </div>
+
+  <!-- KPI Cards -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon orange"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+      <div><div class="kpi-value" id="kpiTotal">0</div><div class="kpi-label">Total Meetings</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      <div><div class="kpi-value" id="kpiScheduled">0</div><div class="kpi-label">Scheduled</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon green"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+      <div><div class="kpi-value" id="kpiCompleted">0</div><div class="kpi-label">Completed</div></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon purple"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+      <div><div class="kpi-value" id="kpiCancelled">0</div><div class="kpi-label">Cancelled / No-Show</div></div>
+    </div>
+  </div>
+
+  <!-- Search -->
+  <div class="search-row">
+    <div class="search-wrap">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search by lead, rep, status, location…">
+    </div>
+    <span class="search-results-hint" id="searchHint"></span>
+  </div>
+
+  <div class="active-filters-bar" id="activeFiltersBar"></div>
+
+  <!-- Table -->
+  <div class="table-card">
+    <div class="table-scroll-wrap">
+      <table>
+        <thead><tr>
+          <th><div class="th-inner">Lead Name
+            <button class="th-icon-btn" id="sortLeadBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterLeadBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Sales Representative
+            <button class="th-icon-btn" id="sortRepBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterRepBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Meeting Date
+            <button class="th-icon-btn" id="sortDateBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterDateBtn" title="Filter by Date"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Status
+            <button class="th-icon-btn" id="filterStatusBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+
+          <th><div class="th-inner">Next Action
+            <button class="th-icon-btn" id="filterNextBtn" title="Filter"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Created At
+            <button class="th-icon-btn" id="sortCreatedBtn" title="Sort"><svg viewBox="0 0 24 24"><path d="M3 6h18M7 12h10M11 18h2"/></svg></button>
+            <button class="th-icon-btn" id="filterCreatedBtn" title="Filter by Created Date"><svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg></button>
+          </div></th>
+          <th><div class="th-inner">Type</div></th>
+          <th><div class="th-inner">Actions</div></th>
+        </tr></thead>
+        <tbody id="meetingsTableBody"></tbody>
+      </table>
+    </div>
+    <div class="pagination-bar" id="paginationBar" style="display:none">
+      <span class="pg-info" id="pgInfo"></span>
+      <div class="pg-controls">
+        <button class="pg-btn" id="pgFirst" title="First">&#171;</button>
+        <button class="pg-btn" id="pgPrev" title="Previous">&#8249;</button>
+        <div class="pg-numbers" id="pgNumbers"></div>
+        <button class="pg-btn" id="pgNext" title="Next">&#8250;</button>
+        <button class="pg-btn" id="pgLast" title="Last">&#187;</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Filter dropdowns -->
+<div class="filter-dropdown" id="filterLeadDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Lead</p><input type="text" class="filter-search" id="filterLeadSearch" placeholder="Search…"></div>
+  <div class="filter-list" id="filterLeadList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterLeadSelectAll">Select All</button><button class="filter-btn clear-all" id="filterLeadClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterRepDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Sales Rep</p><input type="text" class="filter-search" id="filterRepSearch" placeholder="Search…"></div>
+  <div class="filter-list" id="filterRepList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterRepSelectAll">Select All</button><button class="filter-btn clear-all" id="filterRepClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterStatusDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Status</p><input type="text" class="filter-search" id="filterStatusSearch" placeholder="Search…"></div>
+  <div class="filter-list" id="filterStatusList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterStatusSelectAll">Select All</button><button class="filter-btn clear-all" id="filterStatusClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterNextDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Next Action</p><input type="text" class="filter-search" id="filterNextSearch" placeholder="Search…"></div>
+  <div class="filter-list" id="filterNextList"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterNextSelectAll">Select All</button><button class="filter-btn clear-all" id="filterNextClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterDateDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Meeting Date</p></div>
+  <div class="filter-list" id="filterDateList" style="max-height:220px"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterDateSelectAll">Select All</button><button class="filter-btn clear-all" id="filterDateClearAll">Clear All</button></div>
+</div>
+<div class="filter-dropdown" id="filterCreatedDropdown" onclick="event.stopPropagation()">
+  <div class="filter-dd-head"><p>Filter by Created Date</p></div>
+  <div class="filter-list" id="filterCreatedList" style="max-height:220px"></div>
+  <div class="filter-actions"><button class="filter-btn select-all" id="filterCreatedSelectAll">Select All</button><button class="filter-btn clear-all" id="filterCreatedClearAll">Clear All</button></div>
+</div>
+
+<!-- Lead Info Popup -->
+<div class="lead-popup" id="leadPopup" onclick="event.stopPropagation()">
+  <div class="lead-popup-header">
+    <div class="lead-popup-avatar" id="lpAvatar">A</div>
+    <div>
+      <div class="lead-popup-name" id="lpName">—</div>
+      <div class="lead-popup-sub" id="lpSource">Sales Team</div>
+    </div>
+  </div>
+  <div class="lead-popup-body" id="lpBody"></div>
+</div>
+
+<!-- Add / Edit Meeting Modal -->
+<div class="modal-backdrop" id="formModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+        <div><div class="modal-title" id="formModalTitle">Add New Meeting</div><div class="modal-sub">Sales Team · Meetings Management</div></div>
+      </div>
+      <button class="modal-close-btn" id="formModalClose"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Lead Information -->
+      <div class="form-section">
+        <div class="form-section-title">Lead Information</div>
+        <div class="form-group">
+          <label class="form-label">Lead *</label>
+          <div class="searchable-wrap" id="leadSearchableWrap">
+            <input type="text" class="searchable-input" id="fLeadDisplay" placeholder="Search and select a lead from meetings…" autocomplete="off" readonly>
+            <svg class="searchable-arrow" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            <div class="searchable-dd" id="leadDropdown">
+              <div class="searchable-dd-search"><input type="text" id="leadSearchInput" placeholder="Type to search leads…"></div>
+              <div class="searchable-dd-list" id="leadDropdownList"></div>
+            </div>
+          </div>
+          <input type="hidden" id="fLeadId">
+        </div>
+        <div class="lead-preview" id="leadPreview">
+          <div class="lead-preview-row">
+            <div class="lead-preview-item"><div class="lpk">Lead Name</div><div class="lpv" id="fLpName">—</div></div>
+            <div class="lead-preview-item"><div class="lpk">Mobile Number</div><div class="lpv" id="fLpPhone">—</div></div>
+            <div class="lead-preview-item"><div class="lpk">Interested Project</div><div class="lpv" id="fLpProject">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Meeting Information -->
+      <div class="form-section">
+        <div class="form-section-title">Meeting Information</div>
+        <div class="form-row">
+          <div><label class="form-label">Meeting Date *</label><input type="date" class="form-input" id="fMeetingDate"></div>
+          <div><label class="form-label">Meeting Time *</label><input type="time" class="form-input" id="fMeetingTime"></div>
+        </div>
+        <div class="form-row">
+          <div><label class="form-label">Sales Representative *></label>
+            <select class="form-select" id="fSalesRep">
+              <option value="">— Select rep —</option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Meeting Type *</label>
+            <select class="form-select" id="fLocationType" onchange="updateLocationPlaceholder()">
+              <option value="">— Office or Online? —</option>
+              <option value="office">🏢 At the Office / Site</option>
+              <option value="online">💻 Online Meeting</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group" id="locationGroup">
+          <label class="form-label" id="locationLabel">Location / Platform <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.7rem">(optional)</span></label>
+          <input type="text" class="form-input" id="fLocation" placeholder="e.g. Hyde Park Sales Office, 5th Settlement…">
+        </div>
+      </div>
+
+      <!-- Edit-only fields: Status, Outcome, Feedback, Next Action -->
+      <div id="editOnlyFields" style="display:none">
+
+        <div class="form-section">
+          <div class="form-section-title">Meeting Status</div>
+          <div class="form-group">
+            <label class="form-label">Meeting Status *</label>
+            <select class="form-select" id="fMeetingStatus">
+              <option value="">— Select status —</option>
+              <option>Scheduled</option><option>Completed</option><option>Cancelled</option><option>No Show</option><option>Rescheduled</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Outcome — shows only when Completed -->
+        <div class="cond-group" id="condCompleted">
+          <div class="form-section">
+            <div class="form-section-title">Meeting Outcome</div>
+            <div class="form-group">
+              <label class="form-label">Client Outcome *</label>
+              <select class="form-select" id="fOutcome">
+                <option value="">— Select outcome —</option>
+                <option>Interested</option><option>Not Interested</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Meeting Notes <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.7rem">(optional)</span></label>
+              <textarea class="form-textarea" id="fMeetingNotes" placeholder="e.g. Client loved the project, asked for payment plan details…"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback -->
+        <div class="form-section">
+          <div class="form-section-title">Feedback</div>
+          <div class="form-group">
+            <label class="form-label">Meeting Feedback *</label>
+            <textarea class="form-textarea" id="fFeedback" placeholder="e.g. Productive meeting, client very engaged with the project details…"></textarea>
+          </div>
+        </div>
+
+        <!-- Next Action -->
+        <div class="form-section">
+          <div class="form-section-title">Next Action</div>
+          <div class="form-group">
+            <label class="form-label">Next Action *</label>
+            <select class="form-select" id="fNextAction">
+              <option value="">— Select next action —</option>
+              <option>Pending</option><option>Follow Up</option><option>Another Meeting</option><option>Close Deal</option><option>No Action</option>
+            </select>
+          </div>
+          <div class="cond-group" id="condFollowUp">
+            <div class="form-row">
+              <div><label class="form-label">Follow-Up Date *</label><input type="date" class="form-input" id="fFollowUpDate"></div>
+              <div><label class="form-label">Follow-Up Time *</label><input type="time" class="form-input" id="fFollowUpTime"></div>
+            </div>
+          </div>
+          <div class="cond-group" id="condAnotherMeeting">
+            <div class="outcome-info purple">
+              <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              Another meeting will be scheduled — coordinate with the client for a suitable time.
+            </div>
+            <div class="form-row" style="margin-top:12px">
+              <div><label class="form-label">Next Meeting Date *</label><input type="date" class="form-input" id="fNextMeetingDate"></div>
+              <div><label class="form-label">Next Meeting Time *</label><input type="time" class="form-input" id="fNextMeetingTime"></div>
+            </div>
+          </div>
+          <div class="cond-group" id="condCloseDeal">
+            <div class="outcome-info green">
+              <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              Great work! Proceed with contract preparation and close the deal.
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /editOnlyFields -->
+
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" id="formCancel">Cancel</button>
+      <button class="btn-save" id="formSave">Save Meeting</button>
+    </div>
+  </div>
+</div>
+
+<!-- Phone Action Popup -->
+<div class="phone-popup" id="phonePopup" onclick="event.stopPropagation()">
+  <div class="phone-popup-header">Contact Options</div>
+  <div class="phone-popup-num" id="phonePopupNum">—</div>
+  <a class="phone-popup-action copy" id="phonePopupCopy" href="#" onclick="copyPhone(event)">
+    <svg viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+    Copy Number
+  </a>
+  <a class="phone-popup-action whatsapp" id="phonePopupWA" href="#" target="_blank" onclick="closePhonePopup()">
+    <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+    Send WhatsApp
+  </a>
+</div>
+
+<!-- View Meeting Modal -->
+<div class="modal-backdrop" id="viewModal">
+  <div class="modal" style="width:560px">
+    <div class="modal-header">
+      <div class="modal-title-wrap">
+        <div class="modal-icon blue-icon"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <div><div class="modal-title">Meeting Details</div><div class="modal-sub" id="viewModalSub">Meetings Management</div></div>
+      </div>
+      <button class="modal-close-btn" id="viewModalClose"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-body" id="viewModalBody"></div>
+    <div class="modal-footer"><button class="btn-cancel" id="viewClose">Close</button></div>
+  </div>
+</div>
+
+<script src="js/layout.js"></script>
+<script>
+if(typeof Layout !== 'undefined') Layout.init({ activePage: 'meetings-management' });
+
+/* ══════════════════════════════════════════════
+   CONSTANTS
+══════════════════════════════════════════════ */
+const MONTH_NAMES      = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONTH_NAMES_FULL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+/* ── Leads data (same as calls page) ── */
+const LEADS_DATA = [
+  { id:'sl-001', name:'Ahmed Ramzy El-Guindy', phone:'+20 100 112 3344', project:'Palm Hills October',   age:38, email:'ahmed.elguindy@gmail.com',  nationalId:'29801012345678' },
+  { id:'sl-002', name:'Mariam Fouad',           phone:'+20 111 223 4455', project:'Marassi North Coast',  age:31, email:'mariam.fouad@yahoo.com',     nationalId:'' },
+  { id:'sl-003', name:'Hassan El-Badrawy',      phone:'+20 122 334 5566', project:'Hyde Park New Cairo',  age:44, email:'',                           nationalId:'30104087654321' },
+  { id:'sl-004', name:'Nadia Sameh Ismail',     phone:'+20 100 445 6677', project:'Compound 90 Avenue',  age:29, email:'nadia.ismail@outlook.com',    nationalId:'' },
+  { id:'sl-005', name:'Karim Abdel-Aziz',       phone:'+20 112 556 7788', project:'Sodic West',          age:52, email:'k.aziz@business.com',         nationalId:'29905234567890' },
+];
+
+/* ── Calls seed fallback (mirrors sales-calls page seed) ── */
+const CALLS_SEED_FALLBACK = [
+  { id:'c-003', leadId:'sl-003', leadName:'Hassan El-Badrawy',  salesRep:'Tarek El-Sayed', callDate:'2025-05-14T09:15', nextAction:'Meeting', meetingDate:'2026-06-05', meetingTime:'11:00' },
+  { id:'c-005', leadId:'sl-005', leadName:'Karim Abdel-Aziz',   salesRep:'Sherif Naguib',  callDate:'2025-05-16T16:30', nextAction:'Meeting', meetingDate:'2026-06-10', meetingTime:'14:00' },
+];
+
+/* ── Load meeting-eligible leads from calls localStorage ── */
+function getMeetingLeads(){
+  function callToLead(c){
+    const ld=LEADS_DATA.find(l=>l.id===c.leadId)||{};
+    return { id:c.leadId, name:c.leadName||ld.name||'',
+      phone:ld.phone||'—', project:ld.project||c.projectName||'—',
+      age:ld.age||null, email:ld.email||'', nationalId:ld.nationalId||'',
+      salesRep:c.salesRep||'', meetingDate:c.meetingDate||'', meetingTime:c.meetingTime||'' };
+  }
+  try{
+    const raw=localStorage.getItem('prometheus_calls');
+    const calls=raw ? JSON.parse(raw) : CALLS_SEED_FALLBACK;
+    const meetingCalls=calls.filter(c=>c.nextAction==='Meeting');
+    if(!meetingCalls.length) return CALLS_SEED_FALLBACK.map(callToLead);
+    const latestByLead={};
+    meetingCalls.forEach(c=>{
+      const ex=latestByLead[c.leadId];
+      if(!ex||(c.callDate||'')>(ex.callDate||'')) latestByLead[c.leadId]=c;
+    });
+    return Object.values(latestByLead).map(callToLead);
+  } catch(e){ return CALLS_SEED_FALLBACK.map(callToLead); }
+}
+
+/* ── Meetings seed data ── */
+const MEETINGS_SEED = [
+  { id:'m-001', leadId:'sl-003', leadName:'Hassan El-Badrawy', salesRep:'Tarek El-Sayed', meetingDate:'2026-06-05', meetingTime:'11:00', location:'Hyde Park Sales Office', locationType:'office', status:'Scheduled', outcome:'', meetingNotes:'', feedback:'Client requested a site visit after the call. Very enthusiastic about villa units.', nextAction:'Follow Up', followUpDate:'2026-06-12', followUpTime:'10:00', nextMeetingDate:'', nextMeetingTime:'', createdAt:'2026-05-20' },
+  { id:'m-002', leadId:'sl-005', leadName:'Karim Abdel-Aziz',  salesRep:'Sherif Naguib',  meetingDate:'2026-06-10', meetingTime:'14:00', location:'Zoom Meeting', locationType:'online', status:'Scheduled', outcome:'', meetingNotes:'', feedback:'Corporate investor prefers an online intro before committing to a site visit.', nextAction:'Follow Up', followUpDate:'', followUpTime:'', nextMeetingDate:'', nextMeetingTime:'', createdAt:'2026-05-25' },
+];
+
+function loadMeetings(){
+  try{
+    const r=localStorage.getItem('prometheus_meetings');
+    if(r){
+      const parsed=JSON.parse(r);
+      // If old data has 2025 dates or missing locationType, reset to new seed
+      if(parsed.length>0 && (parsed[0].meetingDate||'').startsWith('2025')){
+        localStorage.setItem('prometheus_meetings',JSON.stringify(MEETINGS_SEED));
+        return JSON.parse(JSON.stringify(MEETINGS_SEED));
+      }
+      return parsed;
+    }
+    localStorage.setItem('prometheus_meetings',JSON.stringify(MEETINGS_SEED));
+    return JSON.parse(JSON.stringify(MEETINGS_SEED));
+  }
+  catch(e){ return JSON.parse(JSON.stringify(MEETINGS_SEED)); }
+}
+function saveMeetings(d){ localStorage.setItem('prometheus_meetings',JSON.stringify(d)); }
+
+let allMeetings = loadMeetings();
+let editId = null;
+let sortCol = null, sortDir = 1, searchTerm = '';
+let activeLeadFilters=new Set(), activeRepFilters=new Set(), activeStatusFilters=new Set();
+let activeNextFilters=new Set(), activeDateFilters=new Set(), activeCreatedFilters=new Set();
+const PAGE_SIZE = 10;
+let currentPage = 1, totalPages = 1;
+
+/* ══════════════════════════════════════════════
+   HELPERS
+══════════════════════════════════════════════ */
+function escHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(d){ if(!d)return'—'; try{ return new Date(d).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }catch(e){return d;} }
+function fmtDateTime(d,t){ if(!d)return'—'; const label=fmtDate(d); if(!t)return label; try{ const [h,m]=t.split(':').map(Number); const ampm=h>=12?'PM':'AM'; const h12=h%12||12; return label+' at '+h12+':'+(m<10?'0'+m:m)+' '+ampm; }catch(e){ return label+' at '+t; } }
+function hlText(text,q){ const safe=escHtml(text||''); if(!q)return safe; const sq=q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); return safe.replace(new RegExp('('+sq+')','gi'),'<span class="hl">$1</span>'); }
+
+/* ══════════════════════════════════════════════
+   PHONE ACTION POPUP
+══════════════════════════════════════════════ */
+let _currentPhone='';
+function showPhonePopup(e,phone){
+  e.stopPropagation();
+  _currentPhone=phone;
+  document.getElementById('phonePopupNum').textContent=phone;
+  const waNum=phone.replace(/[\s\-\(\)\+]/g,'');
+  document.getElementById('phonePopupWA').href='https://wa.me/'+waNum;
+  const popup=document.getElementById('phonePopup');
+  const w=220;
+  let left=e.clientX+10, top=e.clientY+8;
+  if(left+w>window.innerWidth-8) left=e.clientX-w-4;
+  if(top+160>window.innerHeight) top=e.clientY-160;
+  popup.style.left=Math.max(8,left)+'px';
+  popup.style.top=Math.max(8,top)+'px';
+  popup.classList.add('open');
+}
+function closePhonePopup(){ document.getElementById('phonePopup').classList.remove('open'); }
+function copyPhone(e){
+  e.preventDefault();
+  navigator.clipboard.writeText(_currentPhone).then(()=>{
+    showToast('success','Copied!','Phone number copied to clipboard.');
+  }).catch(()=>{
+    const ta=document.createElement('textarea'); ta.value=_currentPhone; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+    showToast('success','Copied!','Phone number copied to clipboard.');
+  });
+  closePhonePopup();
+}
+document.addEventListener('click',()=>{ closePhonePopup(); });
+
+function locationTypeBadge(t){
+  if(!t) return '<span style="color:var(--clr-gray)">—</span>';
+  if(t==='office') return '<span class="badge badge-office">Office / Site</span>';
+  if(t==='online') return '<span class="badge badge-online">Online</span>';
+  return '<span class="badge badge-office">'+escHtml(t)+'</span>';
+}
+
+function updateLocationPlaceholder(){
+  const t=document.getElementById('fLocationType').value;
+  const inp=document.getElementById('fLocation');
+  const lbl=document.getElementById('locationLabel');
+  if(t==='office'){
+    inp.placeholder='e.g. Hyde Park Sales Office, Palm Hills Showroom…';
+    lbl.innerHTML='Location / Address <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.7rem">(optional)</span>';
+  } else if(t==='online'){
+    inp.placeholder='e.g. Zoom, Google Meet, Microsoft Teams…';
+    lbl.innerHTML='Platform / Link <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.7rem">(optional)</span>';
+  } else {
+    inp.placeholder='e.g. Office, Site, Cairo Festival City…';
+    lbl.innerHTML='Location / Platform <span style="font-weight:400;text-transform:none;letter-spacing:0;font-size:.7rem">(optional)</span>';
+  }
+}
+
+function statusBadge(s){
+  const m={Scheduled:'badge-scheduled',Completed:'badge-completed',Cancelled:'badge-cancelled','No Show':'badge-no-show',Rescheduled:'badge-rescheduled'};
+  return `<span class="badge ${m[s]||'badge-scheduled'}">${escHtml(s||'—')}</span>`;
+}
+function outcomeBadge(o){
+  if(!o) return '<span style="color:var(--clr-gray)">—</span>';
+  const m={Interested:'badge-interested','Not Interested':'badge-not-interested'};
+  return `<span class="badge ${m[o]||'badge-interested'}">${escHtml(o)}</span>`;
+}
+function nextActionBadge(a){
+  if(!a) return '<span style="color:var(--clr-gray)">—</span>';
+  const m={'Pending':'badge-pending','Follow Up':'badge-follow-up','Another Meeting':'badge-another-meeting','Close Deal':'badge-close-deal','No Action':'badge-no-action'};
+  return `<span class="badge ${m[a]||'badge-follow-up'}">${escHtml(a)}</span>`;
+}
+
+/* ══════════════════════════════════════════════
+   TOAST
+══════════════════════════════════════════════ */
+function showToast(type,title,msg){
+  const c=document.getElementById('toastContainer'),t=document.createElement('div'); t.className='toast '+type;
+  const icon=type==='success'?'<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>':'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
+  t.innerHTML='<div class="toast-icon">'+icon+'</div><div class="toast-body"><div class="toast-title">'+escHtml(title)+'</div><div class="toast-msg">'+escHtml(msg)+'</div></div><button class="toast-dismiss" onclick="this.closest(\'.toast\').remove()">×</button>';
+  c.appendChild(t); setTimeout(()=>{ t.classList.add('toast-out'); setTimeout(()=>t.remove(),350); },3500);
+}
+
+/* ══════════════════════════════════════════════
+   KPI
+══════════════════════════════════════════════ */
+function updateKPIs(){
+  document.getElementById('kpiTotal').textContent=allMeetings.length.toLocaleString();
+  document.getElementById('kpiScheduled').textContent=allMeetings.filter(m=>m.status==='Scheduled'||m.status==='Rescheduled').length.toLocaleString();
+  document.getElementById('kpiCompleted').textContent=allMeetings.filter(m=>m.status==='Completed').length.toLocaleString();
+  document.getElementById('kpiCancelled').textContent=allMeetings.filter(m=>m.status==='Cancelled'||m.status==='No Show').length.toLocaleString();
+}
+
+/* ══════════════════════════════════════════════
+   FILTER CHIPS
+══════════════════════════════════════════════ */
+function renderChips(){
+  const bar=document.getElementById('activeFiltersBar'); const chips=[];
+  if(searchTerm) chips.push({label:'Search: "'+searchTerm+'"',fn:()=>{searchTerm='';document.getElementById('searchInput').value='';currentPage=1;renderTable();}});
+  activeLeadFilters.forEach(v=>chips.push({label:'Lead: '+v,fn:()=>{activeLeadFilters.delete(v);currentPage=1;renderTable();}}));
+  activeRepFilters.forEach(v=>chips.push({label:'Rep: '+v,fn:()=>{activeRepFilters.delete(v);currentPage=1;renderTable();}}));
+  activeStatusFilters.forEach(v=>chips.push({label:'Status: '+v,fn:()=>{activeStatusFilters.delete(v);currentPage=1;renderTable();}}));
+  activeNextFilters.forEach(v=>chips.push({label:'Next: '+v,fn:()=>{activeNextFilters.delete(v);currentPage=1;renderTable();}}));
+  activeDateFilters.forEach(ym=>{ const [yr,mo]=ym.split('-'); chips.push({label:'Meeting: '+MONTH_NAMES[parseInt(mo)-1]+' '+yr,fn:()=>{activeDateFilters.delete(ym);currentPage=1;renderTable();}}); });
+  activeCreatedFilters.forEach(ym=>{ const [yr,mo]=ym.split('-'); chips.push({label:'Created: '+MONTH_NAMES[parseInt(mo)-1]+' '+yr,fn:()=>{activeCreatedFilters.delete(ym);currentPage=1;renderTable();}}); });
+  window.__chipFns=chips.map(c=>c.fn);
+  bar.innerHTML=chips.map((c,i)=>'<span class="afc">'+escHtml(c.label)+'<button onclick="window.__chipFns['+i+']()" title="Remove">&#x2715;</button></span>').join('');
+  bar.classList.toggle('has-filters',chips.length>0);
+}
+
+/* ══════════════════════════════════════════════
+   FILTER & SORT
+══════════════════════════════════════════════ */
+function getFiltered(){
+  let data=[...allMeetings];
+  if(searchTerm){
+    const q=searchTerm.toLowerCase();
+    data=data.filter(m=>(m.leadName||'').toLowerCase().includes(q)||(m.salesRep||'').toLowerCase().includes(q)||(m.status||'').toLowerCase().includes(q)||(m.location||'').toLowerCase().includes(q)||(m.feedback||'').toLowerCase().includes(q)||(m.nextAction||'').toLowerCase().includes(q));
+  }
+  if(activeLeadFilters.size>0)    data=data.filter(m=>activeLeadFilters.has(m.leadName));
+  if(activeRepFilters.size>0)     data=data.filter(m=>activeRepFilters.has(m.salesRep));
+  if(activeStatusFilters.size>0)  data=data.filter(m=>activeStatusFilters.has(m.status));
+  if(activeNextFilters.size>0)    data=data.filter(m=>activeNextFilters.has(m.nextAction));
+  if(activeDateFilters.size>0)    data=data.filter(m=>m.meetingDate&&activeDateFilters.has(m.meetingDate.slice(0,7)));
+  if(activeCreatedFilters.size>0) data=data.filter(m=>m.createdAt&&activeCreatedFilters.has(m.createdAt.slice(0,7)));
+  if(sortCol){
+    data.sort((a,b)=>{
+      let va=a[sortCol]||'', vb=b[sortCol]||'';
+      if(sortCol==='meetingDate'||sortCol==='createdAt'){va=new Date(va);vb=new Date(vb);return(va-vb)*sortDir;}
+      return String(va).localeCompare(String(vb))*sortDir;
+    });
+  }
+  return data;
+}
+
+function updateFilterBtns(){
+  const map={filterLeadBtn:activeLeadFilters.size>0,filterRepBtn:activeRepFilters.size>0,filterStatusBtn:activeStatusFilters.size>0,filterNextBtn:activeNextFilters.size>0,filterDateBtn:activeDateFilters.size>0,filterCreatedBtn:activeCreatedFilters.size>0};
+  Object.entries(map).forEach(([id,on])=>document.getElementById(id)?.classList.toggle('active-filter',on));
+}
+
+/* ══════════════════════════════════════════════
+   PAGINATION
+══════════════════════════════════════════════ */
+function goPage(p){ if(p<1||p>totalPages)return; currentPage=p; renderTable(); }
+function addPgNum(container,n){
+  const b=document.createElement('button'); b.className='pg-btn'+(n===currentPage?' active':''); b.textContent=n; b.onclick=()=>goPage(n); container.appendChild(b);
+}
+function renderPagination(total){
+  totalPages=Math.max(1,Math.ceil(total/PAGE_SIZE));
+  if(currentPage>totalPages) currentPage=totalPages;
+  const bar=document.getElementById('paginationBar');
+  bar.style.display=totalPages<=1?'none':'flex';
+  const start=(currentPage-1)*PAGE_SIZE+1, end=Math.min(currentPage*PAGE_SIZE,total);
+  document.getElementById('pgInfo').textContent='Showing '+start+'–'+end+' of '+total+' meetings';
+  document.getElementById('pgFirst').disabled=currentPage===1;
+  document.getElementById('pgPrev').disabled=currentPage===1;
+  document.getElementById('pgNext').disabled=currentPage===totalPages;
+  document.getElementById('pgLast').disabled=currentPage===totalPages;
+  const nums=document.getElementById('pgNumbers'); nums.innerHTML='';
+  let s=Math.max(1,currentPage-2), e=Math.min(totalPages,s+4); s=Math.max(1,e-4);
+  if(s>1){ addPgNum(nums,1); if(s>2) nums.insertAdjacentHTML('beforeend','<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); }
+  for(let i=s;i<=e;i++) addPgNum(nums,i);
+  if(e<totalPages){ if(e<totalPages-1) nums.insertAdjacentHTML('beforeend','<span style="padding:0 3px;color:var(--clr-gray);font-size:.8rem">…</span>'); addPgNum(nums,totalPages); }
+}
+document.getElementById('pgFirst').onclick=()=>goPage(1);
+document.getElementById('pgPrev').onclick=()=>goPage(currentPage-1);
+document.getElementById('pgNext').onclick=()=>goPage(currentPage+1);
+document.getElementById('pgLast').onclick=()=>goPage(totalPages);
+
+/* ══════════════════════════════════════════════
+   RENDER TABLE
+══════════════════════════════════════════════ */
+function renderTable(){
+  updateKPIs(); renderChips(); updateFilterBtns();
+  const data=getFiltered(); const q=searchTerm;
+  const hasFilter=searchTerm||activeLeadFilters.size||activeRepFilters.size||activeStatusFilters.size||activeNextFilters.size||activeDateFilters.size||activeCreatedFilters.size;
+  document.getElementById('searchHint').textContent=hasFilter?data.length+' of '+allMeetings.length+' meetings':allMeetings.length+' meeting'+(allMeetings.length!==1?'s':'');
+  renderPagination(data.length);
+  const pageData=data.slice((currentPage-1)*PAGE_SIZE,currentPage*PAGE_SIZE);
+  const tbody=document.getElementById('meetingsTableBody');
+  if(!data.length){
+    tbody.innerHTML='<tr class="no-results-row"><td colspan="8"><div style="display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--clr-text-sub)"><svg viewBox="0 0 24 24" style="width:36px;height:36px;stroke:var(--clr-border);fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>No meetings found</div></td></tr>';
+    return;
+  }
+  tbody.innerHTML=pageData.map(m=>`
+    <tr>
+      <td style="text-align:left">
+        <span class="lead-name-link" onclick="showLeadPopup(event,'${m.leadId}','${escHtml(m.leadName)}')">${hlText(m.leadName,q)}</span>
+      </td>
+      <td><span class="assigned-badge">${hlText(m.salesRep,q)}</span></td>
+      <td>${fmtDateTime(m.meetingDate,m.meetingTime)}</td>
+      <td>${statusBadge(m.status)}</td>
+      <td>${nextActionBadge(m.nextAction)}</td>
+      <td>${fmtDate(m.createdAt)}</td>
+      <td>${locationTypeBadge(m.locationType)}</td>
+      <td><div class="action-btns">
+        <button class="action-btn view" title="View" onclick="viewMeeting('${m.id}')"><svg viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        <button class="action-btn edit" title="Edit" onclick="editMeeting('${m.id}')"><svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></button>
+        <button class="action-btn delete" title="Delete" onclick="deleteMeeting('${m.id}')"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4h6v2"/></svg></button>
+      </div></td>
+    </tr>`).join('');
+}
+
+/* ══════════════════════════════════════════════
+   LEAD NAME POPUP
+══════════════════════════════════════════════ */
+function showLeadPopup(e,leadId,leadName){
+  e.stopPropagation();
+  const allLeads=getMeetingLeads();
+  const l=allLeads.find(x=>x.id===leadId)||{id:leadId,name:leadName,phone:'—',project:'—',age:null,email:'',nationalId:''};
+  const initials=(l.name||'').split(' ').slice(0,2).map(w=>w[0]||'').join('').toUpperCase()||'?';
+  document.getElementById('lpAvatar').textContent=initials;
+  document.getElementById('lpName').textContent=l.name||leadName;
+  document.getElementById('lpSource').textContent='Sales Team';
+  const rows=[
+    {icon:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.35 2 2 0 0 1 3.6 1h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L7.91 8.7a16 16 0 0 0 6 6l.96-.96a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',label:'Phone',val:l.phone||'—',isPhone:true},
+    {icon:'<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',label:'Age',val:l.age?l.age+' yrs':'—'},
+    {icon:'<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',label:'Project',val:l.project||'—'},
+    {icon:'<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',label:'Email',val:l.email||'—'},
+  ];
+  if(l.nationalId) rows.push({icon:'<rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>',label:'NID',val:l.nationalId});
+  document.getElementById('lpBody').innerHTML=rows.filter(r=>r.val&&r.val!=='—'&&r.val!=='').map(r=>`<div class="lead-popup-row"><svg viewBox="0 0 24 24">${r.icon}</svg><span class="lead-popup-lbl">${r.label}</span>${r.isPhone?`<span class="lead-popup-val phone-link" onclick="showPhonePopup(event,'${escHtml(r.val)}')">${escHtml(r.val)}</span>`:`<span class="lead-popup-val">${escHtml(r.val)}</span>`}</div>`).join('');
+  const popup=document.getElementById('leadPopup');
+  const w=280;
+  // Position relative to the clicked element, not raw cursor
+  const elRect=e.currentTarget.getBoundingClientRect();
+  let left=elRect.right+8;
+  let top=elRect.top;
+  const popupH=290;
+  if(left+w>window.innerWidth-8) left=elRect.left-w-8;
+  if(top+popupH>window.innerHeight-8) top=window.innerHeight-popupH-8;
+  popup.style.left=Math.max(8,left)+'px'; popup.style.top=Math.max(8,top)+'px';
+  popup.classList.add('open');
+}
+function closeLeadPopup(){ document.getElementById('leadPopup').classList.remove('open'); }
+document.addEventListener('click',()=>closeLeadPopup());
+
+/* ══════════════════════════════════════════════
+   SORT
+══════════════════════════════════════════════ */
+const SORT_BTNS={sortLeadBtn:'leadName',sortRepBtn:'salesRep',sortDateBtn:'meetingDate',sortCreatedBtn:'createdAt'};
+function applySort(field,btnId){
+  if(sortCol===field) sortDir*=-1; else{ sortCol=field; sortDir=1; }
+  currentPage=1;
+  Object.keys(SORT_BTNS).forEach(id=>{ const b=document.getElementById(id); if(!b)return; b.classList.remove('active-sort'); b.querySelector('svg').innerHTML='<path d="M3 6h18M7 12h10M11 18h2"/>'; });
+  const ab=document.getElementById(btnId);
+  if(ab){ ab.classList.add('active-sort'); ab.querySelector('svg').innerHTML=sortDir===1?'<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 4 20 7 17 10" style="stroke-width:1.8"/>':'<path d="M3 6h18M7 12h10M11 18h2"/><polyline points="17 14 20 17 17 20" style="stroke-width:1.8"/>'; }
+  renderTable();
+}
+Object.entries(SORT_BTNS).forEach(([btnId,field])=>document.getElementById(btnId)?.addEventListener('click',()=>applySort(field,btnId)));
+
+/* ══════════════════════════════════════════════
+   DROPDOWN MANAGER
+══════════════════════════════════════════════ */
+const ALL_DDS=['filterLeadDropdown','filterRepDropdown','filterStatusDropdown','filterNextDropdown','filterDateDropdown','filterCreatedDropdown'];
+let openDd=null;
+function closeAllFilters(){ openDd=null; ALL_DDS.forEach(id=>document.getElementById(id)?.classList.remove('open')); }
+function positionDd(ddId,btnId){
+  const dd=document.getElementById(ddId),btn=document.getElementById(btnId);
+  const r=btn.getBoundingClientRect(); const w=250;
+  let left=r.left; if(left+w>window.innerWidth-8) left=window.innerWidth-w-8;
+  let top=r.bottom+4; if(top+260>window.innerHeight) top=r.top-264;
+  dd.style.left=Math.max(4,left)+'px'; dd.style.top=Math.max(4,top)+'px';
+}
+function toggleDd(ddId,btnId){
+  if(openDd===ddId){ closeAllFilters(); return; }
+  closeAllFilters(); openDd=ddId;
+  positionDd(ddId,btnId); document.getElementById(ddId).classList.add('open');
+}
+document.addEventListener('click',e=>{ if(!e.target.closest('.filter-dropdown')&&!e.target.closest('.th-icon-btn')) closeAllFilters(); });
+window.addEventListener('scroll',closeAllFilters,true);
+
+/* ══════════════════════════════════════════════
+   FILTER LISTS
+══════════════════════════════════════════════ */
+function filteredItems(field,searchQ,derived){
+  const all=[...new Set(allMeetings.map(m=>derived?derived(m):m[field]).filter(Boolean))].sort();
+  return searchQ?all.filter(v=>v.toLowerCase().includes(searchQ.toLowerCase())):all;
+}
+const __setMap={
+  filterLeadList:()=>activeLeadFilters,filterRepList:()=>activeRepFilters,
+  filterStatusList:()=>activeStatusFilters,filterOutcomeList:()=>activeOutcomeFilters,
+  filterNextList:()=>activeNextFilters,
+};
+window.__toggleSet=(listId,val,checked)=>{ const s=__setMap[listId](); if(checked) s.add(val); else s.delete(val); currentPage=1; renderTable(); };
+function renderList(listId,items,activeSet){
+  document.getElementById(listId).innerHTML=items.map(v=>'<label class="filter-item"><input type="checkbox" '+(activeSet.has(v)?'checked':'')+' onchange="window.__toggleSet(\''+listId+'\',\''+escHtml(v).replace(/'/g,'&#39;')+'\',this.checked)"><span style="font-size:.83rem;color:var(--clr-text)">'+escHtml(v||'(empty)')+'</span></label>').join('')||'<div style="padding:12px 14px;font-size:.8rem;color:var(--clr-gray)">No results</div>';
+}
+
+/* Lead filter */
+document.getElementById('filterLeadBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterLeadDropdown','filterLeadBtn'); renderList('filterLeadList',filteredItems('leadName',''),activeLeadFilters); document.getElementById('filterLeadSearch').value=''; });
+document.getElementById('filterLeadSearch').addEventListener('input',e=>renderList('filterLeadList',filteredItems('leadName',e.target.value),activeLeadFilters));
+document.getElementById('filterLeadSelectAll').addEventListener('click',e=>{ e.stopPropagation(); allMeetings.forEach(m=>{if(m.leadName)activeLeadFilters.add(m.leadName);}); renderList('filterLeadList',filteredItems('leadName',''),activeLeadFilters); currentPage=1; renderTable(); });
+document.getElementById('filterLeadClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeLeadFilters.clear(); renderList('filterLeadList',filteredItems('leadName',''),activeLeadFilters); currentPage=1; renderTable(); });
+
+/* Rep filter */
+document.getElementById('filterRepBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterRepDropdown','filterRepBtn'); renderList('filterRepList',filteredItems('salesRep',''),activeRepFilters); document.getElementById('filterRepSearch').value=''; });
+document.getElementById('filterRepSearch').addEventListener('input',e=>renderList('filterRepList',filteredItems('salesRep',e.target.value),activeRepFilters));
+document.getElementById('filterRepSelectAll').addEventListener('click',e=>{ e.stopPropagation(); allMeetings.forEach(m=>{if(m.salesRep)activeRepFilters.add(m.salesRep);}); renderList('filterRepList',filteredItems('salesRep',''),activeRepFilters); currentPage=1; renderTable(); });
+document.getElementById('filterRepClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeRepFilters.clear(); renderList('filterRepList',filteredItems('salesRep',''),activeRepFilters); currentPage=1; renderTable(); });
+
+/* Status filter */
+document.getElementById('filterStatusBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterStatusDropdown','filterStatusBtn'); renderList('filterStatusList',filteredItems('status',''),activeStatusFilters); document.getElementById('filterStatusSearch').value=''; });
+document.getElementById('filterStatusSearch').addEventListener('input',e=>renderList('filterStatusList',filteredItems('status',e.target.value),activeStatusFilters));
+document.getElementById('filterStatusSelectAll').addEventListener('click',e=>{ e.stopPropagation(); allMeetings.forEach(m=>{if(m.status)activeStatusFilters.add(m.status);}); renderList('filterStatusList',filteredItems('status',''),activeStatusFilters); currentPage=1; renderTable(); });
+document.getElementById('filterStatusClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeStatusFilters.clear(); renderList('filterStatusList',filteredItems('status',''),activeStatusFilters); currentPage=1; renderTable(); });
+
+/* Next action filter */
+document.getElementById('filterNextBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterNextDropdown','filterNextBtn'); renderList('filterNextList',filteredItems('nextAction',''),activeNextFilters); document.getElementById('filterNextSearch').value=''; });
+document.getElementById('filterNextSearch').addEventListener('input',e=>renderList('filterNextList',filteredItems('nextAction',e.target.value),activeNextFilters));
+document.getElementById('filterNextSelectAll').addEventListener('click',e=>{ e.stopPropagation(); allMeetings.forEach(m=>{if(m.nextAction)activeNextFilters.add(m.nextAction);}); renderList('filterNextList',filteredItems('nextAction',''),activeNextFilters); currentPage=1; renderTable(); });
+document.getElementById('filterNextClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeNextFilters.clear(); renderList('filterNextList',filteredItems('nextAction',''),activeNextFilters); currentPage=1; renderTable(); });
+
+/* Date filter — tree style */
+const _dateTreeOpen=new Set();
+function buildDateTree(){
+  const map={};
+  allMeetings.forEach(m=>{ const d=(m.meetingDate||'').slice(0,10); if(!d)return; const yr=d.slice(0,4),mo=d.slice(0,7); if(!map[yr])map[yr]=new Set(); map[yr].add(mo); });
+  return map;
+}
+function renderDateFilter(){
+  const container=document.getElementById('filterDateList'); const tree=buildDateTree(); container.innerHTML='';
+  Object.keys(tree).sort().reverse().forEach(year=>{
+    const months=[...tree[year]].sort(); const allChecked=months.every(m=>activeDateFilters.has(m)); const someChecked=months.some(m=>activeDateFilters.has(m)); const isOpen=_dateTreeOpen.has(year);
+    const wrapper=document.createElement('div');
+    const yearRow=document.createElement('div'); yearRow.className='date-tree-year';
+    const lbl=document.createElement('label'); lbl.style.cssText='display:flex;align-items:center;gap:8px;cursor:pointer;flex:1'; lbl.onclick=e=>e.stopPropagation();
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.style.accentColor='var(--clr-orange)'; cb.checked=allChecked; cb.indeterminate=!allChecked&&someChecked;
+    cb.onchange=()=>{ months.forEach(m=>{ if(cb.checked)activeDateFilters.add(m); else activeDateFilters.delete(m); }); renderDateFilter(); currentPage=1; renderTable(); };
+    const yearSpan=document.createElement('span'); yearSpan.textContent=year;
+    lbl.appendChild(cb); lbl.appendChild(yearSpan);
+    const chevron=document.createElement('span'); chevron.className='date-tree-chevron'+(isOpen?' open':''); chevron.innerHTML='&#9658;';
+    yearRow.appendChild(lbl); yearRow.appendChild(chevron);
+    yearRow.onclick=()=>{ if(_dateTreeOpen.has(year))_dateTreeOpen.delete(year); else _dateTreeOpen.add(year); monthsDiv.classList.toggle('open',_dateTreeOpen.has(year)); chevron.classList.toggle('open',_dateTreeOpen.has(year)); };
+    const monthsDiv=document.createElement('div'); monthsDiv.className='date-tree-months'+(isOpen?' open':'');
+    months.forEach(ym=>{ const mIdx=parseInt(ym.slice(5))-1; const mLabel=document.createElement('label'); mLabel.className='filter-item'; const mCb=document.createElement('input'); mCb.type='checkbox'; mCb.style.accentColor='var(--clr-orange)'; mCb.checked=activeDateFilters.has(ym); mCb.onchange=()=>{ if(mCb.checked)activeDateFilters.add(ym); else activeDateFilters.delete(ym); cb.checked=months.every(m=>activeDateFilters.has(m)); cb.indeterminate=!cb.checked&&months.some(m=>activeDateFilters.has(m)); currentPage=1; renderTable(); }; const mSpan=document.createElement('span'); mSpan.style.cssText='font-size:.83rem;color:var(--clr-text)'; mSpan.textContent=MONTH_NAMES_FULL[mIdx]||ym; mLabel.appendChild(mCb); mLabel.appendChild(mSpan); monthsDiv.appendChild(mLabel); });
+    wrapper.appendChild(yearRow); wrapper.appendChild(monthsDiv); container.appendChild(wrapper);
+  });
+  if(!Object.keys(tree).length) container.innerHTML='<div style="padding:10px 14px;font-size:.82rem;color:var(--clr-text-sub)">No dates available</div>';
+}
+document.getElementById('filterDateBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterDateDropdown','filterDateBtn'); renderDateFilter(); });
+document.getElementById('filterDateSelectAll').addEventListener('click',e=>{ e.stopPropagation(); const t=buildDateTree(); Object.values(t).forEach(s=>s.forEach(m=>activeDateFilters.add(m))); renderDateFilter(); currentPage=1; renderTable(); });
+document.getElementById('filterDateClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeDateFilters.clear(); renderDateFilter(); currentPage=1; renderTable(); });
+
+/* Created At filter — tree style */
+const _createdTreeOpen=new Set();
+function buildCreatedTree(){
+  const map={};
+  allMeetings.forEach(m=>{ const d=(m.createdAt||'').slice(0,10); if(!d)return; const yr=d.slice(0,4),mo=d.slice(0,7); if(!map[yr])map[yr]=new Set(); map[yr].add(mo); });
+  return map;
+}
+function renderCreatedFilter(){
+  const container=document.getElementById('filterCreatedList'); const tree=buildCreatedTree(); container.innerHTML='';
+  Object.keys(tree).sort().reverse().forEach(year=>{
+    const months=[...tree[year]].sort(); const allChecked=months.every(m=>activeCreatedFilters.has(m)); const someChecked=months.some(m=>activeCreatedFilters.has(m)); const isOpen=_createdTreeOpen.has(year);
+    const wrapper=document.createElement('div');
+    const yearRow=document.createElement('div'); yearRow.className='date-tree-year';
+    const lbl=document.createElement('label'); lbl.style.cssText='display:flex;align-items:center;gap:8px;cursor:pointer;flex:1'; lbl.onclick=e=>e.stopPropagation();
+    const cb=document.createElement('input'); cb.type='checkbox'; cb.style.accentColor='var(--clr-orange)'; cb.checked=allChecked; cb.indeterminate=!allChecked&&someChecked;
+    cb.onchange=()=>{ months.forEach(m=>{ if(cb.checked)activeCreatedFilters.add(m); else activeCreatedFilters.delete(m); }); renderCreatedFilter(); currentPage=1; renderTable(); };
+    const yearSpan=document.createElement('span'); yearSpan.textContent=year;
+    lbl.appendChild(cb); lbl.appendChild(yearSpan);
+    const chevron=document.createElement('span'); chevron.className='date-tree-chevron'+(isOpen?' open':''); chevron.innerHTML='&#9658;';
+    yearRow.appendChild(lbl); yearRow.appendChild(chevron);
+    yearRow.onclick=()=>{ if(_createdTreeOpen.has(year))_createdTreeOpen.delete(year); else _createdTreeOpen.add(year); monthsDiv.classList.toggle('open',_createdTreeOpen.has(year)); chevron.classList.toggle('open',_createdTreeOpen.has(year)); };
+    const monthsDiv=document.createElement('div'); monthsDiv.className='date-tree-months'+(isOpen?' open':'');
+    months.forEach(ym=>{ const mIdx=parseInt(ym.slice(5))-1; const mLabel=document.createElement('label'); mLabel.className='filter-item'; const mCb=document.createElement('input'); mCb.type='checkbox'; mCb.style.accentColor='var(--clr-orange)'; mCb.checked=activeCreatedFilters.has(ym); mCb.onchange=()=>{ if(mCb.checked)activeCreatedFilters.add(ym); else activeCreatedFilters.delete(ym); cb.checked=months.every(m=>activeCreatedFilters.has(m)); cb.indeterminate=!cb.checked&&months.some(m=>activeCreatedFilters.has(m)); currentPage=1; renderTable(); }; const mSpan=document.createElement('span'); mSpan.style.cssText='font-size:.83rem;color:var(--clr-text)'; mSpan.textContent=MONTH_NAMES_FULL[mIdx]||ym; mLabel.appendChild(mCb); mLabel.appendChild(mSpan); monthsDiv.appendChild(mLabel); });
+    wrapper.appendChild(yearRow); wrapper.appendChild(monthsDiv); container.appendChild(wrapper);
+  });
+  if(!Object.keys(tree).length) container.innerHTML='<div style="padding:10px 14px;font-size:.82rem;color:var(--clr-text-sub)">No dates available</div>';
+}
+document.getElementById('filterCreatedBtn').addEventListener('click',e=>{ e.stopPropagation(); toggleDd('filterCreatedDropdown','filterCreatedBtn'); renderCreatedFilter(); });
+document.getElementById('filterCreatedSelectAll').addEventListener('click',e=>{ e.stopPropagation(); const t=buildCreatedTree(); Object.values(t).forEach(s=>s.forEach(m=>activeCreatedFilters.add(m))); renderCreatedFilter(); currentPage=1; renderTable(); });
+document.getElementById('filterCreatedClearAll').addEventListener('click',e=>{ e.stopPropagation(); activeCreatedFilters.clear(); renderCreatedFilter(); currentPage=1; renderTable(); });
+
+/* Search */
+document.getElementById('searchInput').addEventListener('input',e=>{ searchTerm=e.target.value; currentPage=1; renderTable(); });
+
+/* ══════════════════════════════════════════════
+   SEARCHABLE LEAD DROPDOWN (form)
+══════════════════════════════════════════════ */
+let selectedLead=null;
+function populateLeadDropdown(q=''){
+  const list=document.getElementById('leadDropdownList');
+  const leads=getMeetingLeads();
+  const filtered=leads.filter(l=>l.name.toLowerCase().includes(q.toLowerCase()));
+  if(!filtered.length){ list.innerHTML='<div class="searchable-dd-empty">No leads with scheduled meetings found</div>'; return; }
+  list.innerHTML=filtered.map(l=>`<div class="searchable-dd-item${selectedLead&&selectedLead.id===l.id?' selected':''}" data-id="${l.id}" onclick="selectLead('${l.id}')">${escHtml(l.name)}<br><span style="font-size:.75rem;color:var(--clr-text-sub)">${escHtml(l.phone||'—')}</span></div>`).join('');
+}
+function triggerAutofill(elId, badgeId){
+  const el=document.getElementById(elId);
+  const badge=document.getElementById(badgeId);
+  if(!el) return;
+  el.classList.remove('autofilled');
+  void el.offsetWidth; // reflow to restart animation
+  el.classList.add('autofilled');
+  if(badge){ badge.classList.add('show'); }
+  setTimeout(()=>{ el.classList.remove('autofilled'); },1500);
+}
+function clearAutofillBadges(){
+  ['badgeMeetingDate','badgeMeetingTime','badgeSalesRep'].forEach(id=>{
+    const b=document.getElementById(id); if(b) b.classList.remove('show');
+  });
+}
+function selectLead(id){
+  const leads=getMeetingLeads();
+  const l=leads.find(x=>x.id===id); if(!l) return;
+  selectedLead=l;
+  document.getElementById('fLeadId').value=l.id;
+  document.getElementById('fLeadDisplay').value=l.name;
+  document.getElementById('fLeadDisplay').classList.remove('error');
+  document.getElementById('fLpName').textContent=l.name;
+  document.getElementById('fLpPhone').textContent=l.phone||'—';
+  document.getElementById('fLpProject').textContent=l.project||'—';
+  document.getElementById('leadPreview').classList.add('show');
+  document.getElementById('leadDropdown').classList.remove('open');
+  document.getElementById('fLeadDisplay').classList.remove('active');
+  clearAutofillBadges();
+
+  // Rebuild the rep dropdown filtered to ALL meeting-eligible leads, then select this lead's rep
+  populateSalesRepDropdown(l.salesRep||'');
+
+  // Auto-fill Sales Rep
+  if(l.salesRep){
+    const sel=document.getElementById('fSalesRep');
+    // Ensure the rep exists as an option (fallback: add it)
+    if(![...sel.options].some(o=>o.value===l.salesRep)){
+      sel.appendChild(Object.assign(document.createElement('option'),{value:l.salesRep,textContent:l.salesRep}));
+    }
+    sel.value=l.salesRep;
+    triggerAutofill('fSalesRep','badgeSalesRep');
+  }
+  // Auto-fill Meeting Date
+  if(l.meetingDate){
+    document.getElementById('fMeetingDate').value=l.meetingDate;
+    triggerAutofill('fMeetingDate','badgeMeetingDate');
+  }
+  // Auto-fill Meeting Time
+  if(l.meetingTime){
+    document.getElementById('fMeetingTime').value=l.meetingTime;
+    triggerAutofill('fMeetingTime','badgeMeetingTime');
+  }
+}
+document.getElementById('fLeadDisplay').addEventListener('click',()=>{
+  const dd=document.getElementById('leadDropdown');
+  if(dd.classList.contains('open')){ dd.classList.remove('open'); document.getElementById('fLeadDisplay').classList.remove('active'); }
+  else{ dd.classList.add('open'); document.getElementById('fLeadDisplay').classList.add('active'); document.getElementById('leadSearchInput').value=''; populateLeadDropdown(); document.getElementById('leadSearchInput').focus(); }
+});
+document.getElementById('leadSearchInput').addEventListener('input',function(){ populateLeadDropdown(this.value); });
+document.addEventListener('click',function(e){ if(!document.getElementById('leadSearchableWrap').contains(e.target)){ document.getElementById('leadDropdown').classList.remove('open'); document.getElementById('fLeadDisplay').classList.remove('active'); } });
+
+/* ══════════════════════════════════════════════
+   CONDITIONAL FIELDS
+══════════════════════════════════════════════ */
+document.getElementById('fMeetingStatus').addEventListener('change',function(){
+  document.getElementById('condCompleted').classList.toggle('show',this.value==='Completed');
+  if(this.value!=='Completed'){ document.getElementById('fOutcome').value=''; document.getElementById('fMeetingNotes').value=''; }
+});
+document.getElementById('fNextAction').addEventListener('change',function(){
+  const v=this.value;
+  document.getElementById('condFollowUp').classList.toggle('show',v==='Follow Up');
+  document.getElementById('condAnotherMeeting').classList.toggle('show',v==='Another Meeting');
+  document.getElementById('condCloseDeal').classList.toggle('show',v==='Close Deal');
+});
+
+/* ══════════════════════════════════════════════
+   POPULATE SALES REP FROM MEETING LEADS
+══════════════════════════════════════════════ */
+function populateSalesRepDropdown(selectedVal){
+  const leads=getMeetingLeads();
+  const reps=[...new Set(leads.map(l=>l.salesRep).filter(Boolean))].sort();
+  const sel=document.getElementById('fSalesRep');
+  sel.innerHTML='<option value="">— Select rep —</option>'+reps.map(r=>`<option value="${escHtml(r)}"${selectedVal===r?' selected':''}>${escHtml(r)}</option>`).join('');
+}
+
+/* ══════════════════════════════════════════════
+   OPEN / CLOSE FORM MODAL
+══════════════════════════════════════════════ */
+function resetForm(){
+  selectedLead=null;
+  document.getElementById('fLeadId').value=''; document.getElementById('fLeadDisplay').value=''; document.getElementById('fLeadDisplay').classList.remove('error','active');
+  document.getElementById('leadPreview').classList.remove('show');
+  ['fMeetingDate','fMeetingTime','fSalesRep','fLocationType','fLocation','fMeetingStatus','fOutcome','fMeetingNotes','fFeedback','fNextAction','fFollowUpDate','fFollowUpTime','fNextMeetingDate','fNextMeetingTime'].forEach(id=>{ const el=document.getElementById(id); if(el){el.value=''; el.classList.remove('error','autofilled');} });
+  ['condCompleted','condFollowUp','condAnotherMeeting','condCloseDeal'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  clearAutofillBadges();
+  updateLocationPlaceholder();
+}
+function openFormModal(mode,id){
+  editId=null; resetForm();
+  if(mode==='edit'&&id){
+    const m=allMeetings.find(x=>x.id===id); if(!m) return;
+    editId=id;
+    document.getElementById('formModalTitle').textContent='Edit Meeting Record';
+    document.getElementById('editOnlyFields').style.display='block';
+    populateSalesRepDropdown(m.salesRep||'');
+    const leads=getMeetingLeads();
+    const l=leads.find(x=>x.id===m.leadId);
+    if(l){ selectLead(l.id); } else { document.getElementById('fLeadId').value=m.leadId; document.getElementById('fLeadDisplay').value=m.leadName; document.getElementById('fLpName').textContent=m.leadName; document.getElementById('fLpPhone').textContent='—'; document.getElementById('fLpProject').textContent='—'; document.getElementById('leadPreview').classList.add('show'); }
+    document.getElementById('fMeetingDate').value=m.meetingDate||'';
+    document.getElementById('fMeetingTime').value=m.meetingTime||'';
+    document.getElementById('fSalesRep').value=m.salesRep||'';
+    document.getElementById('fLocationType').value=m.locationType||'';
+    updateLocationPlaceholder();
+    document.getElementById('fLocation').value=m.location||'';
+    document.getElementById('fMeetingStatus').value=m.status||'';
+    document.getElementById('fMeetingStatus').dispatchEvent(new Event('change'));
+    document.getElementById('fOutcome').value=m.outcome||'';
+    document.getElementById('fMeetingNotes').value=m.meetingNotes||'';
+    document.getElementById('fFeedback').value=m.feedback||'';
+    document.getElementById('fNextAction').value=m.nextAction||'';
+    document.getElementById('fNextAction').dispatchEvent(new Event('change'));
+    document.getElementById('fFollowUpDate').value=m.followUpDate||'';
+    document.getElementById('fFollowUpTime').value=m.followUpTime||'';
+    document.getElementById('fNextMeetingDate').value=m.nextMeetingDate||'';
+    document.getElementById('fNextMeetingTime').value=m.nextMeetingTime||'';
+  } else {
+    document.getElementById('formModalTitle').textContent='Add New Meeting';
+    populateSalesRepDropdown('');
+    document.getElementById('editOnlyFields').style.display='none';
+  }
+  document.getElementById('formModal').classList.add('open');
+}
+function closeFormModal(){ document.getElementById('formModal').classList.remove('open'); editId=null; }
+document.getElementById('btnAddMeeting').addEventListener('click',()=>openFormModal('create'));
+document.getElementById('formModalClose').addEventListener('click',closeFormModal);
+document.getElementById('formCancel').addEventListener('click',closeFormModal);
+document.getElementById('formModal').addEventListener('click',e=>{ if(e.target===e.currentTarget) closeFormModal(); });
+function editMeeting(id){ openFormModal('edit',id); }
+
+/* ══════════════════════════════════════════════
+   VALIDATION HELPER
+══════════════════════════════════════════════ */
+function highlight(id){ const el=document.getElementById(id); if(!el)return; el.classList.add('error'); el.focus(); setTimeout(()=>el.classList.remove('error'),1600); }
+
+/* ══════════════════════════════════════════════
+   SAVE MEETING
+══════════════════════════════════════════════ */
+document.getElementById('formSave').addEventListener('click',()=>{
+  const leadId=document.getElementById('fLeadId').value;
+  const leadName=document.getElementById('fLeadDisplay').value.trim();
+  const meetingDate=document.getElementById('fMeetingDate').value;
+  const meetingTime=document.getElementById('fMeetingTime').value;
+  const salesRep=document.getElementById('fSalesRep').value;
+  const status=document.getElementById('fMeetingStatus').value;
+  const feedback=document.getElementById('fFeedback').value.trim();
+  const nextAction=document.getElementById('fNextAction').value;
+
+  if(!leadId||!leadName){ highlight('fLeadDisplay'); showToast('error','Required','Please select a lead.'); return; }
+  if(!meetingDate){ highlight('fMeetingDate'); showToast('error','Required','Meeting Date is required.'); return; }
+  if(!meetingTime){ highlight('fMeetingTime'); showToast('error','Required','Meeting Time is required.'); return; }
+  if(!salesRep){ highlight('fSalesRep'); showToast('error','Required','Sales Representative is required.'); return; }
+
+  // Edit-only validations
+  if(editId){
+    if(!status){ highlight('fMeetingStatus'); showToast('error','Required','Meeting Status is required.'); return; }
+    if(status==='Completed'&&!document.getElementById('fOutcome').value){ highlight('fOutcome'); showToast('error','Required','Please select the client outcome.'); return; }
+    if(!feedback){ highlight('fFeedback'); showToast('error','Required','Meeting Feedback is required.'); return; }
+    if(!nextAction){ highlight('fNextAction'); showToast('error','Required','Next Action is required.'); return; }
+    if(nextAction==='Follow Up'){
+      if(!document.getElementById('fFollowUpDate').value){ highlight('fFollowUpDate'); showToast('error','Required','Follow-Up Date is required.'); return; }
+      if(!document.getElementById('fFollowUpTime').value){ highlight('fFollowUpTime'); showToast('error','Required','Follow-Up Time is required.'); return; }
+    }
+    if(nextAction==='Another Meeting'){
+      if(!document.getElementById('fNextMeetingDate').value){ highlight('fNextMeetingDate'); showToast('error','Required','Next Meeting Date is required.'); return; }
+      if(!document.getElementById('fNextMeetingTime').value){ highlight('fNextMeetingTime'); showToast('error','Required','Next Meeting Time is required.'); return; }
+    }
+  }
+
+  const record={
+    id:editId||'m-'+Date.now(),
+    leadId, leadName, salesRep,
+    meetingDate, meetingTime,
+    locationType:document.getElementById('fLocationType').value,
+    location:document.getElementById('fLocation').value.trim(),
+    status: editId ? status : 'Scheduled',
+    nextAction: editId ? nextAction : 'Follow Up',
+    outcome:document.getElementById('fOutcome').value,
+    meetingNotes:document.getElementById('fMeetingNotes').value.trim(),
+    feedback,
+    followUpDate:document.getElementById('fFollowUpDate').value,
+    followUpTime:document.getElementById('fFollowUpTime').value,
+    nextMeetingDate:document.getElementById('fNextMeetingDate').value,
+    nextMeetingTime:document.getElementById('fNextMeetingTime').value,
+    createdAt:editId?(allMeetings.find(x=>x.id===editId)||{createdAt:today()}).createdAt:today(),
+  };
+
+  if(editId){ const idx=allMeetings.findIndex(x=>x.id===editId); if(idx>=0) allMeetings[idx]=record; }
+  else{ allMeetings.push(record); }
+  saveMeetings(allMeetings); closeFormModal(); renderTable();
+  showToast('success',editId?'Meeting Updated':'Meeting Added',`Meeting for "${record.leadName}" saved.`);
+});
+
+/* ══════════════════════════════════════════════
+   VIEW MEETING MODAL
+══════════════════════════════════════════════ */
+function viewMeeting(id){
+  const m=allMeetings.find(x=>x.id===id); if(!m) return;
+  document.getElementById('viewModalSub').textContent='Meeting with '+m.leadName;
+  const leads=getMeetingLeads();
+  const ld=leads.find(x=>x.id===m.leadId)||{};
+  let nextDetail='';
+  if(m.nextAction==='Follow Up'&&m.followUpDate) nextDetail=`<br><span style="font-size:.8rem;color:var(--clr-text-sub)">${fmtDate(m.followUpDate)} at ${m.followUpTime||'—'}</span>`;
+  if(m.nextAction==='Another Meeting'&&m.nextMeetingDate) nextDetail=`<br><span style="font-size:.8rem;color:var(--clr-text-sub)">${fmtDate(m.nextMeetingDate)} at ${m.nextMeetingTime||'—'}</span>`;
+  // Helper: only render a kv cell if value is non-empty and not a dash
+  function kv(label,val){ return (val&&val!=='—'&&val!=='')?`<div><div class="view-kv-label">${label}</div><div class="view-kv-val">${val}</div></div>`:''; }
+  document.getElementById('viewModalBody').innerHTML=`
+    <div class="view-section">
+      <div class="view-section-title">Lead Information</div>
+      <div class="view-kv-grid">
+        ${kv('Lead Name',escHtml(m.leadName))}
+        ${ld.phone&&ld.phone!=='—'?`<div><div class="view-kv-label">Mobile Number</div><div class="view-kv-val"><span class="phone-link" onclick="showPhonePopup(event,'${escHtml(ld.phone)}')">${escHtml(ld.phone)}</span></div></div>`:''}
+        <div><div class="view-kv-label">Source</div><div class="view-kv-val">Sales Team</div></div>
+        ${kv('Interested Project',escHtml(ld.project||''))}
+      </div>
+    </div>
+    <div class="view-section">
+      <div class="view-section-title">Meeting Information</div>
+      <div class="view-kv-grid">
+        ${kv('Meeting Date & Time',fmtDateTime(m.meetingDate,m.meetingTime))}
+        ${kv('Meeting Type',locationTypeBadge(m.locationType))}
+        ${m.location?`<div><div class="view-kv-label">Location / Platform</div><div class="view-kv-val">${escHtml(m.location)}</div></div>`:''}
+        ${kv('Status',statusBadge(m.status))}
+        ${kv('Sales Representative',escHtml(m.salesRep))}
+        ${kv('Created At',fmtDate(m.createdAt))}
+      </div>
+      ${m.meetingNotes?`<div style="margin-top:12px"><div class="view-kv-label">Meeting Notes</div><div style="font-size:.9rem;color:var(--clr-text);line-height:1.6;background:var(--clr-bg);border:1px solid var(--clr-border);border-radius:8px;padding:12px 14px;margin-top:4px">${escHtml(m.meetingNotes)}</div></div>`:''}
+    </div>
+    ${m.feedback?`<div class="view-section"><div class="view-section-title">Feedback</div><div style="font-size:.9rem;color:var(--clr-text);line-height:1.6;background:var(--clr-bg);border:1px solid var(--clr-border);border-radius:8px;padding:12px 14px">${escHtml(m.feedback)}</div></div>`:''}
+    <div class="view-section" style="margin-bottom:0">
+      <div class="view-section-title">Next Action</div>
+      <div class="view-kv-val">${nextActionBadge(m.nextAction)}${nextDetail}</div>
+    </div>`;
+  document.getElementById('viewModal').classList.add('open');
+}
+document.getElementById('viewModalClose').addEventListener('click',()=>document.getElementById('viewModal').classList.remove('open'));
+document.getElementById('viewClose').addEventListener('click',()=>document.getElementById('viewModal').classList.remove('open'));
+document.getElementById('viewModal').addEventListener('click',e=>{ if(e.target===e.currentTarget) document.getElementById('viewModal').classList.remove('open'); });
+
+/* ══════════════════════════════════════════════
+   DELETE MEETING
+══════════════════════════════════════════════ */
+function deleteMeeting(id){
+  const m=allMeetings.find(x=>x.id===id); if(!m) return;
+  Swal.fire({title:'Delete Meeting Record?',html:`Delete meeting record for <strong>${escHtml(m.leadName)}</strong>?`,confirmButtonColor:'#e07b20',icon:'question',showCancelButton:true,confirmButtonText:'Yes, delete',cancelButtonText:'Cancel',reverseButtons:true,focusCancel:true})
+  .then(r=>{ if(r.isConfirmed){ allMeetings=allMeetings.filter(x=>x.id!==id); saveMeetings(allMeetings); renderTable(); showToast('success','Deleted','Meeting record removed.'); } });
+}
+
+/* ── Sync across tabs ── */
+window.addEventListener('storage',e=>{ if(e.key==='prometheus_meetings'){ allMeetings=loadMeetings(); renderTable(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ allMeetings=loadMeetings(); renderTable(); } });
+
+renderTable();
+</script>
+</body>
+</html>
